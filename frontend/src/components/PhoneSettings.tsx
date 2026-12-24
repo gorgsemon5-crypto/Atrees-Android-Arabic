@@ -271,7 +271,7 @@ export function PhoneSettings(p: Props) {
 
         {page === 'about' && (
           <>
-            <UpdateRow s={p.updates} />
+            <UpdateRow s={p.updates} arabic={ar} />
             <Card>
               <Row name={L('What’s new', 'الجديد في النسخة')} now={L('What changed in each version', 'اللي اتغير في كل نسخة')} onClick={() => go('notes')} />
               <Row name={L('What you can say', 'تقدر تقول إيه')} now={L('Examples for everything Atrees does', 'أمثلة لكل حاجة عتريس بيعملها')} onClick={() => go('help')} />

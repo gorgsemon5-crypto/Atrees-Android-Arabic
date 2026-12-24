@@ -79,35 +79,37 @@ export function useUpdate(free: boolean) {
 export type UpdateState = ReturnType<typeof useUpdate>;
 
 /** The pop-up: Atrees' own ring fills up as the new version comes in. */
-export function UpdateSheet({ s }: { s: UpdateState }) {
+export function UpdateSheet({ s, arabic }: { s: UpdateState; arabic?: boolean }) {
   if (!s.open || !s.update) return null;
+  const ar = arabic === true;
+  const L = (en: string, arabicText: string) => (ar ? arabicText : en);
   const { step, percent } = s;
   const loading = step === 'loading';
   return (
     <div className="ph-scrim up-over" onClick={s.close}>
       <style>{CSS}</style>
       <section className="ph-sheet ph-pilot up" role="dialog" aria-modal="true" aria-labelledby="up-title" onClick={(e) => e.stopPropagation()}>
-        <button className="ph-ico up-x" onClick={s.close} aria-label={loading ? 'Close, the download goes on' : 'Close'}><X size={22} /></button>
-        <div className="up-ring" role={loading ? 'progressbar' : undefined} aria-label={loading ? 'Download' : undefined} aria-valuenow={loading ? percent : undefined} aria-hidden={!loading}>
+        <button className="ph-ico up-x" onClick={s.close} aria-label={loading ? L('Close, the download goes on', 'إغلاق، التحميل هيكمل') : L('Close', 'إغلاق')}><X size={22} /></button>
+        <div className="up-ring" role={loading ? 'progressbar' : undefined} aria-label={loading ? L('Download', 'تحميل') : undefined} aria-valuenow={loading ? percent : undefined} aria-hidden={!loading}>
           <svg viewBox="0 0 120 120" aria-hidden>
             <circle cx="60" cy="60" r="54" />
             <circle cx="60" cy="60" r="54" className="on" pathLength={100} strokeDasharray={`${loading ? percent : step === 'ready' ? 100 : 0} 100`} />
           </svg>
           {loading ? <b>{percent}%</b> : step === 'ready' ? <Check size={34} aria-hidden /> : <ArrowDown size={34} aria-hidden />}
         </div>
-        <h2 id="up-title">Atrees {s.update.version} is here</h2>
-        <p className="ph-fine">You have {s.mine.split('-')[0]}. The download is {s.update.mb} MB.</p>
+        <h2 id="up-title">{L(`Atrees ${s.update.version} is here`, `عتريس ${s.update.version} وصل`)}</h2>
+        <p className="ph-fine">{L(`You have ${s.mine.split('-')[0]}. The download is ${s.update.mb} MB.`, `عندك ${s.mine.split('-')[0]}. التحميل ${s.update.mb} ميجا.`)}</p>
         {s.update.news.length > 0 && <ul>{s.update.news.map((n) => <li key={n}>{n}</li>)}</ul>}
         {step === 'failed' ? (
           <p className="up-error" role="alert">{s.error}</p>
         ) : (
-          <p className="ph-fine">{step === 'ready' ? 'Downloaded. Android asks you to confirm.' : 'Your settings, keys and memory stay. The first time, Android asks you to allow installs from Atrees.'}</p>
+          <p className="ph-fine">{step === 'ready' ? L('Downloaded. Android asks you to confirm.', 'اتحمّل. أندرويد هيطلب منك تأكيد التثبيت.') : L('Your settings, keys and memory stay. The first time, Android asks you to allow installs from Atrees.', 'إعداداتك ومفاتيحك وذاكرتك هتفضل زي ما هي. أول مرة، أندرويد هيطلب منك تسمح بالتثبيت من عتريس.')}</p>
         )}
         <div className="up-do">
           <button className="ph-start" disabled={loading} onClick={() => void s.go()}>
-            {loading ? 'Downloading' : step === 'ready' ? 'Install' : step === 'failed' ? 'Try again' : 'Install now'}
+            {loading ? L('Downloading', 'بيتحمّل') : step === 'ready' ? L('Install', 'تثبيت') : step === 'failed' ? L('Try again', 'حاول تاني') : L('Install now', 'ثبّت دلوقتي')}
           </button>
-          <button className="up-later" autoFocus onClick={s.close}>{loading ? 'Hide' : 'Later'}</button>
+          <button className="up-later" autoFocus onClick={s.close}>{loading ? L('Hide', 'خبّي') : L('Later', 'بعدين')}</button>
         </div>
       </section>
     </div>
@@ -115,14 +117,16 @@ export function UpdateSheet({ s }: { s: UpdateState }) {
 }
 
 /** Settings, About and help: the version you have, and "Check for updates". */
-export function UpdateRow({ s }: { s: UpdateState }) {
+export function UpdateRow({ s, arabic }: { s: UpdateState; arabic?: boolean }) {
   const found = !!s.update && s.step !== 'checking';
+  const ar = arabic === true;
+  const L = (en: string, arabicText: string) => (ar ? arabicText : en);
   const says = s.error && !found ? s.error
-    : s.step === 'checking' ? 'Checking…'
-    : s.step === 'loading' ? `Downloading ${s.update?.version}, ${s.percent}%`
-    : found ? `${s.update?.version} is ready for you`
-    : s.step === 'newest' ? 'You have the newest version'
-    : 'Atrees looks for updates by itself';
+    : s.step === 'checking' ? L('Checking…', 'بيتحقق…')
+    : s.step === 'loading' ? L(`Downloading ${s.update?.version}, ${s.percent}%`, `بيتحمّل ${s.update?.version}، ${s.percent}%`)
+    : found ? L(`${s.update?.version} is ready for you`, `النسخة ${s.update?.version} جاهزة`)
+    : s.step === 'newest' ? L('You have the newest version', 'عندك أحدث نسخة')
+    : L('Atrees looks for updates by itself', 'عتريس بيتحقق من التحديثات لوحده');
   return (
     <div className={`up-row ${found ? 'on' : ''}`}>
       <style>{CSS}</style>
@@ -130,7 +134,7 @@ export function UpdateRow({ s }: { s: UpdateState }) {
         <b>Atrees {s.mine.split('-')[0]}</b>
         <small role="status">{says}</small>
       </span>
-      <button className="jv-reset" disabled={s.step === 'checking'} onClick={found ? s.show : s.check}>{found ? 'Update' : 'Check for updates'}</button>
+      <button className="jv-reset" disabled={s.step === 'checking'} onClick={found ? s.show : s.check}>{found ? L('Update', 'حدّث') : L('Check for updates', 'اتأكد من التحديثات')}</button>
     </div>
   );
 }

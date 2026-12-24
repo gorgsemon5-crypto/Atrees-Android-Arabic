@@ -2506,7 +2506,7 @@ export function UltronPage() {
           </aside>
         </div>
       )}
-      <UpdateSheet s={updates} />
+      <UpdateSheet s={updates} arabic={settings.lang === 'ar-EG'} />
       {showNews && <WhatsNew notes={news} onClose={closeNews} />}
     </div>
   );
