@@ -9,13 +9,18 @@ import { visionFrame } from './VisionMode';
  * ponytail: no hand gestures here (the tracker is a big download); you tap or talk instead.
  */
 type Side = 'back' | 'front';
-const ASKS: [string, string][] = [
+/** The four questions under the picture: [what the button says, what the brain is asked]. */
+const asks = (ar: boolean): [string, string][] => ar ? [
+  ['إيه ده؟', 'إيه ده؟'],
+  ['ترجم', 'ترجم الكلام اللي شايفه للعربي، وقولي كان بأي لغة.'],
+  ['كام سعرة؟', 'احسب السعرات في الأكل ده، صنف صنف، ومعاهم المجموع.'],
+  ['عالج زرعتي', 'بص على الزرعة دي. إيه الحشرة أو المرض اللي فيها، وأعالجه إزاي؟'],
+] : [
   ['What is this?', 'What is this?'],
   ['Translate', 'Translate the text you see into my language, and say which language it was.'],
   ['Calories', 'Estimate the calories in this food, item by item, with a total.'],
   ['Fix my plant', 'Look at this plant. Which pest, disease or problem do you see, and how do I fix it?'],
 ];
-const BOTH_FAILED = 'This phone can’t run both cameras at once, so I’m using the back one.';
 
 const halt = (s: MediaStream) => s.getTracks().forEach((t) => t.stop());
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -48,7 +53,7 @@ function stillBlack(v: HTMLVideoElement): boolean {
 }
 
 /** One JPEG of what is on screen. Both cameras go side by side with a label, so the brain needs no change. */
-function snapshot(shots: [Side, HTMLVideoElement][]): string | null {
+function snapshot(shots: [Side, HTMLVideoElement][], ar: boolean): string | null {
   const live = shots.filter(([, v]) => v.videoWidth);
   if (!live.length) return null;
   const h = Math.min(1280, ...live.map(([, v]) => v.videoHeight));
@@ -66,14 +71,16 @@ function snapshot(shots: [Side, HTMLVideoElement][]): string | null {
       g.fillStyle = '#000';
       g.fillRect(x, 0, 200, 40);
       g.fillStyle = '#fff';
-      g.fillText(side === 'back' ? 'Back camera' : 'Front camera', x + 10, 29);
+      g.fillText(side === 'back' ? (ar ? 'الكاميرا الخلفية' : 'Back camera') : (ar ? 'الكاميرا الأمامية' : 'Front camera'), x + 10, 29);
     }
     x += w[i];
   });
   return c.toDataURL('image/jpeg', 0.8);
 }
 
-export function PhoneVision({ cam, onCam, onExit, onAsk }: { cam: Cam; onCam: (c: Cam) => void; onExit: () => void; onAsk: (q: string) => void }) {
+export function PhoneVision({ cam, onCam, onExit, onAsk, arabic }: { cam: Cam; onCam: (c: Cam) => void; onExit: () => void; onAsk: (q: string) => void; arabic?: boolean }) {
+  const ar = arabic === true;
+  const L = (en: string, arabicText: string) => (ar ? arabicText : en);
   const back = useRef<HTMLVideoElement>(null);
   const front = useRef<HTMLVideoElement>(null);
   const [big, setBig] = useState<Side>('back');
@@ -97,7 +104,7 @@ export function PhoneVision({ cam, onCam, onExit, onAsk }: { cam: Cam; onCam: (c
     const mine: MediaStream[] = [];
     const noBoth = () => {
       if (dead) return;
-      setNote(BOTH_FAILED);
+      setNote(L('This phone can’t run both cameras at once, so I’m using the back one.', 'الموبايل ده مش بيشغّل الكاميرتين مع بعض، فهستخدم الخلفية.'));
       camRef.current('back');
     };
     const start = async (side: Side, ref: RefObject<HTMLVideoElement | null>) => {
@@ -123,10 +130,12 @@ export function PhoneVision({ cam, onCam, onExit, onAsk }: { cam: Cam; onCam: (c
         const name = (e as Error).name;
         setNote(
           name === 'NotAllowedError'
-            ? 'Atrees needs the camera. Allow it in Android Settings, Apps, Atrees, Permissions.'
+            ? L('Atrees needs the camera. Allow it in Android Settings, Apps, Atrees, Permissions.', 'عتريس محتاج الكاميرا. اسمح له من إعدادات أندرويد، التطبيقات، عتريس، الأذونات.')
             : name === 'OverconstrainedError' || name === 'NotFoundError'
-              ? `This phone has no ${cam === 'front' ? 'front' : 'back'} camera.`
-              : 'The camera didn’t start. Close other camera apps and try again.',
+              ? (ar
+                  ? `الموبايل ده مفيهوش كاميرا ${cam === 'front' ? 'أمامية' : 'خلفية'}.`
+                  : `This phone has no ${cam === 'front' ? 'front' : 'back'} camera.`)
+              : L('The camera didn’t start. Close other camera apps and try again.', 'الكاميرا مشتغلتش. اقفل تطبيقات الكاميرا التانية وحاول تاني.'),
         );
       }
     })();
@@ -145,12 +154,12 @@ export function PhoneVision({ cam, onCam, onExit, onAsk }: { cam: Cam; onCam: (c
       if (cam !== 'back' && front.current) shots.push(['front', front.current]);
       // Not yet, rather than a black picture. A dark room gets its answer after the warm-up.
       if (Date.now() - opened.current < WARM_UP && shots.some(([, v]) => !v.videoWidth || stillBlack(v))) return null;
-      return snapshot(shots);
+      return snapshot(shots, ar);
     };
     return () => {
       visionFrame.grab = () => null;
     };
-  }, [cam]);
+  }, [cam, ar]);
 
   const pick = (c: Cam) => {
     setNote('');
@@ -160,7 +169,7 @@ export function PhoneVision({ cam, onCam, onExit, onAsk }: { cam: Cam; onCam: (c
   const cls = (s: Side) => `pv-cam pv-${s} ${cam === 'both' ? (big === s ? '' : 'pv-small') : cam === s ? '' : 'pv-off'}`;
 
   return (
-    <div className="pv" role="region" aria-label="Camera">
+    <div className={`pv ${ar ? 'pv-ar' : ''}`} dir={ar ? 'rtl' : 'ltr'} role="region" aria-label={L('Camera', 'الكاميرا')}>
       <style>{CAM_CSS}</style>
       {(['back', 'front'] as const).map((s) => (
         <video
@@ -168,23 +177,25 @@ export function PhoneVision({ cam, onCam, onExit, onAsk }: { cam: Cam; onCam: (c
           ref={s === 'back' ? back : front}
           className={cls(s)}
           onClick={() => cam === 'both' && big !== s && setBig(s)}
-          aria-label={`${s} camera`}
+          aria-label={ar ? `كاميرا ${s === 'back' ? 'خلفية' : 'أمامية'}` : `${s} camera`}
           muted
           playsInline
         />
       ))}
       <div className="pv-frame" aria-hidden><i /><i /><i /><i /></div>
       <header className="pv-top">
-        <button className="ph-ico" onClick={onExit} aria-label="Close the camera"><X size={24} /></button>
-        <div className="ph-tabs" role="group" aria-label="Which camera">
+        <button className="ph-ico" onClick={onExit} aria-label={L('Close the camera', 'اقفل الكاميرا')}><X size={24} /></button>
+        <div className="ph-tabs" role="group" aria-label={L('Which camera', 'أنهي كاميرا')}>
           {(['back', 'front', 'both'] as const).map((c) => (
-            <button key={c} aria-pressed={cam === c} onClick={() => pick(c)}>{{ back: 'Back', front: 'Front', both: 'Both' }[c]}</button>
+            <button key={c} aria-pressed={cam === c} onClick={() => pick(c)}>{ar
+              ? { back: 'ورا', front: 'قدام', both: 'الاتنين' }[c]
+              : { back: 'Back', front: 'Front', both: 'Both' }[c]}</button>
           ))}
         </div>
       </header>
       {note && <p className="pv-note" role="status">{note}</p>}
       <div className="pv-asks">
-        {ASKS.map(([label, q]) => <button key={label} onClick={() => onAsk(q)}>{label}</button>)}
+        {asks(ar).map(([label, q]) => <button key={label} onClick={() => onAsk(q)}>{label}</button>)}
       </div>
     </div>
   );
@@ -201,6 +212,10 @@ export const CAM_CSS = `
 .pv-top>.ph-ico{position:absolute;left:12px;background:rgba(14,4,4,.6)}
 .pv-top .ph-tabs{background:rgba(14,4,4,.66)}
 .pv-top .ph-tabs button{color:#fff}.pv-top .ph-tabs button[aria-pressed=true]{color:#1a0505}
+.pv-ar .pv-top>.ph-ico{left:auto;right:12px}
+.pv-ar .pv-note{left:auto;right:16px;text-align:right}
+.pv-ar .pv-small{inset:calc(max(env(safe-area-inset-top),36px) + 72px) auto auto 16px}
+.pv-ar .pv-asks{direction:rtl}
 .pv-note{position:absolute;top:calc(max(env(safe-area-inset-top),36px) + 72px);left:16px;z-index:3;max-width:min(300px,calc(100% - 32px));margin:0;padding:12px 16px;border-radius:18px;background:rgba(14,4,4,.82);font-size:15px;line-height:1.4}
 .pv-frame{position:absolute;inset:27% 13% 33%;z-index:1;pointer-events:none;transition:inset .5s cubic-bezier(.2,.9,.25,1.15)}
 .pv-frame i{position:absolute;width:30px;height:30px;border:solid rgba(255,255,255,.85);border-width:3px 0 0 3px;border-radius:14px 0 0 0}

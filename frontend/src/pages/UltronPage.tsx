@@ -1719,7 +1719,7 @@ export function UltronPage() {
       lang={onPhone() ? settings.lang : undefined}
       style={{ '--acc': accent } as React.CSSProperties}
     >
-      {vision && onPhone() && <PhoneVision cam={cam} onCam={setCam} onExit={() => setVision(false)} onAsk={ask} />}
+      {vision && onPhone() && <PhoneVision cam={cam} onCam={setCam} onExit={() => setVision(false)} onAsk={ask} arabic={settings.lang === 'ar-EG'} />}
       {vision && !onPhone() && (
         <VisionMode
           arabic={settings.lang === 'ar-EG'}
