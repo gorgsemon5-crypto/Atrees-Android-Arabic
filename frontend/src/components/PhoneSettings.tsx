@@ -129,7 +129,7 @@ export function PhoneSettings(p: Props) {
   const voiceName = !p.linked || s.engine !== 'browser' ? (male ? L('Male', 'صوت راجل') : L('Female', 'صوت ست')) : L('Phone voice', 'صوت الهاتف');
 
   return (
-    <aside ref={body} className="jv-drawer ps" role="dialog" aria-modal="true" aria-labelledby="ps-title">
+    <aside ref={body} className="jv-drawer ps" role="dialog" aria-modal="true" aria-labelledby="ps-title" dir={ar ? 'rtl' : 'ltr'}>
       <style>{SETUP_CSS + CSS}</style>
       <header className="ps-head">
         <button className="ph-ico" onClick={() => go(pageBefore(page))} aria-label={page === 'menu' ? 'Close settings' : 'Back'}><ArrowLeft size={24} /></button>
@@ -405,6 +405,8 @@ function Support({ supporter, arabic = false }: { supporter: Props['supporter'];
 }
 
 const CSS = `
+/* Arabic reads right to left: the back arrow points the other way. */
+[dir='rtl'] .ps-head .ph-ico svg{transform:scaleX(-1)}
 .jv-phone .jv-drawer.ps{position:fixed;inset:0;z-index:10;display:block;color-scheme:dark;padding-top:0;animation:ps-in .22s cubic-bezier(.2,.8,.2,1)}
 .ps-head{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:8px;max-width:640px;margin:0 auto;padding:max(env(safe-area-inset-top),36px) 0 14px;background:#0d0404}
 .ps-head .ph-ico{flex:none;margin-left:-10px}

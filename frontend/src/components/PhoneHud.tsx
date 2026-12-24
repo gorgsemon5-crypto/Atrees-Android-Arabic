@@ -93,7 +93,7 @@ export function PhoneHud(p: {
   };
 
   return (
-    <div className={`ph ${p.vision ? 'ph-seeing' : ''}`}>
+    <div className={`ph ${p.vision ? 'ph-seeing' : ''}`} dir={p.arabic ? 'rtl' : 'ltr'}>
       <style>{CSS}</style>
       <div className="ph-aura" aria-hidden />
 

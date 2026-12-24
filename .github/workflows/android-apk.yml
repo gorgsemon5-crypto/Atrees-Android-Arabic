@@ -127,19 +127,26 @@ jobs:
       - name: Publish the APK as a release
         if: success()
         continue-on-error: true
+        shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          set -e
-          VERSION=$(python3 -c "import json;print(json.load(open('android/src-tauri/tauri.conf.json'))['version'])")
-          TAG="android-v$VERSION"
-          APK=$(ls android/src-tauri/gen/android/app/build/outputs/apk/debug/*.apk | head -1)
-          cp "$APK" "Atrees-$VERSION-arm64.apk"
-          if gh release view "$TAG" > /dev/null 2>&1; then
-            gh release upload "$TAG" "Atrees-$VERSION-arm64.apk" --clobber
-          else
-            gh release create "$TAG" "Atrees-$VERSION-arm64.apk" --title "Atrees $VERSION" --notes "Atrees $VERSION — Android, arm64. Built from $(git rev-parse --short HEAD)."
-          fi
+          set -o pipefail
+          {
+            set -e
+            VERSION=$(python3 -c "import json;print(json.load(open('android/src-tauri/tauri.conf.json'))['version'])")
+            TAG="android-v$VERSION"
+            echo "== release $TAG"
+            find android/src-tauri/gen/android/app/build/outputs/apk -name '*.apk' -print || true
+            APK=$(find android/src-tauri/gen/android/app/build/outputs/apk -name '*.apk' | head -1)
+            [ -n "$APK" ] || { echo "no apk found"; exit 1; }
+            cp "$APK" "Atrees-$VERSION-arm64.apk"
+            if gh release view "$TAG" > /dev/null 2>&1; then
+              gh release upload "$TAG" "Atrees-$VERSION-arm64.apk" --clobber
+            else
+              gh release create "$TAG" "Atrees-$VERSION-arm64.apk" --title "Atrees $VERSION" --notes "Atrees $VERSION — Android, arm64. Built from $(git rev-parse --short HEAD)."
+            fi
+          } 2>&1 | tee -a /tmp/apk-build.log
 
       # A failed build keeps its log on the ci-logs branch so it can be read
       # without signing in to GitHub. The APK job itself is unchanged by this.
