@@ -304,7 +304,7 @@ export function PhoneSettings(p: Props) {
                 <Card><Changes notes={n} arabic={ar} /></Card>
               </section>
             ))}
-            <Links from={[['releases', L('All versions', 'كل الإصدارات'), L('On GitHub', 'على GitHub')]} />
+            <Links from={[['releases', L('All versions', 'كل الإصدارات'), L('On GitHub', 'على GitHub')]]} />
           </>
         )}
       </div>
