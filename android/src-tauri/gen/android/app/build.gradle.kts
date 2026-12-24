@@ -47,13 +47,10 @@ android {
             if (hasAtreesKeystore) signingConfig = signingConfigs.getByName("atrees")
             manifestPlaceholders["usesCleartextTraffic"] = "true"
             isDebuggable = true
-            isJniDebuggable = true
+            // No native debugging, so the native library is packaged stripped: keeping its
+            // symbols made the file 153 MB, and his phone downloads every update over data.
+            isJniDebuggable = false
             isMinifyEnabled = false
-            // The native library is packaged stripped. Keeping its debug symbols made the
-            // file 153 MB, and his phone downloads every update over mobile data.
-            packaging {
-                jniLibs.useLegacyPackaging = false
-            }
         }
         getByName("release") {
             optimization {
