@@ -144,7 +144,7 @@ jobs:
         shell: bash
         run: |
           set -o pipefail
-          { echo "== tauri android build"; ../frontend/node_modules/.bin/tauri android build --apk --debug --target aarch64; } 2>&1 | tee -a /tmp/apk-build.log
+          { echo "== tauri android build"; ../frontend/node_modules/.bin/tauri android build --apk --debug --target aarch64 --split-per-abi; } 2>&1 | tee -a /tmp/apk-build.log
 
       # What Android will actually see when it installs this file: the version name
       # and the version code that decides whether it replaces the one already there.
@@ -155,7 +155,8 @@ jobs:
           {
             export ANDROID_SDK_ROOT="${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}"
             AAPT=$(ls -d "$ANDROID_SDK_ROOT"/build-tools/*/aapt2 2>/dev/null | sort -V | tail -1)
-            APK=$(find android/src-tauri/gen/android/app/build/outputs/apk -name '*arm64*.apk' | head -1)
+            APK=$(find android/src-tauri/gen/android/app/build/outputs/apk -name '*aarch64*.apk' | head -1)
+            [ -n "$APK" ] || APK=$(find android/src-tauri/gen/android/app/build/outputs/apk -name '*arm64*.apk' | head -1)
             [ -n "$APK" ] || APK=$(find android/src-tauri/gen/android/app/build/outputs/apk -name '*.apk' | head -1)
             echo "== apk badging $APK"
             ls -l "$APK"
@@ -190,8 +191,10 @@ jobs:
             TAG="android-v$VERSION"
             echo "== release $TAG"
             find android/src-tauri/gen/android/app/build/outputs/apk -name '*.apk' -print || true
-            # The arm64 one, and only it: a bigger universal or x86 build is not what his phone installs.
-            APK=$(find android/src-tauri/gen/android/app/build/outputs/apk -name '*arm64*.apk' | head -1)
+            # The 64-bit ARM one, and only it: a universal build is three times the download
+            # for architectures his phone does not have.
+            APK=$(find android/src-tauri/gen/android/app/build/outputs/apk -name '*aarch64*.apk' | head -1)
+            [ -n "$APK" ] || APK=$(find android/src-tauri/gen/android/app/build/outputs/apk -name '*arm64*.apk' | head -1)
             [ -n "$APK" ] || APK=$(find android/src-tauri/gen/android/app/build/outputs/apk -name '*.apk' | head -1)
             [ -n "$APK" ] || { echo "no apk found"; exit 1; }
             ls -l "$APK"
