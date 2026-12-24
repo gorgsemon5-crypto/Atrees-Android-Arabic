@@ -1,4 +1,4 @@
-package com.ultron.phone
+package com.atrees.phone
 
 import android.app.Activity
 import android.app.ActivityManager
@@ -426,7 +426,7 @@ class BrainPlugin(private val activity: Activity) : Plugin(activity) {
         const val ID = "download"
         const val FAILED = "failed"
         const val GPU_STRIKES = "gpu_strikes"
-        const val VAULT_ALIAS = "com.ultron.phone.vault"
+        const val VAULT_ALIAS = "com.atrees.phone.vault"
         const val VAULT_IV = "iv"
         const val VAULT_CT = "ct"
     }

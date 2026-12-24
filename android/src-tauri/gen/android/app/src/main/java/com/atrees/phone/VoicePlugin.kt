@@ -1,4 +1,4 @@
-package com.ultron.phone
+package com.atrees.phone
 
 import android.Manifest
 import android.app.Activity
@@ -137,7 +137,7 @@ class VoicePlugin(private val activity: Activity) : Plugin(activity) {
 
     // One recognizer, reused. Destroying and re-binding it for every sentence makes some
     // phones' recognition service drop the connection: error 11, ERROR_SERVER_DISCONNECTED.
-    private fun begin(invoke: Invoke, lang: String) {
+    private fun begin(invoke: Invoke, lang: String, fellBack: Boolean = false) {
         if (pending !== invoke) return // stopped or replaced while waiting to retry
         val r = recognizer ?: SpeechRecognizer.createSpeechRecognizer(activity).also { recognizer = it }
         r.setRecognitionListener(object : RecognitionListener {
@@ -164,6 +164,13 @@ class VoicePlugin(private val activity: Activity) : Plugin(activity) {
                             fail(invoke, error)
                         }
                     }
+                    // Arabic dialects: a phone whose speech service ships a different Arabic
+                    // locale (often "ar" or "ar-SA") rejects "ar-EG". Fall back to the base
+                    // language once instead of failing the whole turn.
+                    SpeechRecognizer.ERROR_LANGUAGE_NOT_SUPPORTED, SpeechRecognizer.ERROR_LANGUAGE_UNAVAILABLE -> {
+                        val base = lang.substringBefore('-')
+                        if (!fellBack && base.isNotEmpty() && base != lang) begin(invoke, base, true) else fail(invoke, error)
+                    }
                     else -> fail(invoke, error)
                 }
             }
@@ -178,6 +185,10 @@ class VoicePlugin(private val activity: Activity) : Plugin(activity) {
         r.startListening(Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
             putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
             putExtra(RecognizerIntent.EXTRA_LANGUAGE, lang)
+            // Some services pick the spoken language from the preference list, not EXTRA_LANGUAGE:
+            // say "Arabic (Egypt)" first, then plain Arabic, so the Egyptian accent is not read as English.
+            putStringArrayListExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, arrayListOf(lang, lang.substringBefore('-')))
+            putExtra(RecognizerIntent.EXTRA_ONLY_RETURN_LANGUAGE_PREFERENCE, true)
             putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, false)
             // Android 13 and newer: words of ours it otherwise hears wrong ("orb mode" became "OB mode")
             putStringArrayListExtra("android.speech.extra.BIASING_STRINGS", arrayListOf("Atrees", "عتريس", "Ultron", "orb mode", "humanoid mode", "Pilot"))
