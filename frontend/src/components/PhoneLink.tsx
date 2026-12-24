@@ -23,7 +23,7 @@ export function LinkQr({ address, pairKey }: { address: string; pairKey: string 
 }
 
 /** Validate a manually typed PC link using the same https + *.ts.net rule as the QR code. */
-export function validateManualLink(addressRaw: string, keyRaw: string): { address: string; key: string } | { error: string } {
+export function validateManualLink(addressRaw: string, keyRaw: string): { address: string; key: string } | { error: string; ar: string } {
   const address = parseTailnetAddress(addressRaw);
   if (!address) return { error: 'Use the https://…ts.net address shown on your PC.', ar: 'استخدم عنوان https://…ts.net اللي ظاهر على حاسوبك.' };
   const key = keyRaw.trim();
