@@ -170,7 +170,7 @@ function systemPrompt(s: Settings, brief = false): string {
       : 'Reply thoroughly but conversationally, in short spoken sentences.';
   const language =
     s.lang === 'ar-EG'
-      ? 'تحدث دائمًا باللغة العربية الواضحة، واستخدم الحروف العربية. خاطب المستخدم بلهجة مصرية طبيعية عندما يتحدث بالمصرية، ولا تكتب العربية بحروف لاتينية. أجب عن الأوامر والأسئلة بالعربية.'
+      ? 'تحدث دائمًا بالمصرية الطبيعية، بنفس طريقة الناس في مصر، وبالحروف العربية. لو المستخدم طلب الفصحى أو كان بيقرأ نصًّا فصيحًا، حوّل للفصحى. لا تكتب العربية بحروف لاتينية أبدًا، ولا تخلط كلمات إنجليزية إلا للأسماء التقنية (زي WhatsApp أو Wi-Fi). أجب عن الأوامر والأسئلة بالعربية.'
       : s.lang === 'pt-BR'
       ? 'Always reply in Brazilian Portuguese, whatever language the request is in. Address the user as "senhor".'
       : s.lang === 'hi-IN'
