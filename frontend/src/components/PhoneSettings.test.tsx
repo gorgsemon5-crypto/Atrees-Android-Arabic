@@ -53,12 +53,15 @@ it('keeps every setting reachable', () => {
     ['talk', ['Replies', 'Atrees calls you', 'Who made it']],
     ['talk', ['ADHD mode'], linked],
     ['look', ['Neural orb', 'Web orb', 'Humanoid', 'aria-label="Violet"']],
-    ['support', ['Supporter key', 'Support Atrees']],
+    ['support', ['Star on GitHub']],
     ['about', ['Check for updates', 'What’s new', 'What you can say', 'Report a problem', 'Privacy', 'Source code', 'Credits', 'Reset settings']],
     ['notes', NOTES.map((n) => `Version ${n.version}`)],
   ];
   for (const [page, texts, more] of on) for (const t of texts) expect(html(page, more), page).toContain(t);
   expect(html('talk')).not.toContain('ADHD');
+  // Atrees is free: no supporter keys, no tips to anyone else.
+  expect(html('support')).not.toContain('Supporter key');
+  expect(html('support')).not.toContain('₹');
 });
 
 it('goes back one page at a time', () => {
