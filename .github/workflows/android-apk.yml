@@ -122,6 +122,25 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
+      # A release makes the phone's own "check for updates" work: it looks for a tag
+      # like android-v1.0.6 with an asset ending -arm64.apk. Never fails the build.
+      - name: Publish the APK as a release
+        if: success()
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          VERSION=$(python3 -c "import json;print(json.load(open('android/src-tauri/tauri.conf.json'))['version'])")
+          TAG="android-v$VERSION"
+          APK=$(ls android/src-tauri/gen/android/app/build/outputs/apk/debug/*.apk | head -1)
+          cp "$APK" "Atrees-$VERSION-arm64.apk"
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release upload "$TAG" "Atrees-$VERSION-arm64.apk" --clobber
+          else
+            gh release create "$TAG" "Atrees-$VERSION-arm64.apk" --title "Atrees $VERSION" --notes "Atrees $VERSION — Android, arm64. Built from $(git rev-parse --short HEAD)."
+          fi
+
       # A failed build keeps its log on the ci-logs branch so it can be read
       # without signing in to GitHub. The APK job itself is unchanged by this.
       - name: Keep the log of a failed build
