@@ -48,10 +48,10 @@ jobs:
           test -s /tmp/check.log || echo "no log captured" > /tmp/check.log
           tail -c 90000 /tmp/check.log > /tmp/last-check.log
           cd "$(mktemp -d)"
-          git init -q -b ci-logs
+          git init -q -b ci-check
           git config user.name "atrees-ci"
           git config user.email "atrees-ci@users.noreply.github.com"
           cp /tmp/last-check.log last-check.log
           git add last-check.log
           git commit -q -m "check log: run ${{ github.run_id }}"
-          git push -q --force "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" ci-logs
+          git push -q --force "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" ci-check
