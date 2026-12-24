@@ -159,11 +159,11 @@ export function PhoneSettings(p: Props) {
           </>
         )}
         {page === 'gemma' && <div className="pu ps-pu"><GemmaStep link={link} gemma={gemma} onSave={p.onSave} arabic={ar} /></div>}
-        {page === 'other' && <OtherAi link={link} onChange={p.onLink} onSave={p.onSave} />}
+        {page === 'other' && <OtherAi link={link} onChange={p.onLink} onSave={p.onSave} arabic={ar} />}
 
         {page === 'pc' && (
           <>
-            <PhoneLinkSettings link={link} linked={p.linked} onChange={p.onLink} onSave={p.onSave} onScan={p.onScan} onForget={p.onForget} />
+            <PhoneLinkSettings link={link} linked={p.linked} onChange={p.onLink} onSave={p.onSave} onScan={p.onScan} onForget={p.onForget} arabic={ar} />
             {p.linked && (
               <label>
                 Your PC answers with

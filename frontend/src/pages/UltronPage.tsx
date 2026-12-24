@@ -2210,6 +2210,7 @@ export function UltronPage() {
       {setup && <PhoneSetup arabic={settings.lang === 'ar-EG'} step={setup} onStep={setSetup} link={phoneLink} onSave={savePhoneLink} onScan={() => (setVision(false), setScan(true))} onClose={closeSetup} />}
       {scan && (
         <PhoneScan
+          arabic={settings.lang === 'ar-EG'}
           onExit={() => setScan(false)}
           onLink={(l) => {
             setScan(false);
