@@ -38,7 +38,7 @@ jobs:
 
       # The runner image already carries the Android SDK; adding the packages we need
       # is one sdkmanager call, with no setup action in between to fail.
-      - name: Android SDK packages (platform 37, NDK 27)
+      - name: Android SDK packages (platform 36, NDK 27)
         shell: bash
         run: |
           set -o pipefail
@@ -52,7 +52,7 @@ jobs:
             ls "$ANDROID_SDK_ROOT" || true
             yes | "$SDKMANAGER" --licenses > /dev/null || true
             "$SDKMANAGER" --install "platform-tools" "build-tools;35.0.0" "ndk;27.2.12479018"
-            "$SDKMANAGER" --install "platforms;android-37" || "$SDKMANAGER" --channel=3 --install "platforms;android-37"
+            "$SDKMANAGER" --install "platforms;android-36"
           } 2>&1 | tee -a /tmp/apk-build.log
           NDK="$ANDROID_SDK_ROOT/ndk/27.2.12479018"
           echo "ANDROID_NDK_HOME=$NDK" >> "$GITHUB_ENV"
