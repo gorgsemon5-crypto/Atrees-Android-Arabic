@@ -93,6 +93,15 @@ jobs:
         with:
           workspaces: android/src-tauri -> target
 
+      # Gradle downloads its own dependencies; keeping them makes each build minutes shorter.
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('android/src-tauri/gen/android/**/*.gradle*', 'android/src-tauri/gen/android/gradle/wrapper/gradle-wrapper.properties') }}
+          restore-keys: gradle-${{ runner.os }}-
+
       - name: Frontend dependencies
         working-directory: frontend
         shell: bash
