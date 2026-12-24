@@ -2,7 +2,12 @@
  * What changed in each version of the phone app, newest first. It ships inside the app, so
  * "What's new" works without internet. A test fails when the app's version has no notes here.
  */
-export type Notes = { version: string; items: [title: string, text: string][] };
+export type Notes = {
+  version: string;
+  items: [title: string, text: string][];
+  /** The same notes in Egyptian Arabic, shown when the phone is set to Arabic. */
+  itemsAr?: [title: string, text: string][];
+};
 
 export const NOTES: Notes[] = [
   {
@@ -15,6 +20,15 @@ export const NOTES: Notes[] = [
       ['Your own look', 'The neural orb is the default. Choose another in Settings, Look and theme, or say “humanoid mode” and “orb mode”.'],
       ['A quicker Pilot', 'It opens the app you name at once and no longer waits for a busy AI at every step. It also swipes through video feeds and does every part of a longer request.'],
       ['Fixed', 'The humanoid no longer stays black on phones short of memory, and the chat never claims it took a picture or sent a message.'],
+    ],
+    itemsAr: [
+      ['عتريس بقى يرد بصوته بالعربي', 'قبل كده كان بيكتب عربي ومش بينطق. دلوقتي بيقرا الرد بالعربي بصوته.'],
+      ['الإعدادات كلها بالمصري', 'الذكاء الاصطناعي والمفاتيح، Gemma، ربط الحاسوب، الصوت واللغة، طريقة الكلام، الشكل، والمساعدة — كلها عربي.'],
+      ['أوامر مصرية أكتر', 'إعدادات البلوتوث والشاشة والبطارية والتخزين والتطبيقات والموقع والإشعارات، و«صحيني ٧ الصبح»، و«فكرني بعد ساعة…»، و«شغل أغنية اسمها…».'],
+      ['اسم جديد وحزمة جديدة', 'التطبيق اسمه عتريس، وحزمته com.atrees.phone، فمش هيتعارض مع أي نسخة تانية على نفس الهاتف.'],
+      ['الواجهة من اليمين للشمال', 'الشاشات بتتقلب صح في العربي، وسهم الرجوع بيشاور صح.'],
+      ['تحديثات من عندنا', 'التطبيق بيدوّر على النسخ الجديدة في ريبو عتريس نفسه، ويقولك الجديد بالعربي.'],
+      ['مفيش دفع ولا مفاتيح داعمين', 'كل حاجة مجانية. لو حبيت تساعد، نجمة على GitHub وبس.'],
     ],
   },
   {

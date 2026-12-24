@@ -300,11 +300,11 @@ export function PhoneSettings(p: Props) {
           <>
             {NOTES.map((n) => (
               <section key={n.version} aria-labelledby={`v${n.version}`}>
-                <h3 id={`v${n.version}`}>Version {n.version}{n.version === version && <small>You have this one</small>}</h3>
-                <Card><Changes notes={n} /></Card>
+                <h3 id={`v${n.version}`}>{L('Version', 'الإصدار')} {n.version}{n.version === version && <small>{L('You have this one', 'ده اللي عندك')}</small>}</h3>
+                <Card><Changes notes={n} arabic={ar} /></Card>
               </section>
             ))}
-            <Links from={[['releases', 'All versions', 'On GitHub']]} />
+            <Links from={[['releases', L('All versions', 'كل الإصدارات'), L('On GitHub', 'على GitHub')]} />
           </>
         )}
       </div>
@@ -313,20 +313,21 @@ export function PhoneSettings(p: Props) {
 }
 
 /** Once after an update: what the new version brings. */
-export function WhatsNew({ notes, onClose }: { notes: Notes; onClose: () => void }) {
+export function WhatsNew({ notes, onClose, arabic = false }: { notes: Notes; onClose: () => void; arabic?: boolean }) {
   return (
     <div className="ph-scrim up-over" onClick={onClose}>
       <style>{CSS}</style>
       <section className="ph-sheet ps-new" role="dialog" aria-modal="true" aria-labelledby="ps-new" onClick={(e) => e.stopPropagation()}>
-        <h2 id="ps-new">What’s new in {notes.version}</h2>
-        <div className="ps-scroll" tabIndex={0} role="group" aria-label="Changes"><Changes notes={notes} /></div>
-        <button className="ph-start" autoFocus onClick={onClose}>Got it</button>
+        <h2 id="ps-new">{arabic ? `الجديد في ${notes.version}` : `What’s new in ${notes.version}`}</h2>
+        <div className="ps-scroll" tabIndex={0} role="group" aria-label="Changes"><Changes notes={notes} arabic={arabic} /></div>
+        <button className="ph-start" autoFocus onClick={onClose}>{arabic ? 'تمام' : 'Got it'}</button>
       </section>
     </div>
   );
 }
 
-const Changes = ({ notes }: { notes: Notes }) => notes.items.map(([name, text]) => <div key={name} className="ps-text"><b>{name}</b><p>{text}</p></div>);
+const Changes = ({ notes, arabic = false }: { notes: Notes; arabic?: boolean }) =>
+  (arabic && notes.itemsAr ? notes.itemsAr : notes.items).map(([name, text]) => <div key={name} className="ps-text"><b>{name}</b><p>{text}</p></div>);
 const Card = ({ children }: { children: ReactNode }) => <div className="ps-card">{children}</div>;
 
 function Row({ icon: Icon, name, now, dot, out, onClick }: { icon?: LucideIcon; name: string; now: string; dot?: boolean; out?: boolean; onClick: () => void }) {

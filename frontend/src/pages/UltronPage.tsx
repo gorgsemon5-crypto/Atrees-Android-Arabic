@@ -2495,7 +2495,7 @@ export function UltronPage() {
         </div>
       )}
       <UpdateSheet s={updates} arabic={settings.lang === 'ar-EG'} />
-      {showNews && <WhatsNew notes={news} onClose={closeNews} />}
+      {showNews && <WhatsNew notes={news} onClose={closeNews} arabic={settings.lang === 'ar-EG'} />}
     </div>
   );
 }
