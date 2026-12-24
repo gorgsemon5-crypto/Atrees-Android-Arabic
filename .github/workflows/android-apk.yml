@@ -146,6 +146,26 @@ jobs:
           set -o pipefail
           { echo "== tauri android build"; ../frontend/node_modules/.bin/tauri android build --apk --debug --target aarch64; } 2>&1 | tee -a /tmp/apk-build.log
 
+      # What Android will actually see when it installs this file: the version name
+      # and the version code that decides whether it replaces the one already there.
+      - name: What Android sees in the APK
+        shell: bash
+        run: |
+          set -o pipefail
+          {
+            export ANDROID_SDK_ROOT="${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}"
+            AAPT=$(ls -d "$ANDROID_SDK_ROOT"/build-tools/*/aapt2 2>/dev/null | sort -V | tail -1)
+            APK=$(find android/src-tauri/gen/android/app/build/outputs/apk -name '*arm64*.apk' | head -1)
+            [ -n "$APK" ] || APK=$(find android/src-tauri/gen/android/app/build/outputs/apk -name '*.apk' | head -1)
+            echo "== apk badging $APK"
+            ls -l "$APK"
+            if [ -x "$AAPT" ]; then
+              "$AAPT" dump badging "$APK" | grep -E "^package:|^application-label" || true
+            else
+              echo "no aapt2 found under $ANDROID_SDK_ROOT/build-tools"
+            fi
+          } 2>&1 | tee -a /tmp/apk-build.log
+
       - name: Upload the APK
         uses: actions/upload-artifact@v4
         with:
