@@ -245,16 +245,23 @@ export async function* answer(route: Route, messages: Msg[], image: string | nul
 export const errorText = (e: unknown): string => String((e as Error)?.message ?? e);
 
 /** Why it didn't answer, in words that say what to do. */
-export function why(name: string, e: unknown): string {
+export function why(name: string, e: unknown, arabic = false): string {
   const m = errorText(e);
-  if (/^40[13]$/.test(m) || (name === 'Google' && m === '400')) return `${name} didn’t accept the key. Copy it again, or make a new one. A brand-new key can take a minute to start working.`;
-  if (/^4(00|29)$/.test(m) && /^(Claude|OpenAI)$/.test(name)) return `${name} refused. Check that you have enough credits there, then try again.`;
-  if (m === '402') return `${name} says this key is out of credit.`;
-  if (m === '429') return `${name}’s limit is used up for now. Try again later, or add another key.`;
-  if (/^4\d\d$/.test(m)) return `${name} didn’t understand the request (${m}).`;
-  if (/^5\d\d$|slow|Timeout/i.test(m)) return `${name} is busy right now. Try again in a moment.`;
-  if (/fetch|network|UnknownHost|Connect|Socket/i.test(m)) return `${name} can’t be reached. Check your internet.`;
-  return m.startsWith(name) ? m : `${name} didn’t answer (${m}).`;
+  const A = (en: string, ar: string) => (arabic ? ar : en);
+  if (/^40[13]$/.test(m) || (name === 'Google' && m === '400'))
+    return A(
+      `${name} didn’t accept the key. Copy it again, or make a new one. A brand-new key can take a minute to start working.`,
+      `${name} رفض المفتاح. انسخه تاني أو اعمل مفتاح جديد. المفتاح الجديد ممكن يحتاج دقيقة قبل ما يشتغل.`,
+    );
+  if (/^4(00|29)$/.test(m) && /^(Claude|OpenAI)$/.test(name))
+    return A(`${name} refused. Check that you have enough credits there, then try again.`, `${name} رفض الطلب. اتأكد إن عندك رصيد كفاية هناك وجرب تاني.`);
+  if (m === '402') return A(`${name} says this key is out of credit.`, `${name} بيقول إن رصيد المفتاح ده خلص.`);
+  if (m === '429') return A(`${name}’s limit is used up for now. Try again later, or add another key.`, `حد ${name} المجاني خلص دلوقتي. جرب بعد شوية أو ضيف مفتاح تاني.`);
+  if (/^4\d\d$/.test(m)) return A(`${name} didn’t understand the request (${m}).`, `${name} مافهمش الطلب (${m}).`);
+  if (/^5\d\d$|slow|Timeout/i.test(m)) return A(`${name} is busy right now. Try again in a moment.`, `${name} مشغول دلوقتي. جرب بعد لحظة.`);
+  if (/fetch|network|UnknownHost|Connect|Socket/i.test(m))
+    return A(`${name} can’t be reached. Check your internet.`, `مش قادر أوصل لـ ${name}. اتأكد من الإنترنت.`);
+  return m.startsWith(name) ? m : A(`${name} didn’t answer (${m}).`, `${name} مردّش (${m}).`);
 }
 
 /** Try a new key with a tiny question. Returns '' when it works, else what to do. */

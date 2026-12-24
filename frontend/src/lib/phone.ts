@@ -239,6 +239,10 @@ export const askedLook = (reply: string): 'orb' | 'humanoid' | null => {
   return m ? ((m[1] ?? m[2] ?? m[3]).toLowerCase() as 'orb' | 'humanoid') : null;
 };
 export const LOOK_SAID = { orb: 'Back to the orb.', humanoid: 'Switching to my humanoid form.' };
+export const LOOK_SAID_AR = { orb: 'رجعت للكورة.', humanoid: 'بتحوّل لشكلي الآدمي.' };
+/** What it says when the look changes, in the language it is speaking. */
+export const lookSaid = (look: 'orb' | 'humanoid', arabic: boolean): string =>
+  arabic ? LOOK_SAID_AR[look] : LOOK_SAID[look];
 
 type Msg = { role: string; content: string };
 /** Standalone phone: put the camera picture into the last question (OpenAI image format). */

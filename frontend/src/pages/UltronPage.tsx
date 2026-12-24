@@ -3,7 +3,7 @@ import type React from 'react';
 import { useNavigate } from 'react-router';
 import { ChevronDown, Crosshair, Eye, History, LayoutGrid, Mic, MicOff, Send, Settings2, Square, X } from 'lucide-react';
 import { authHeaders, synthesizeSpeech, transcribeAudio } from '../lib/api';
-import { cameraCommand, checkLink, fetchHistory, hub, isSynced, listenOnce, loadLink, logTurn, LOOK_SAID, askedLook, lookCommand, onPhone, saveLink, shownLook, speakNative, stopNative, type Cam, type PhoneLink } from '../lib/phone';
+import { cameraCommand, checkLink, fetchHistory, hub, isSynced, listenOnce, loadLink, logTurn, lookSaid, askedLook, lookCommand, onPhone, saveLink, shownLook, speakNative, stopNative, type Cam, type PhoneLink } from '../lib/phone';
 import { drawSphere, fire, makeMesh } from '../lib/neuralSphere';
 import { isArabic, isHindi, replyIn } from '../lib/language';
 import { isBargeIn, isPastEcho } from '../lib/echo';
@@ -997,7 +997,7 @@ export function UltronPage() {
       if (newLook) setLook(newLook);
       const command = onPhone() && !newLook ? parseCommand(text, isSynced()) : null;
       const commandReply = command ? await runCommand(command) : null;
-      const did = (newLook && LOOK_SAID[newLook]) || (onPhone() && !isSynced() && memoryCommand(text)) || (commandReply && localizeCommandReply(commandReply, isArabic(text) ? 'ar-EG' : s.lang));
+      const did = (newLook && lookSaid(newLook, s.lang === 'ar-EG' || isArabic(text))) || (onPhone() && !isSynced() && memoryCommand(text)) || (commandReply && localizeCommandReply(commandReply, isArabic(text) ? 'ar-EG' : s.lang));
       if (runId !== runIdRef.current) return;
       if (did) {
         say({ role: 'ultron', text: did });
@@ -1125,7 +1125,7 @@ export function UltronPage() {
         const to = onPhone() ? askedLook(full) : null; // the AI understood a wish for another look
         if (to) {
           setLook(to);
-          full = pending = LOOK_SAID[to];
+          full = pending = lookSaid(to, s.lang === 'ar-EG');
         }
         const shown = cleanForSpeech(onPhone() ? full.replace(/\[[^\]]*$/, '') : full, s.creator);
         spokenRef.current = shown;
@@ -1214,7 +1214,7 @@ export function UltronPage() {
         } catch (e) {
           if (runId !== runIdRef.current) return;
           if (full) break; // never splice a reply from two models
-          reasons.push(why(route.name, e));
+          reasons.push(why(route.name, e, s.lang === 'ar-EG'));
         }
       }
       if (image && reasons.length && !loadLink().google) reasons.push('A free Google key helps with photos: Settings, AI and keys.');
