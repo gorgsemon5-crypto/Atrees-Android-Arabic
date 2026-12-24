@@ -99,12 +99,14 @@ const RULES: Rule[] = [
 ];
 
 // Not \W: that also strips Hindi letters and vowel signs.
-const FILLER = /^[^\p{L}\p{M}\p{N}+]*(?:(?:hey|hi|ok|okay|يا)\s+)?(?:(?:ultron|atrees|atris|3atrees|عتريس)[\s,.!]+)?((please|can you|could you)\s+)*|([\s,]+(?:please|ultron|atrees|atris|3atrees|عتريس|sir))*[^\p{L}\p{M}\p{N}%]*$/giu;
+const WAKE = 'عتريس|عتريص|عترس|أتريس|اتريس|أترس|atrees|atris|3atrees|ultron';
+const FILLER = new RegExp(String.raw`^[^\p{L}\p{M}\p{N}+]*(?:(?:hey|hi|ok|okay|يا)\s+)?(?:(?:${WAKE})[\s,.!،؛]+)?((please|can you|could you)\s+)*|([\s,،]+(?:please|sir|${WAKE}))*[^\p{L}\p{M}\p{N}%]*$`, 'giu');
 const ON_PHONE = /\s+(on|in) (my |the |this )?(phone|mobile)$/i;
 
 /** Turn common spoken Egyptian/Modern Arabic commands into the existing, tested command grammar. */
 export function normalizeArabicCommand(input: string): string {
-  let s = input.trim().replace(/^(?:(?:hey|hi|يا)\s+)?(?:atrees|atris|3atrees|عتريس|ultron)[\s,!.]+/iu, '').replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).replace(/[۰-۹]/g, (d) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)));
+  // Speech arrives with vowels and a tatweel on long words, and with the wake word spelled the way it sounded.
+  let s = input.replace(/[\u064B-\u0652\u0670\u0640]/g, '').trim().replace(new RegExp(String.raw`^(?:(?:hey|hi|يا)\s+)?(?:${WAKE})[\s,.!،؛]+`, 'iu'), '').replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).replace(/[۰-۹]/g, (d) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)));
   s = s.replace(/(?:على|في) (?:هاتفي|الهاتف|الموبايل|تليفوني)$/u, ' on my phone').replace(/^من فضلك\s*/u, '').trim();
   const exact: [RegExp, string][] = [
     [/^(?:افتح|روح على|اذهب إلى) (?:إعدادات|اعدادات) (?:ال)?(?:الواي ?فاي|واي ?فاي|الشبكة)$/u, 'open Wi-Fi settings'],

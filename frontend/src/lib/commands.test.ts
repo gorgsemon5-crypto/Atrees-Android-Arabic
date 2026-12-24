@@ -93,6 +93,14 @@ it.each([
   ['البطارية كام', { action: 'battery' }],
   ['شغل أغنية اسمها ماما', { action: 'playthis', text: 'ماما' }],
   ['افتح واتساب', { action: 'open', text: 'واتساب' }],
+  // The wake word as speech recognition actually writes it, with a comma after it.
+  ['عتريص، شغل الكشاف', { action: 'torch', number: 1 }],
+  ['اتريس افتح واتساب', { action: 'open', text: 'واتساب' }],
+  ['يا أتريس وقف المزيكا', { action: 'pause' }],
+  // Vowels and a tatweel on a long word: what a dictation engine hands over.
+  ['حطّ منبّه ٧ الصبح', { action: 'alarm', hour: 7, minute: 0, text: '' }],
+  ['صَحّيني الساعة ٦:٣٠ مساءً', { action: 'alarm', hour: 18, minute: 30, text: 'Wake up' }],
+  ['شغّل الكشّاف', { action: 'torch', number: 1 }],
 ])('%s', (sentence, want) => {
   expect(said(sentence)).toEqual(want);
 });
