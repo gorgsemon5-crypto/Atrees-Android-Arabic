@@ -105,7 +105,8 @@ const DEFAULTS: Settings = {
   rate: 1.05,
   model: 'ultron-free',
   replyStyle: 'short',
-  callMe: 'sir',
+  // On the phone it speaks Egyptian Arabic, so it calls him the Egyptian way.
+  callMe: onPhone() ? 'يا باشا' : 'sir',
   creator: '',
   autoListen: false,
   wakeWord: false,
