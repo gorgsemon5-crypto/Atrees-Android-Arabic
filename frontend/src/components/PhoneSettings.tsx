@@ -55,6 +55,11 @@ const LANGS: Record<Settings['lang'], string> = {
   'ar-EG': 'العربية (مصر)',
 };
 type LookId = Settings['orb'] | 'humanoid';
+const LOOKS_AR: [LookId, string, string][] = [
+  ['neural', 'الكورة العصبية', 'الكورة الحمرا اللي بتتفاعل مع كل حاجة. بتاعة عتريس'],
+  ['classic', 'الكورة الشبكية', 'شبكة مضيئة. أخف على الهواتف القديمة'],
+  ['humanoid', 'الهيومانويد', 'الهولوغرام، على الشاشة كلها'],
+];
 const LOOKS: [LookId, string, string][] = [
   ['neural', 'Neural orb', 'The red orb that reacts to everything. Atrees’ own'],
   ['classic', 'Web orb', 'A glowing web. Lighter, for older phones'],
@@ -121,7 +126,7 @@ export function PhoneSettings(p: Props) {
   const version = p.updates.mine.split('-')[0];
   const found = p.updates.update?.version;
   const male = s.kokoroVoice[1] === 'm';
-  const voiceName = !p.linked || s.engine !== 'browser' ? (male ? 'Male' : 'Female') : 'Phone voice';
+  const voiceName = !p.linked || s.engine !== 'browser' ? (male ? L('Male', 'صوت راجل') : L('Female', 'صوت ست')) : L('Phone voice', 'صوت الهاتف');
 
   return (
     <aside ref={body} className="jv-drawer ps" role="dialog" aria-modal="true" aria-labelledby="ps-title">
@@ -166,10 +171,10 @@ export function PhoneSettings(p: Props) {
             <PhoneLinkSettings link={link} linked={p.linked} onChange={p.onLink} onSave={p.onSave} onScan={p.onScan} onForget={p.onForget} arabic={ar} />
             {p.linked && (
               <label>
-                Your PC answers with
+                {L('Your PC answers with', 'حاسوبك بيرد بـ')}
                 <select value={s.model} onChange={(e) => update({ model: e.target.value as Settings['model'] })}>
-                  <option value="ultron-free">Cloud first (fast, free)</option>
-                  <option value="qwen3.5:2b">Its own AI only (private, slower)</option>
+                  <option value="ultron-free">{L('Cloud first (fast, free)', 'السحابة الأول (سريع ومجاني)')}</option>
+                  <option value="qwen3.5:2b">{L('Its own AI only (private, slower)', 'ذكاؤه هو بس (خصوصية أكتر، أبطأ)')}</option>
                 </select>
               </label>
             )}
@@ -179,41 +184,41 @@ export function PhoneSettings(p: Props) {
         {page === 'voice' && (
           <>
             <label>
-              Language you speak
+              {L('Language you speak', 'اللغة اللي بتتكلمها')}
               <select value={s.lang} onChange={(e) => update({ lang: e.target.value as Settings['lang'] })}>
                 {(Object.keys(LANGS) as Settings['lang'][]).map((l) => <option key={l} value={l}>{LANGS[l]}</option>)}
               </select>
             </label>
             {p.linked && (
               <label>
-                Voice engine
+                {L('Voice engine', 'محرك الصوت')}
                 <select value={s.engine} onChange={(e) => update({ engine: e.target.value as Settings['engine'] })}>
-                  <option value="ultron">Atrees voice (deep, metallic)</option>
-                  <option value="browser">Phone voice (instant)</option>
-                  <option value="kokoro">Kokoro (your PC, about 3 s per sentence)</option>
+                  <option value="ultron">{L('Atrees voice (deep, metallic)', 'صوت عتريس (غليظ ومعدني)')}</option>
+                  <option value="browser">{L('Phone voice (instant)', 'صوت الهاتف (فوري)')}</option>
+                  <option value="kokoro">{L('Kokoro (your PC, about 3 s per sentence)', 'كوكورو (على حاسوبك، حوالي ٣ ثواني للجملة)')}</option>
                 </select>
               </label>
             )}
             {!p.linked ? (
-              <Pick name="Voice" now={male ? 'bm_george' : 'bf_emma'} from={[['bm_george', 'Male'], ['bf_emma', 'Female']]} onPick={(v) => update({ kokoroVoice: v })} />
+              <Pick name={L('Voice', 'الصوت')} now={male ? 'bm_george' : 'bf_emma'} from={[['bm_george', L('Male', 'راجل')], ['bf_emma', L('Female', 'ست')]]} onPick={(v) => update({ kokoroVoice: v })} />
             ) : s.engine === 'browser' ? (
               <label>
-                Voice
+                {L('Voice', 'الصوت')}
                 <select value={s.browserVoice} onChange={(e) => update({ browserVoice: e.target.value })}>
-                  <option value="">Auto (best British voice)</option>
-                  {p.phoneVoices.filter((v) => /^en/i.test(v.lang)).map((v) => <option key={v.name} value={v.name}>{v.name} · {v.lang}</option>)}
+                  <option value="">{L('Auto (best British voice)', 'تلقائي (أحسن صوت)')}</option>
+                  {p.phoneVoices.filter((v) => (s.lang === 'ar-EG' ? /^ar/i.test(v.lang) : /^en/i.test(v.lang))).map((v) => <option key={v.name} value={v.name}>{v.name} · {v.lang}</option>)}
                 </select>
               </label>
             ) : (
               <label>
-                Voice
+                {L('Voice', 'الصوت')}
                 <select value={s.kokoroVoice} onChange={(e) => update({ kokoroVoice: e.target.value })}>
                   {p.pcVoices.map(([id, name]) => <option key={id} value={id}>{name}</option>)}
                 </select>
               </label>
             )}
             <label>
-              <span>Speaking speed <output>{s.rate.toFixed(2)}×</output></span>
+              <span>{L('Speaking speed', 'سرعة الكلام')} <output>{s.rate.toFixed(2)}×</output></span>
               <input type="range" min="0.7" max="1.5" step="0.05" value={s.rate} onChange={(e) => update({ rate: Number(e.target.value) })} />
             </label>
             <Card>
@@ -224,19 +229,19 @@ export function PhoneSettings(p: Props) {
 
         {page === 'talk' && (
           <>
-            <Pick name="Replies" now={s.replyStyle} from={[['short', 'Short'], ['detailed', 'Detailed']]} onPick={(v) => update({ replyStyle: v })} />
+            <Pick name={L('Replies', 'الردود')} now={s.replyStyle} from={[['short', L('Short', 'قصيرة')], ['detailed', L('Detailed', 'مفصلة')]]} onPick={(v) => update({ replyStyle: v })} />
             <label>
-              Atrees calls you
-              <input value={s.callMe} onChange={(e) => update({ callMe: e.target.value })} placeholder="sir" />
+              {L('Atrees calls you', 'عتريس بيناديك')}
+              <input value={s.callMe} onChange={(e) => update({ callMe: e.target.value })} placeholder={L('sir', 'يا باشا')} />
             </label>
             <label>
-              Who made it, when someone asks
-              <input value={s.creator} onChange={(e) => update({ creator: e.target.value })} placeholder="Your name" />
-              <small>Stays on this phone.</small>
+              {L('Who made it, when someone asks', 'مين عمله، لو حد سأل')}
+              <input value={s.creator} onChange={(e) => update({ creator: e.target.value })} placeholder={L('Your name', 'اسمك')} />
+              <small>{L('Stays on this phone.', 'بيفضل على الهاتف ده.')}</small>
             </label>
             {p.adhd !== null && (
               <Card>
-                <Switch name="ADHD mode" now="Short answers, the next step first, one step at a time. Kept on your PC" on={p.adhd} onFlip={p.onAdhd} />
+                <Switch name={L('ADHD mode', 'وضع التركيز')} now={L('Short answers, the next step first, one step at a time. Kept on your PC', 'ردود قصيرة، الخطوة الجاية الأول، خطوة خطوة. محفوظ على حاسوبك')} on={p.adhd} onFlip={p.onAdhd} />
               </Card>
             )}
           </>
@@ -245,9 +250,9 @@ export function PhoneSettings(p: Props) {
         {page === 'look' && (
           <>
             <fieldset>
-              <legend>Your default look</legend>
+              <legend>{L('Your default look', 'الشكل الافتراضي')}</legend>
               <Card>
-                {LOOKS.map(([l, name, about]) => (
+                {(ar ? LOOKS_AR : LOOKS).map(([l, name, about]) => (
                   <label key={l} className="ps-row">
                     <span><b>{name}</b><small>{about}</small></span>
                     <input type="radio" name="look" checked={lookOf(s) === l} onChange={() => p.onLook(l === 'humanoid' ? 'humanoid' : 'orb', l === 'humanoid' ? s.orb : l)} />
