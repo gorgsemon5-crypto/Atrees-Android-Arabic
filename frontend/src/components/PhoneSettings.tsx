@@ -151,7 +151,7 @@ export function PhoneSettings(p: Props) {
 
         {page === 'ai' && (
           <>
-            <div className="pu ps-pu"><KeyStep link={link} onSave={p.onSave} /></div>
+            <div className="pu ps-pu"><KeyStep link={link} onSave={p.onSave} arabic={ar} /></div>
             <Card>
               <Row name="Gemma on this phone" now={gemma?.state === 'ready' ? 'Ready, works without internet' : 'Private and free, no key. 2.5 GB'} onClick={() => go('gemma')} />
               <Row name="Another AI" now={link.cloudKey ? 'Key added' : 'Any service with an OpenAI-style address'} onClick={() => go('other')} />
