@@ -158,7 +158,7 @@ export function PhoneSettings(p: Props) {
             </Card>
           </>
         )}
-        {page === 'gemma' && <div className="pu ps-pu"><GemmaStep link={link} gemma={gemma} onSave={p.onSave} /></div>}
+        {page === 'gemma' && <div className="pu ps-pu"><GemmaStep link={link} gemma={gemma} onSave={p.onSave} arabic={ar} /></div>}
         {page === 'other' && <OtherAi link={link} onChange={p.onLink} onSave={p.onSave} />}
 
         {page === 'pc' && (
