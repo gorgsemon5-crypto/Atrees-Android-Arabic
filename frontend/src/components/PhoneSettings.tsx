@@ -272,7 +272,7 @@ export function PhoneSettings(p: Props) {
           </>
         )}
 
-        {page === 'support' && <Support supporter={p.supporter} onKey={p.onKey} onSupport={p.onSupport} />}
+        {page === 'support' && <Support supporter={p.supporter} onKey={p.onKey} onSupport={p.onSupport} arabic={ar} />}
 
         {page === 'about' && (
           <>
@@ -281,8 +281,8 @@ export function PhoneSettings(p: Props) {
               <Row name={L('What’s new', 'الجديد في النسخة')} now={L('What changed in each version', 'اللي اتغير في كل نسخة')} onClick={() => go('notes')} />
               <Row name={L('What you can say', 'تقدر تقول إيه')} now={L('Examples for everything Atrees does', 'أمثلة لكل حاجة عتريس بيعملها')} onClick={() => go('help')} />
             </Card>
-            <Links from={[['problem', 'Report a problem', 'Opens GitHub. Never post your AI keys'], ['privacy', 'Privacy', 'What leaves your phone, and where it goes'], ['star', 'Source code', 'Open source, by Nitish and contributors'], ['credits', 'Credits', 'The projects Pilot builds on']]} />
-            <Reset onReset={p.onReset} />
+            <Links from={[['problem', L('Report a problem', 'بلّغ عن مشكلة'), L('Opens GitHub. Never post your AI keys', 'بيفتح GitHub. متكتبش مفاتيحك هناك أبدًا')], ['privacy', L('Privacy', 'الخصوصية'), L('What leaves your phone, and where it goes', 'إيه اللي بيطلع من هاتفك ويروح فين')], ['star', L('Source code', 'الكود المصدري'), L('Open source, by Nitish and contributors', 'مفتوح المصدر، من Nitish والمشاركين')], ['credits', L('Credits', 'الاعتمادات'), L('The projects Pilot builds on', 'المشاريع اللي بنى عليها Pilot')]]} />
+            <Reset onReset={p.onReset} arabic={ar} />
           </>
         )}
         {page === 'help' && (
@@ -372,45 +372,34 @@ function Links({ from }: { from: [page: Parameters<typeof openKeyPage>[0], name:
   );
 }
 
-function Reset({ onReset }: { onReset: () => void }) {
+function Reset({ onReset, arabic = false }: { onReset: () => void; arabic?: boolean }) {
+  const L = (en: string, arabicText: string) => (arabic ? arabicText : en);
   const [step, setStep] = useState<'' | 'ask' | 'done'>('');
   if (step !== 'ask')
     return (
       <>
-        <button className="jv-reset" onClick={() => setStep('ask')}>Reset settings</button>
-        {step && <p className="jv-hint" role="status">Done. Everything is back to how it came.</p>}
+        <button className="jv-reset" onClick={() => setStep('ask')}>{L('Reset settings', 'رجّع الإعدادات')}</button>
+        {step && <p className="jv-hint" role="status">{L('Done. Everything is back to how it came.', 'تم. كل حاجة رجعت زي الأول.')}</p>}
       </>
     );
   return (
-    <div className="ps-ask" role="alertdialog" aria-label="Reset settings?">
-      <p>Voice, language, conversation, look and colour go back to how they came. Your AI keys, PC link and memory stay.</p>
-      <button className="jv-reset jv-go" onClick={() => (onReset(), setStep('done'))}>Yes, reset</button>
-      <button className="jv-reset" autoFocus onClick={() => setStep('')}>Cancel</button>
+    <div className="ps-ask" role="alertdialog" aria-label={L('Reset settings?', 'ترجّع الإعدادات؟')}>
+      <p>{L('Voice, language, conversation, look and colour go back to how they came. Your AI keys, PC link and memory stay.', 'الصوت واللغة وطريقة الكلام والشكل والألوان هيرجعوا زي الأول. مفاتيح الذكاء الاصطناعي وربط الحاسوب والذاكرة هيفضلوا.')}</p>
+      <button className="jv-reset jv-go" onClick={() => (onReset(), setStep('done'))}>{L('Yes, reset', 'أيوه، رجّعها')}</button>
+      <button className="jv-reset" autoFocus onClick={() => setStep('')}>{L('Cancel', 'إلغاء')}</button>
     </div>
   );
 }
 
-function Support({ supporter, onKey, onSupport }: { supporter: Props['supporter']; onKey: Props['onKey']; onSupport: () => void }) {
-  const [key, setKey] = useState('');
-  const [bad, setBad] = useState(false);
+function Support({ supporter, arabic = false }: { supporter: Props['supporter']; onKey: Props['onKey']; onSupport: () => void; arabic?: boolean }) {
+  const L = (en: string, arabicText: string) => (arabic ? arabicText : en);
   return (
     <>
-      <p className="jv-hint">Atrees is free and open source. A small tip pays for the time that goes into it.</p>
-      <button className="jv-reset jv-go" onClick={onSupport}>Support Atrees</button>
+      <p className="jv-hint">{L('Atrees is free, and there is nothing to buy: no subscription, no supporter key, no ads. If it helps you, a star on GitHub is the whole ask.', 'عتريس مجاني، ومفيش حاجة تتشترى: لا اشتراك ولا مفتاح داعم ولا إعلانات. لو عجبك، نجمة على GitHub هي كل المطلوب.')}</p>
+      <button className="jv-reset jv-go" onClick={() => void openKeyPage('star')}>⭐ {L('Star on GitHub', 'نجمة على GitHub')}</button>
       {supporter ? (
-        <p className="jv-hint">Thank you, {supporter.who}. New features reach you first{supporter.exp < '2090' ? `, until ${supporter.exp}` : ''}.</p>
-      ) : (
-        <form onSubmit={(e) => (e.preventDefault(), void onKey(key).then((ok) => setBad(!ok)))}>
-          <label>
-            Supporter key
-            <input value={key} onChange={(e) => (setKey(e.target.value), setBad(false))} placeholder="PRO1...." spellCheck={false} autoCapitalize="none" />
-          </label>
-          <button className="jv-reset" disabled={!key.trim()}>Add key</button>
-          <p className="jv-hint" role="status">
-            {bad ? 'That key is not valid, or it has run out.' : 'Supporters get new features about six weeks before everyone else. Everything else stays free.'}
-          </p>
-        </form>
-      )}
+        <p className="jv-hint">{L(`Thank you, ${supporter.who}.`, `شكرًا يا ${supporter.who}.`)}</p>
+      ) : null}
     </>
   );
 }
