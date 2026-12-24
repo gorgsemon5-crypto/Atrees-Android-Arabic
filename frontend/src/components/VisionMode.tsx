@@ -43,6 +43,7 @@ export function VisionMode({
   onFloat,
   miniRef,
   busy,
+  arabic = false,
 }: {
   onExit: () => void;
   onGesture: (g: VisionGesture) => void;
@@ -50,6 +51,7 @@ export function VisionMode({
   miniRef: MutableRefObject<(() => void) | null>;
   /** Ultron is thinking or speaking: the open palm stops it. */
   busy: boolean;
+  arabic?: boolean;
 }) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -130,7 +132,7 @@ export function VisionMode({
         const st = w.document.createElement('style');
         st.textContent = PIP_CSS;
         w.document.head.append(st);
-        w.document.title = 'Ultron vision';
+        w.document.title = arabic ? 'عتريس — الكاميرا' : 'Atrees vision';
         w.addEventListener('pagehide', () => {
           setPip(null);
           setFloat('none');
@@ -363,7 +365,7 @@ export function VisionMode({
     };
   }, [track, stream]);
 
-  const trackLabel = !track ? 'Gestures off' : trackState === 'on' ? 'Gestures on' : trackState === 'failed' ? 'Gestures failed' : 'Gestures loading…';
+  const trackLabel = !track ? (arabic ? 'الإشارات مقفولة' : 'Gestures off') : trackState === 'on' ? (arabic ? 'الإشارات شغالة' : 'Gestures on') : trackState === 'failed' ? (arabic ? 'الإشارات ماشتغلتش' : 'Gestures failed') : (arabic ? 'بيحمّل الإشارات…' : 'Gestures loading…');
 
   return (
     <>
@@ -390,7 +392,7 @@ export function VisionMode({
         </div>
         <div className="jv-vis-bar">
           {float === 'none' ? (
-            <button onClick={() => void mini()} title="Float the camera over other apps while Ultron works">
+            <button onClick={() => void mini()} title={arabic ? 'خلّي الكاميرا عايمة فوق التطبيقات التانية وعتريس شغال' : 'Float the camera over other apps while Atrees works'}>
               ⧉ Mini
             </button>
           ) : (

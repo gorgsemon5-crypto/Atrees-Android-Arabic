@@ -1721,6 +1721,7 @@ export function UltronPage() {
       {vision && onPhone() && <PhoneVision cam={cam} onCam={setCam} onExit={() => setVision(false)} onAsk={ask} />}
       {vision && !onPhone() && (
         <VisionMode
+          arabic={settings.lang === 'ar-EG'}
           onExit={() => setVision(false)}
           onFloat={setVisionFloat}
           miniRef={visionMini}
