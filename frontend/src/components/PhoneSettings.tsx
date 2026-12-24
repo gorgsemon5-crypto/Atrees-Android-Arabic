@@ -32,6 +32,20 @@ const TITLES: Record<SettingsPage, string> = {
   help: 'What you can say',
   notes: 'What’s new',
 };
+const TITLES_AR: Record<SettingsPage, string> = {
+  menu: 'الإعدادات',
+  ai: 'الذكاء الاصطناعي والمفاتيح',
+  gemma: 'Gemma على هذا الهاتف',
+  other: 'ذكاء اصطناعي آخر',
+  pc: 'حاسوبك',
+  voice: 'الصوت واللغة',
+  talk: 'طريقة الكلام',
+  look: 'الشكل والألوان',
+  support: 'ادعم عتريس',
+  about: 'عن التطبيق والمساعدة',
+  help: 'تقدر تقول إيه',
+  notes: 'الجديد في النسخة',
+};
 const LANGS: Record<Settings['lang'], string> = {
   'en-IN': 'English (India)',
   'en-GB': 'English (UK)',
@@ -79,10 +93,13 @@ type Props = {
   onKey: (key: string) => Promise<boolean>;
   onSupport: () => void;
   updates: UpdateState;
+  arabic?: boolean; // the phone is set to Arabic: every label on this screen follows
 };
 
 export function PhoneSettings(p: Props) {
   const { page, onPage: go, settings: s, update, link } = p;
+  const ar = p.arabic === true;
+  const L = (en: string, arabic: string) => (ar ? arabic : en);
   const gemma = useGemma();
   const title = useRef<HTMLHeadingElement>(null);
   const body = useRef<HTMLElement>(null);
@@ -102,23 +119,23 @@ export function PhoneSettings(p: Props) {
       <style>{SETUP_CSS + CSS}</style>
       <header className="ps-head">
         <button className="ph-ico" onClick={() => go(pageBefore(page))} aria-label={page === 'menu' ? 'Close settings' : 'Back'}><ArrowLeft size={24} /></button>
-        <h2 id="ps-title" ref={title} tabIndex={-1}>{TITLES[page]}</h2>
+        <h2 id="ps-title" ref={title} tabIndex={-1}>{(ar ? TITLES_AR : TITLES)[page]}</h2>
       </header>
       <div className="ps-page" key={page}>
         {page === 'menu' && (
           <>
             <Card>
-              <Row icon={KeyRound} name="AI and keys" now={clouds.join(', ') || (gemma?.state === 'ready' ? 'Gemma on this phone' : 'Add a free key')} onClick={() => go('ai')} />
-              <Row icon={Monitor} name="Your PC" now={link.standalone ? 'Not used' : p.linked ? 'Linked' : link.address && link.key ? 'Not answering' : 'Not linked yet'} onClick={() => go('pc')} />
+              <Row icon={KeyRound} name={L('AI and keys', 'الذكاء الاصطناعي والمفاتيح')} now={clouds.join(', ') || (gemma?.state === 'ready' ? L('Gemma on this phone', 'Gemma على الهاتف') : L('Add a free key', 'ضيف مفتاح مجاني'))} onClick={() => go('ai')} />
+              <Row icon={Monitor} name={L('Your PC', 'حاسوبك')} now={link.standalone ? L('Not used', 'مش مستخدم') : p.linked ? L('Linked', 'متربط') : link.address && link.key ? L('Not answering', 'مش بيرد') : L('Not linked yet', 'لسه مش متربط')} onClick={() => go('pc')} />
             </Card>
             <Card>
-              <Row icon={AudioLines} name="Voice and language" now={`${voiceName}, ${LANGS[s.lang]}`} onClick={() => go('voice')} />
-              <Row icon={MessageSquareText} name="Conversation" now={`${s.replyStyle === 'short' ? 'Short' : 'Detailed'} replies${s.callMe ? `, calls you ${s.callMe}` : ''}`} onClick={() => go('talk')} />
-              <Row icon={Palette} name="Look and theme" now={`${LOOKS.find(([l]) => l === lookOf(s))?.[1]}, ${s.accent === 'ultron' ? 'Atrees red' : p.accents[s.accent].label}`} onClick={() => go('look')} />
+              <Row icon={AudioLines} name={L('Voice and language', 'الصوت واللغة')} now={`${voiceName}, ${LANGS[s.lang]}`} onClick={() => go('voice')} />
+              <Row icon={MessageSquareText} name={L('Conversation', 'طريقة الكلام')} now={ar ? `${s.replyStyle === 'short' ? 'ردود قصيرة' : 'ردود مفصلة'}${s.callMe ? `، بيناديك ${s.callMe}` : ''}` : `${s.replyStyle === 'short' ? 'Short' : 'Detailed'} replies${s.callMe ? `, calls you ${s.callMe}` : ''}`} onClick={() => go('talk')} />
+              <Row icon={Palette} name={L('Look and theme', 'الشكل والألوان')} now={`${LOOKS.find(([l]) => l === lookOf(s))?.[1]}, ${s.accent === 'ultron' ? 'Atrees red' : p.accents[s.accent].label}`} onClick={() => go('look')} />
             </Card>
             <Card>
-              <Row icon={Heart} name="Support Atrees" now={p.supporter ? `Thank you, ${p.supporter.who}` : 'Atrees is free. Help keep it going'} onClick={() => go('support')} />
-              <Row icon={CircleHelp} name="About and help" now={found ? `Version ${found} is ready for you` : `Version ${version}`} dot={!!found} onClick={() => go('about')} />
+              <Row icon={Heart} name={L('Support Atrees', 'ادعم عتريس')} now={p.supporter ? L(`Thank you, ${p.supporter.who}`, `شكرًا يا ${p.supporter.who}`) : L('Atrees is free. Help keep it going', 'عتريس مجاني. ساعدنا يكمل')} onClick={() => go('support')} />
+              <Row icon={CircleHelp} name={L('About and help', 'عن التطبيق والمساعدة')} now={found ? L(`Version ${found} is ready for you`, `النسخة ${found} جاهزة`) : L(`Version ${version}`, `النسخة ${version}`)} dot={!!found} onClick={() => go('about')} />
             </Card>
           </>
         )}

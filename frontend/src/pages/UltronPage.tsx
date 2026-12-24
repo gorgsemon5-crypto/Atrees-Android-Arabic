@@ -2220,6 +2220,7 @@ export function UltronPage() {
       )}
       {showSettings && onPhone() && (
         <PhoneSettings
+          arabic={settings.lang === 'ar-EG'}
           page={settingsPage}
           onPage={goSettings}
           settings={settings}
