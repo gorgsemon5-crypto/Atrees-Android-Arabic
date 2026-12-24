@@ -141,10 +141,13 @@ jobs:
             APK=$(find android/src-tauri/gen/android/app/build/outputs/apk -name '*.apk' | head -1)
             [ -n "$APK" ] || { echo "no apk found"; exit 1; }
             cp "$APK" "Atrees-$VERSION-arm64.apk"
+            NOTES=RELEASE-NOTES.md
+            [ -f "$NOTES" ] || NOTES=/dev/null
             if gh release view "$TAG" > /dev/null 2>&1; then
               gh release upload "$TAG" "Atrees-$VERSION-arm64.apk" --clobber
+              gh release edit "$TAG" --notes-file "$NOTES" || true
             else
-              gh release create "$TAG" "Atrees-$VERSION-arm64.apk" --title "Atrees $VERSION" --notes "Atrees $VERSION — Android, arm64. Built from $(git rev-parse --short HEAD)."
+              gh release create "$TAG" "Atrees-$VERSION-arm64.apk" --title "Atrees $VERSION" --notes-file "$NOTES"
             fi
           } 2>&1 | tee -a /tmp/apk-build.log
 
