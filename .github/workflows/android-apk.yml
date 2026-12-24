@@ -170,8 +170,12 @@ jobs:
             TAG="android-v$VERSION"
             echo "== release $TAG"
             find android/src-tauri/gen/android/app/build/outputs/apk -name '*.apk' -print || true
-            APK=$(find android/src-tauri/gen/android/app/build/outputs/apk -name '*.apk' | head -1)
+            # The arm64 one, and only it: a bigger universal or x86 build is not what his phone installs.
+            APK=$(find android/src-tauri/gen/android/app/build/outputs/apk -name '*arm64*.apk' | head -1)
+            [ -n "$APK" ] || APK=$(find android/src-tauri/gen/android/app/build/outputs/apk -name '*.apk' | head -1)
             [ -n "$APK" ] || { echo "no apk found"; exit 1; }
+            ls -l "$APK"
+            sha256sum "$APK"
             cp "$APK" "Atrees-$VERSION-arm64.apk"
             NOTES=RELEASE-NOTES.md
             [ -f "$NOTES" ] || NOTES=/dev/null
@@ -181,12 +185,15 @@ jobs:
             else
               gh release create "$TAG" "Atrees-$VERSION-arm64.apk" --title "Atrees $VERSION" --notes-file "$NOTES"
             fi
+            # Say what the release now holds, so the next log shows whether the upload landed.
+            gh release view "$TAG" --json assets --jq '.assets[] | "\(.name) \(.size) \(.updatedAt)"' || true
           } 2>&1 | tee -a /tmp/apk-build.log
 
-      # A failed build keeps its log on the ci-logs branch so it can be read
-      # without signing in to GitHub. The APK job itself is unchanged by this.
-      - name: Keep the log of a failed build
-        if: failure()
+      # Every run keeps its log on the ci-logs branch so it can be read without
+      # signing in to GitHub: the release step is allowed to fail quietly, and its
+      # output is the only way to see why.
+      - name: Keep the build log
+        if: always()
         run: |
           set -e
           test -s /tmp/apk-build.log || echo "no log captured" > /tmp/apk-build.log
