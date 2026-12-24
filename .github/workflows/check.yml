@@ -1,0 +1,57 @@
+name: Atrees check
+
+# The web layer's own gate: type-check and unit tests, with the log kept on the
+# ci-logs branch when it fails, so a failure can be read without signing in.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: atrees-check-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install
+        working-directory: frontend
+        shell: bash
+        run: |
+          set -o pipefail
+          { echo "== npm ci"; npm ci --engine-strict=false --no-audit --no-fund; } 2>&1 | tee /tmp/check.log
+      - name: Type-check
+        working-directory: frontend
+        shell: bash
+        run: |
+          set -o pipefail
+          { echo "== tsc"; npx tsc --noEmit; } 2>&1 | tee -a /tmp/check.log
+      - name: Tests
+        working-directory: frontend
+        shell: bash
+        run: |
+          set -o pipefail
+          { echo "== vitest"; npx vitest run; } 2>&1 | tee -a /tmp/check.log
+      - name: Keep the log of a failed check
+        if: failure()
+        run: |
+          set -e
+          test -s /tmp/check.log || echo "no log captured" > /tmp/check.log
+          tail -c 90000 /tmp/check.log > /tmp/last-check.log
+          cd "$(mktemp -d)"
+          git init -q -b ci-logs
+          git config user.name "atrees-ci"
+          git config user.email "atrees-ci@users.noreply.github.com"
+          cp /tmp/last-check.log last-check.log
+          git add last-check.log
+          git commit -q -m "check log: run ${{ github.run_id }}"
+          git push -q --force "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" ci-logs

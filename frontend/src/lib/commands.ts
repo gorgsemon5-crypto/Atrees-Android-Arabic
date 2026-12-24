@@ -109,6 +109,13 @@ export function normalizeArabicCommand(input: string): string {
   const exact: [RegExp, string][] = [
     [/^(?:افتح|روح على|اذهب إلى) (?:إعدادات|اعدادات) (?:ال)?(?:الواي ?فاي|واي ?فاي|الشبكة)$/u, 'open Wi-Fi settings'],
     [/^(?:افتح|روح على|اذهب إلى) (?:إعدادات|اعدادات) (?:ال)?(?:الصوت|الصوتيات)$/u, 'open sound settings'],
+    [/^(?:افتح|روح على|اذهب إلى) (?:إعدادات|اعدادات) (?:ال)?(?:بلوتوث|بلوتوث)$/u, 'open bluetooth settings'],
+    [/^(?:افتح|روح على|اذهب إلى) (?:إعدادات|اعدادات) (?:ال)?(?:شاشة|الشاشة|العرض)$/u, 'open display settings'],
+    [/^(?:افتح|روح على|اذهب إلى) (?:إعدادات|اعدادات) (?:ال)?(?:بطارية|البطارية)$/u, 'open battery settings'],
+    [/^(?:افتح|روح على|اذهب إلى) (?:إعدادات|اعدادات) (?:ال)?(?:تخزين|التخزين|المساحة)$/u, 'open storage settings'],
+    [/^(?:افتح|روح على|اذهب إلى) (?:إعدادات|اعدادات) (?:ال)?(?:تطبيقات|التطبيقات|البرامج)$/u, 'open apps settings'],
+    [/^(?:افتح|روح على|اذهب إلى) (?:إعدادات|اعدادات) (?:ال)?(?:موقع|الموقع|الموقع الجغرافي|الـ?جي بي اس)$/u, 'open location settings'],
+    [/^(?:افتح|روح على|اذهب إلى) (?:إعدادات|اعدادات) (?:ال)?(?:إشعارات|اشعارات|الإشعارات|الاشعارات|التنبيهات)$/u, 'open notifications settings'],
     [/^(?:افتح|روح على|اذهب إلى) (?:إعدادات|اعدادات)(?: الهاتف)?$/u, 'open settings'],
     [/^(?:شغل|شغّل|افتح) (?:الكشاف|الفلاش|الفلاش لايت)$/u, 'turn on the flashlight'],
     [/^(?:اقفل|اطفئ|اطفي|طفي) (?:الكشاف|الفلاش|الفلاش لايت)$/u, 'turn off the flashlight'],
@@ -128,6 +135,19 @@ export function normalizeArabicCommand(input: string): string {
     (_m, time: string, period?: string) => `set alarm for ${time}${period && /مساء|بالليل/u.test(period) ? ' pm' : period ? ' am' : ''}`);
   s = s.replace(/^(?:حط|اعمل|ابدأ|ابدألي|اضبط|ظبط) (?:لي )?(?:مؤقت|تايمر)(?: لمدة| ل)? (\d{1,4})\s*(ثانية|ثواني|دقيقة|دقايق|دقائق|ساعة|ساعات)$/u,
     (_m, n: string, unit: string) => `set timer for ${n} ${{ ثانية: 'seconds', ثواني: 'seconds', دقيقة: 'minutes', دقايق: 'minutes', دقائق: 'minutes', ساعة: 'hours', ساعات: 'hours' }[unit]}`);
+  // "صحيني ٧ الصبح" -> wake me up at 7 am
+  s = s.replace(/^(?:صحيني|صحّيني|فوقني|فوقّني|صَحّيني) (?:الساعة |الساعه )?(\d{1,2}(?::\d{2})?)(?:\s*(صباحًا|صباحا|الصبح|مساءً|مساء|بالليل|بالليل|بعد الظهر))?$/u,
+    (_m, time: string, period?: string) => `wake me up at ${time}${period && /مساء|بالليل|بعد الظهر/u.test(period) ? ' pm' : period ? ' am' : ''}`);
+  // "فكرني بعد ساعة أتصل بماما" -> remind me in 1 hours to أتصل بماما
+  // A bare unit means one: "بعد ساعة" is an hour from now.
+  s = s.replace(/^(?:فكرني|فكّرني|ذكرني|ذكّرني) (?:بعد|خلال|في) (\d{1,4})?\s*(ثانية|ثواني|دقيقة|دقايق|دقائق|ساعة|ساعات) (?:إن |ان |إني |اني |أن |بـ |ب )?(.{2,100})$/u,
+    (_m, n: string | undefined, unit: string, what: string) => `remind me in ${n ?? '1'} ${{ ثانية: 'seconds', ثواني: 'seconds', دقيقة: 'minutes', دقايق: 'minutes', دقائق: 'minutes', ساعة: 'hours', ساعات: 'hours' }[unit]} to ${what}`);
+  // "فكرني الساعة ٥ مساءً أتصل بماما" -> remind me at 5 pm to أتصل بماما
+  s = s.replace(/^(?:فكرني|فكّرني|ذكرني|ذكّرني) (?:الساعة |الساعه )?(\d{1,2}(?::\d{2})?)\s*(صباحًا|صباحا|الصبح|مساءً|مساء|بالليل|بعد الظهر)? (?:إن |ان |إني |اني |أن )?(.{2,100})$/u,
+    (_m, time: string, period: string | undefined, what: string) => `remind me at ${time}${period && /مساء|بالليل|بعد الظهر/u.test(period) ? ' pm' : period ? ' am' : ''} to ${what}`);
+  // "شغل أغنية اسمعها" -> play <song>, before the generic "open <app>" rule takes it
+  s = s.replace(/^(?:شغل|شغّل|اعمل|هات) (?:لي )?(?:أغنية|اغنية|أغنيه|اغنيه|مقطع|فيديو)(?: اسمها| اسمه| اسمھا)? (.{2,80})$/u,
+    (_m, what: string) => `play ${what}`);
   s = s.replace(/^(?:افتح|شغل|شغّل) (?:تطبيق )?(.+)$/u, 'open $1');
   s = s.replace(/^(?:اتصل|كلم|رن) (?:على )?(\+?[\d\s()-]{3,20})$/u, 'call $1');
   return s;

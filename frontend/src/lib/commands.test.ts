@@ -69,3 +69,30 @@ it('hands back what the phone cannot do', async () => {
   expect(await runCommand({ action: 'open', text: 'door' })).toBeNull();
   expect(await runCommand({ action: 'toofar' })).toMatch(/24 hours/);
 });
+
+// Egyptian Arabic, the way it is actually spoken. Each line is a sentence, and what the phone does with it.
+it.each([
+  ['افتح إعدادات البلوتوث', { action: 'settings', text: 'bluetooth' }],
+  ['روح على إعدادات الإشعارات', { action: 'settings', text: 'notifications' }],
+  ['افتح اعدادات البطارية', { action: 'settings', text: 'battery' }],
+  ['شغل الكشاف', { action: 'torch', number: 1 }],
+  ['اقفل الكشاف', { action: 'torch', number: 0 }],
+  ['ارفع الصوت', { action: 'louder' }],
+  ['وطي الصوت', { action: 'quieter' }],
+  ['خلي الصوت على ٥٠', { action: 'volume', number: 50 }],
+  ['اكتم الصوت', { action: 'volume', number: 0 }],
+  ['اللي بعده', { action: 'next' }],
+  ['وقف المزيكا', { action: 'pause' }],
+  ['حط منبه ٧ الصبح', { action: 'alarm', hour: 7, minute: 0, text: '' }],
+  ['صحيني ٧ الصبح', { action: 'alarm', hour: 7, minute: 0, text: 'Wake up' }],
+  ['صحيني الساعة ٦:٣٠ مساءً', { action: 'alarm', hour: 18, minute: 30, text: 'Wake up' }],
+  ['حط مؤقت ١٠ دقايق', { action: 'timer', number: 600 }],
+  ['فكرني بعد ساعة أتصل بماما', { action: 'remindin', number: 3600, text: 'أتصل بماما' }],
+  ['ذكرني بعد ٢٠ دقيقة أشرب مياه', { action: 'remindin', number: 1200, text: 'أشرب مياه' }],
+  ['فكرني الساعة ٥ مساءً أتصل بماما', { action: 'remindat', hour: 17, minute: 0, text: 'أتصل بماما' }],
+  ['البطارية كام', { action: 'battery' }],
+  ['شغل أغنية اسمها ماما', { action: 'playthis', text: 'ماما' }],
+  ['افتح واتساب', { action: 'open', text: 'واتساب' }],
+])('%s', (sentence, want) => {
+  expect(said(sentence)).toEqual(want);
+});
