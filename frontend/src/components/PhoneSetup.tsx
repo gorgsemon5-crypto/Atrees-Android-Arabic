@@ -160,7 +160,7 @@ export function KeyStep({ link, onSave, arabic = false }: { link: PhoneLink; onS
             <div>
               <button onClick={() => b !== 'other' && show(open === b ? null : b)} aria-expanded={open === b}>
                 <b>{name}</b>
-                <small>{free ? A('Free', 'مجاني') : A('Paid', 'مدفوع')} · {!has ? A('Add a key', 'ضيف مفتاح') : `${keySource}، ${on ? A('on', 'شغال') : A('off', 'متوقف')}`}</small>
+                <small>{free ? A('Free', 'مجاني') : A('Paid', 'مدفوع')} · {!has ? A('Add a key', 'ضيف مفتاح') : `${keySource}${arabic ? '، ' : ', '}${on ? A('on', 'شغال') : A('off', 'متوقف')}`}</small>
               </button>
               {has && <input type="checkbox" role="switch" checked={on} onChange={(e) => flip(b, e.target.checked)} aria-label={A(`Use ${name}`, `استخدم ${name}`)} />}
             </div>

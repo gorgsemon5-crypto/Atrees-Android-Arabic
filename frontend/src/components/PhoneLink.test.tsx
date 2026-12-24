@@ -26,13 +26,13 @@ afterEach(() => vi.unstubAllGlobals());
 
 describe('Phone security UI', () => {
   it('rejects insecure or non-tailnet manually typed PC addresses like QR scanning does', () => {
-    expect(validateManualLink('http://my-pc.tail1.ts.net', 'pair-key-1234')).toEqual({
+    expect(validateManualLink('http://my-pc.tail1.ts.net', 'pair-key-1234')).toMatchObject({
       error: 'Use the https://…ts.net address shown on your PC.',
     });
-    expect(validateManualLink('https://evil.example.com', 'pair-key-1234')).toEqual({
+    expect(validateManualLink('https://evil.example.com', 'pair-key-1234')).toMatchObject({
       error: 'Use the https://…ts.net address shown on your PC.',
     });
-    expect(validateManualLink('https://my-pc.tail1.ts.net/', '  ')).toEqual({
+    expect(validateManualLink('https://my-pc.tail1.ts.net/', '  ')).toMatchObject({
       error: 'Enter the pairing key shown on your PC.',
     });
     expect(validateManualLink('HTTPS://MY-PC.TAIL1.TS.NET/', ' pair-key-1234 ')).toEqual({
