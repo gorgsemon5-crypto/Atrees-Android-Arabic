@@ -38,9 +38,10 @@ import { OrbParams, demoFrame, resolveOrbState, splitStatusFrames, type Effort, 
  * neural orb (WebGL, lib/neuralOrb.ts), with the classic canvas web as fallback.
  */
 
+// Upstream, kept for the credit line and the licence: the work Atrees is built on.
 const REPO = 'github.com/codeWithNitish01/OpenUltron';
-// Tips: UPI in India, USDT (ERC-20) everywhere else. The UPI QR only, not its ID (a phone number).
-const USDT = '0x0FCC9898c5b9a3AC2961a05bAcd983405F3Bc584';
+// This project: where a star, a bug report or a new version belongs.
+const MINE = 'github.com/gorgsemon5-crypto/Atrees-Android-Arabic';
 const CUPS = ['coffee', 'chai', 'tea', 'café', 'Kaffee', 'té', 'चाय']; // one cup, every language
 
 type Phase = 'idle' | 'listening' | 'thinking' | 'speaking';
@@ -710,9 +711,9 @@ export function UltronPage() {
     }
     // After Ultron stops, a short answer like "send"/"cancel" is the user,
     // even though the draft read-back contains those words.
-    if (phaseRef.current === 'listening' && /^\s*(send|yes|yeah|ok|cancel|no|nope|haan|nahi|stop)\b/i.test(heard)) return false;
-    const reply: string[] = spokenRef.current.toLowerCase().match(/[a-z0-9']+/g) ?? [];
-    const all: string[] = heard.toLowerCase().match(/[a-z0-9']+/g) ?? [];
+    if (phaseRef.current === 'listening' && /^\s*(send|yes|yeah|ok|cancel|no|nope|haan|nahi|stop|ابعت|أيوه|ايوه|تمام|لأ|لا|كمل|خلاص|وقف)\b/iu.test(heard)) return false;
+    const reply: string[] = spokenRef.current.toLowerCase().match(/[\p{L}\p{N}']+/gu) ?? [];
+    const all: string[] = heard.toLowerCase().match(/[\p{L}\p{N}']+/gu) ?? [];
     // Ignore little words ("the", "to", "it") that match any reply.
     const words = all.filter((w) => w.length > 3);
     if (!words.length) return all.length > 0 && all.every((w) => reply.includes(w));
@@ -732,7 +733,7 @@ export function UltronPage() {
   const stripEcho = useCallback((heard: string): string => {
     const recent = phaseRef.current === 'speaking' || phaseRef.current === 'thinking' || Date.now() - spokeAtRef.current < 4000;
     if (!recent) return heard;
-    const norm = (w: string) => w.toLowerCase().replace(/[^a-z0-9']/g, '');
+    const norm = (w: string) => w.toLowerCase().replace(/[^\p{L}\p{N}']/gu, '');
     const reply = (spokenRef.current.match(/\S+/g) ?? []).map(norm).filter(Boolean);
     const toks = heard.match(/\S+/g) ?? [];
     const words = toks.map(norm);
@@ -1050,7 +1051,9 @@ export function UltronPage() {
       const engine = isSynced() ? s.engine : 'browser';
       const speak = (sentence: string) => {
         const clean = cleanForSpeech(sentence, s.creator);
-        if (!/[a-z0-9\u0900-\u097f]/i.test(clean)) return; // Hindi-only sentences are speech too
+        // Any script is speech: Arabic, Hindi or Latin. A sentence with no letters
+        // or digits at all (a bare "…" or an emoji) is the only thing to skip.
+        if (!/[\p{L}\p{N}]/u.test(clean)) return;
         const audio =
           engine === 'kokoro'
             ? synthesizeSpeech(clean, { voiceId: s.kokoroVoice, speed: s.rate, signal: abort.signal }).catch(() => null)
@@ -2164,42 +2167,24 @@ export function UltronPage() {
               </div>
             )}
             <h2 className="jv-punch">
-              {month.done ? "If I've been useful, is that worth one " : 'Free, private, no ads. If you like me, buy my human a '}
+              {month.done ? 'If I have been useful, one thing helps: ' : 'Free, private, no ads. If you like me, '}
               <span className="jv-cuppa" key={cup}>
                 {CUPS[cup % CUPS.length]}
               </span>
-              ? ☕
+              ⭐
             </h2>
             <div className="jv-support-cards">
               <article>
                 <small>Free</small>
                 <h3>⭐ Star on GitHub</h3>
                 <p>Costs nothing. Helps others find me.</p>
-                <a className="jv-reset jv-go" href={`https://${REPO}`} target="_blank" rel="noopener noreferrer">
+                <a className="jv-reset jv-go" href={`https://${MINE}`} target="_blank" rel="noopener noreferrer">
                   Give a star
                 </a>
               </article>
-              <article>
-                <small>From India · UPI</small>
-                <h3>A chai or coffee ☕</h3>
-                <img src="/support/upi.png" alt="UPI QR code" />
-                <p>Scan with any UPI app</p>
-              </article>
-              <article>
-                <small>Outside India · crypto</small>
-                <h3>USDT (ERC-20)</h3>
-                <img src="/support/usdt-erc20.png" alt="QR code for the USDT (ERC-20) address" />
-                <button className="jv-reset" onClick={() => void navigator.clipboard.writeText(USDT)}>
-                  Copy address
-                </button>
-              </article>
             </div>
             <p className="jv-support-foot">
-              Supporters join the{' '}
-              <a href={`https://${REPO}#hall-of-fame`} target="_blank" rel="noopener noreferrer">
-                Hall of fame ♥
-              </a>
-              . Built by one human, mostly at 3 AM; Ultron stays free either way.{' '}
+              Atrees is free, and stays free: there is nothing to buy and nothing to subscribe to.{' '}
               <button className="jv-later" onClick={closeSupport}>
                 Maybe later
               </button>

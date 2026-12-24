@@ -189,10 +189,9 @@ export function PhoneHud(p: {
               <h2>{p.arabic ? 'ميزة Pilot مدفوعة، لكنها متاحة لك مجانًا.' : 'Pilot is a premium feature. You get it free.'}</h2>
               <button className="ph-ico" onClick={() => p.onPilotCard('close')} aria-label={p.arabic ? "إغلاق" : "Close"}><X size={22} /></button>
             </header>
-            <p>{p.arabic ? 'يطوّر هذا التطبيق شخص واحد. إذا كان مفيدًا لك، فساهم بما تستطيع: النجمة مجانية، والشاي ₹50، والقهوة ₹200.' : 'One person builds this. If it helps you, please give something back: a star costs nothing, a chai is ₹50, a coffee ₹200.'}</p>
+            <p>{p.arabic ? 'عتريس مجاني بالكامل، ومفيش حاجة تدفعها. لو عجبك، نجمة على GitHub بتساعد.' : 'Atrees is completely free, with nothing to pay. If it helps, a star on GitHub helps.'}</p>
             <div className="ph-give">
               <button onClick={() => void openKeyPage('star')}>⭐ {p.arabic ? 'امنح نجمة' : 'Give a star'}</button>
-              <button onClick={() => p.onPilotCard('coffee')}>☕ {p.arabic ? 'شاي أو قهوة' : 'Chai or coffee'}</button>
             </div>
             {p.pilotCard === 'old' ? (
               <p>{p.arabic ? 'يتطلب Pilot نظام Android 11 أو أحدث.' : 'Pilot needs Android 11 or newer.'}</p>

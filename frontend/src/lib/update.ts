@@ -9,7 +9,9 @@ export type Release = { tag_name: string; body?: string | null; draft?: boolean;
 export type Update = { version: string; url: string; sha256: string; mb: number; news: string[] };
 type Phone = { version: string; abis: string[]; ready: string };
 
-const RELEASES = 'https://api.github.com/repos/codeWithNitish01/OpenUltron/releases?per_page=30';
+// This project's own releases: a fork must never offer its users upstream's APKs,
+// which carry another package id and another signature.
+const RELEASES = 'https://api.github.com/repos/gorgsemon5-crypto/Atrees-Android-Arabic/releases?per_page=30';
 const CHIP: Record<string, string> = { 'arm64-v8a': 'arm64', x86_64: 'x86_64' };
 const HOUR = 3600_000;
 
