@@ -38,6 +38,32 @@ jobs:
 
       # The runner image already carries the Android SDK; adding the packages we need
       # is one sdkmanager call, with no setup action in between to fail.
+      # One signing key for every build, created once and kept in the repo, so a new
+      # APK installs over the old one instead of asking for an uninstall (which would
+      # throw away his saved keys and settings). A debug key: never a Play key.
+      - name: Stable signing key
+        shell: bash
+        run: |
+          set -o pipefail
+          KS="android/keystore/atrees-debug.jks"
+          {
+            echo "== signing key"
+            if [ ! -f "$KS" ]; then
+              mkdir -p android/keystore
+              keytool -genkeypair -keystore "$KS" -storepass atrees -keypass atrees -alias atrees \
+                -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Atrees, O=Atrees, C=EG"
+              echo "created $KS"
+              git config user.name "atrees-ci"
+              git config user.email "atrees-ci@users.noreply.github.com"
+              git add "$KS"
+              git commit -q -m "signing: the stable debug key every build uses"
+              git push "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" HEAD:main || echo "keystore created but could not be committed"
+            else
+              echo "using the keystore already in the repo"
+            fi
+            echo "ATREES_KEYSTORE=$PWD/$KS" >> "$GITHUB_ENV"
+          } 2>&1 | tee -a /tmp/apk-build.log
+
       - name: Android SDK packages (platform 36, NDK 27)
         shell: bash
         run: |

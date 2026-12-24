@@ -7,6 +7,13 @@ plugins {
     id("rust")
 }
 
+// One stable signing key for every build, so a new APK installs over the old one
+// instead of asking for an uninstall (which would throw away his keys and settings).
+// The keystore is committed to this repository on purpose: it is a debug key, not a
+// Play key, and it must never be used to publish a release.
+val atreesKeystore: String? = System.getenv("ATREES_KEYSTORE")
+val hasAtreesKeystore: Boolean = !atreesKeystore.isNullOrBlank() && file(atreesKeystore).exists()
+
 val tauriProperties = Properties().apply {
     val propFile = file("tauri.properties")
     if (propFile.exists()) {
@@ -25,8 +32,19 @@ android {
         versionCode = tauriProperties.getProperty("tauri.android.versionCode", "1").toInt()
         versionName = tauriProperties.getProperty("tauri.android.versionName", "1.0")
     }
+    signingConfigs {
+        if (hasAtreesKeystore) {
+            create("atrees") {
+                storeFile = file(atreesKeystore!!)
+                storePassword = System.getenv("ATREES_STORE_PASSWORD") ?: "atrees"
+                keyAlias = System.getenv("ATREES_KEY_ALIAS") ?: "atrees"
+                keyPassword = System.getenv("ATREES_KEY_PASSWORD") ?: "atrees"
+            }
+        }
+    }
     buildTypes {
         getByName("debug") {
+            if (hasAtreesKeystore) signingConfig = signingConfigs.getByName("atrees")
             manifestPlaceholders["usesCleartextTraffic"] = "true"
             isDebuggable = true
             isJniDebuggable = true
