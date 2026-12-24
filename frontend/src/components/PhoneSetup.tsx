@@ -45,25 +45,25 @@ export function PhoneSetup(p: { arabic?: boolean; link: PhoneLink; step: SetupSt
     <div className="pu" role="dialog" aria-modal="true" aria-label={p.arabic ? 'إعداد عتريس' : 'Set up Atrees'}>
       <header>
         {step === 'start' ? <span /> : <button className="ph-ico" onClick={() => setStep('start')} aria-label={p.arabic ? "رجوع" : "Back"}><ArrowLeft size={24} /></button>}
-        <button className="ph-ico" onClick={p.onClose} aria-label={p.arabic ? "إغلاق الإعداد" : "Close setup"}><X size={24} /></button>
+        <button className="ph-ico" onClick={p.onClose} aria-label={p.arabic ? "اقفل الإعداد" : "Close setup"}><X size={24} /></button>
       </header>
       {step === 'start' && (
         <>
-          <h2>{p.arabic ? "كيف تريد أن أفكّر؟" : "How should I think?"}</h2>
-          <p>{p.arabic ? "اختر خيارًا واحدًا. لكل خيار طريقة مجانية، ويمكنك إضافة الخيارات الأخرى لاحقًا." : "Pick one. Each has a free way, and you can add the others later."}</p>
+          <h2>{p.arabic ? "أفكّر إزاي؟" : "How should I think?"}</h2>
+          <p>{p.arabic ? "اختار حاجة واحدة. كل اختيار ليه طريقة مجانية، وتقدر تضيف الباقي بعدين." : "Pick one. Each has a free way, and you can add the others later."}</p>
           <button className="pu-way" onClick={p.onScan}>
             <Monitor size={26} aria-hidden />
-            <span><b>{p.arabic ? 'ربط حاسوبي' : 'Link my PC'}</b><small>{p.arabic ? 'هل تستخدم عتريس على حاسوبك؟ امسح الرمز لتنتقل مفاتيح الذكاء الاصطناعي وOmniRoute أيضًا.' : 'Already use Atrees there? Scan its code. Your AI keys and OmniRoute come along.'}</small></span>
+            <span><b>{p.arabic ? 'ربط حاسوبي' : 'Link my PC'}</b><small>{p.arabic ? 'بتستخدم عتريس على الكمبيوتر؟ امسح الكود، ومفاتيح الذكاء الاصطناعي وOmniRoute هييجوا معاك.' : 'Already use Atrees there? Scan its code. Your AI keys and OmniRoute come along.'}</small></span>
           </button>
           <button className="pu-way" onClick={() => setStep('key')}>
             {clouds.length ? <Check size={26} aria-hidden /> : <KeyRound size={26} aria-hidden />}
-            <span><b>{p.arabic ? "مفتاح ذكاء اصطناعي" : "AI key"}</b><small>{clouds.length ? (p.arabic ? `جاهز: ${clouds.join(', ')}` : `Ready: ${clouds.join(', ')}`) : (p.arabic ? 'مجاني من OpenRouter أو NVIDIA أو Google، أو استخدم حسابك في Claude أو OpenAI.' : 'Free from OpenRouter, NVIDIA or Google. Or your own Claude or OpenAI.')}</small></span>
+            <span><b>{p.arabic ? "مفتاح ذكاء اصطناعي" : "AI key"}</b><small>{clouds.length ? (p.arabic ? `جاهز: ${clouds.join(', ')}` : `Ready: ${clouds.join(', ')}`) : (p.arabic ? 'مجاني من OpenRouter أو NVIDIA أو Google، أو استعمل حسابك في Claude أو OpenAI.' : 'Free from OpenRouter, NVIDIA or Google. Or your own Claude or OpenAI.')}</small></span>
           </button>
           <button className="pu-way" onClick={() => setStep('gemma')}>
             {gemma?.state === 'ready' ? <Check size={26} aria-hidden /> : <Smartphone size={26} aria-hidden />}
-            <span><b>{p.arabic ? "على هذا الهاتف" : "On this phone"}</b><small>{gemma?.state === 'ready' ? (p.arabic ? 'جاهز: Google Gemma' : 'Ready: Google Gemma') : (p.arabic ? 'Google Gemma. لا يحتاج إلى مفتاح، ويحافظ على الخصوصية ويعمل دون إنترنت. 2.5 GB.' : 'Google Gemma. No key, private, works offline. 2.5 GB.')}</small></span>
+            <span><b>{p.arabic ? "على الموبايل ده" : "On this phone"}</b><small>{gemma?.state === 'ready' ? (p.arabic ? 'جاهز: Google Gemma' : 'Ready: Google Gemma') : (p.arabic ? 'Google Gemma. من غير مفتاح، وخصوصيتك محفوظة، وشغال من غير نت. ٢٫٥ جيجا.' : 'Google Gemma. No key, private, works offline. 2.5 GB.')}</small></span>
           </button>
-          <button className={ready ? 'jv-reset jv-go' : 'jv-reset'} onClick={p.onClose}>{ready ? (p.arabic ? 'تم' : 'Done') : (p.arabic ? 'لاحقًا' : 'Later')}</button>
+          <button className={ready ? 'jv-reset jv-go' : 'jv-reset'} onClick={p.onClose}>{ready ? (p.arabic ? 'تم' : 'Done') : (p.arabic ? 'بعدين' : 'Later')}</button>
         </>
       )}
       {step === 'key' && (
@@ -74,7 +74,7 @@ export function PhoneSetup(p: { arabic?: boolean; link: PhoneLink; step: SetupSt
       )}
       {step === 'gemma' && (
         <>
-          <h2>{p.arabic ? "Gemma على هذا الهاتف" : "Gemma on this phone"}</h2>
+          <h2>{p.arabic ? "Gemma على الموبايل ده" : "Gemma on this phone"}</h2>
           <GemmaStep link={link} gemma={gemma} onSave={p.onSave} onDone={() => setStep('start')} arabic={p.arabic} />
         </>
       )}

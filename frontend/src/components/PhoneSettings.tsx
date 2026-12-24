@@ -35,7 +35,7 @@ const TITLES: Record<SettingsPage, string> = {
 const TITLES_AR: Record<SettingsPage, string> = {
   menu: 'الإعدادات',
   ai: 'الذكاء الاصطناعي والمفاتيح',
-  gemma: 'Gemma على هذا الهاتف',
+  gemma: 'Gemma على الموبايل ده',
   other: 'ذكاء اصطناعي آخر',
   pc: 'حاسوبك',
   voice: 'الصوت واللغة',

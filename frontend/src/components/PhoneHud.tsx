@@ -79,7 +79,7 @@ export function PhoneHud(p: {
   const waiting = phase === 'thinking' && !(last?.role === 'ultron' && last.text);
   const head = p.heard || (waiting ? asked : talked && reply ? reply : p.vision ? '' : greeting(p.callMe, p.arabic));
   const size = head.length < 70 ? 'l' : head.length < 190 ? 'm' : 's';
-  const state = p.arabic ? { idle: 'المس المركز للتحدث', listening: 'أستمع إليك', thinking: p.local ? 'أفكر على هذا الهاتف. يستغرق الرد الأول وقتًا أطول.' : 'أفكر', speaking: 'أتحدث' }[phase] : { idle: 'Tap the core to talk', listening: 'Listening', thinking: p.local ? 'Thinking on this phone. The first answer takes the longest.' : 'Thinking', speaking: 'Speaking' }[phase];
+  const state = p.arabic ? { idle: 'المس الكورة واتكلم', listening: 'بسمعك', thinking: p.local ? 'بفكر على الموبايل ده. أول رد بياخد وقت أطول.' : 'بفكر', speaking: 'بتكلم' }[phase] : { idle: 'Tap the core to talk', listening: 'Listening', thinking: p.local ? 'Thinking on this phone. The first answer takes the longest.' : 'Thinking', speaking: 'Speaking' }[phase];
   const busy = phase === 'thinking' || phase === 'speaking';
   const typed = !!p.draft.trim();
   const note = last?.role === 'system' ? last.text : p.waking ? (p.arabic ? 'يجري تحميل الشخصية البشرية. يلزم الاتصال بالإنترنت لذلك.' : 'The humanoid is loading. It needs the internet for that.') : '';
@@ -145,7 +145,7 @@ export function PhoneHud(p: {
           <Crosshair size={22} />
         </button>
         <label className="sr-only" htmlFor="ph-input">{p.arabic ? 'أرسل رسالة إلى عتريس' : 'Message Atrees'}</label>
-        <input id="ph-input" value={p.draft} onChange={(e) => p.onDraft(e.target.value)} placeholder={p.arabic ? (p.pilot ? 'ماذا أفعل؟' : p.vision ? 'اسأل عن هذا' : 'اسأل عتريس') : (p.pilot ? 'What should I do?' : p.vision ? 'Ask about this' : 'Ask Atrees')} autoComplete="off" enterKeyHint="send" />
+        <input id="ph-input" value={p.draft} onChange={(e) => p.onDraft(e.target.value)} placeholder={p.arabic ? (p.pilot ? 'أعمل إيه؟' : p.vision ? 'اسأل عن ده' : 'اسأل عتريس') : (p.pilot ? 'What should I do?' : p.vision ? 'Ask about this' : 'Ask Atrees')} autoComplete="off" enterKeyHint="send" />
         {typed ? (
           <button type="submit" className="ph-go" aria-label={p.arabic ? "إرسال" : "Send"}><ArrowUp size={24} /></button>
         ) : (
@@ -186,7 +186,7 @@ export function PhoneHud(p: {
         <div className="ph-scrim" onClick={() => p.onPilotCard('close')}>
           <section className="ph-sheet ph-pilot" role="dialog" aria-label="Pilot" onClick={(e) => e.stopPropagation()}>
             <header>
-              <h2>{p.arabic ? 'ميزة Pilot مدفوعة، لكنها متاحة لك مجانًا.' : 'Pilot is a premium feature. You get it free.'}</h2>
+              <h2>{p.arabic ? 'Pilot ميزة مدفوعة، بس متاحة لك مجانًا.' : 'Pilot is a premium feature. You get it free.'}</h2>
               <button className="ph-ico" onClick={() => p.onPilotCard('close')} aria-label={p.arabic ? "إغلاق" : "Close"}><X size={22} /></button>
             </header>
             <p>{p.arabic ? 'عتريس مجاني بالكامل، ومفيش حاجة تدفعها. لو عجبك، نجمة على GitHub بتساعد.' : 'Atrees is completely free, with nothing to pay. If it helps, a star on GitHub helps.'}</p>
@@ -198,12 +198,12 @@ export function PhoneHud(p: {
             ) : p.pilotCard === 'off' ? (
               <>
                 <p>{p.arabic ? <>أولًا، اسمح به مرة واحدة: افتح إعدادات تسهيل الاستخدام في Android، ثم افتح <b>Atrees Pilot</b> وفعّله. بعد ذلك اضغط Pilot هنا مجددًا.</> : <>First, allow it once: in Android’s Accessibility settings, open <b>Atrees Pilot</b> and switch it on. Then tap Pilot here again.</>}</p>
-                <p className="ph-fine">{p.arabic ? 'هل الخيار غير متاح؟ افتح معلومات تطبيق عتريس في إعدادات Android، واضغط على النقاط الثلاث، ثم «السماح بالإعدادات المقيّدة».' : 'Is it greyed out? Open Atrees’ App info in Android settings, tap the three dots, then “Allow restricted settings”.'}</p>
+                <p className="ph-fine">{p.arabic ? 'الخيار مطفي ومش عارف تشغله؟ افتح معلومات تطبيق عتريس في إعدادات أندرويد، واضغط على النقط الثلاثة، وبعدين «السماح بالإعدادات المقيّدة».' : 'Is it greyed out? Open Atrees’ App info in Android settings, tap the three dots, then “Allow restricted settings”.'}</p>
                 <button className="ph-start" onClick={() => (p.onPilotCard('close'), void allowPilot())}>{p.arabic ? 'فتح إعدادات Android' : 'Open Android settings'}</button>
               </>
             ) : (
               <>
-                <p className="ph-fine">{p.arabic ? 'يرسل Pilot النص الظاهر على شاشتك إلى الذكاء الاصطناعي الذي اخترته. يستأذنك قبل الإرسال أو الشراء أو الحذف، ولا يكتب كلمات المرور مطلقًا ولا يعمل داخل تطبيقات البنوك. أوقفه بكتابة STOP.' : 'Pilot sends the words on your screen to the AI you chose. It asks before it sends, buys or deletes, never types passwords, and stays out of banking apps. Stop it with STOP.'}</p>
+                <p className="ph-fine">{p.arabic ? 'Pilot بيبعت الكلام اللي على شاشتك للذكاء الاصطناعي اللي اخترته. بيستأذنك قبل ما يبعت أو يشتري أو يحذف، وعمره ما بيكتب كلمات السر، ومش بيشتغل جوه تطبيقات البنوك. أوقفه بكتابة STOP.' : 'Pilot sends the words on your screen to the AI you chose. It asks before it sends, buys or deletes, never types passwords, and stays out of banking apps. Stop it with STOP.'}</p>
                 <button className="ph-start" onClick={() => p.onPilotCard('start')}>{p.arabic ? 'بدء Pilot' : 'Start Pilot'}</button>
               </>
             )}
