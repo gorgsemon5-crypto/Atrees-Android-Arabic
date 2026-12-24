@@ -116,6 +116,29 @@ jobs:
           set -o pipefail
           { echo "== web bundle"; npm run build:tauri; } 2>&1 | tee -a /tmp/apk-build.log
 
+      # Android will not replace an app with a lower versionCode, and an equal one is
+      # how a reinstall turns into "app not installed". The version in the config drives
+      # it: 1.0.6 becomes 10006, so every release is newer than the one before it.
+      - name: Version code that goes up with the version
+        working-directory: android
+        shell: bash
+        run: |
+          set -o pipefail
+          { echo "== version code"; python3 - <<'EOF'
+          import json
+          p = 'src-tauri/tauri.conf.json'
+          d = json.load(open(p))
+          parts = (d['version'].split('-')[0].split('.') + ['0', '0', '0'])[:3]
+          major, minor, patch = (int(x) for x in parts)
+          code = major * 10000 + minor * 100 + patch
+          d.setdefault('bundle', {}).setdefault('android', {})
+          d['bundle']['android']['versionCode'] = code
+          json.dump(d, open(p, 'w'), indent=2, ensure_ascii=False)
+          open(p, 'a').write('\n')
+          print(f"{d['version']} -> versionCode {code}")
+          EOF
+          } 2>&1 | tee -a /tmp/apk-build.log
+
       - name: Build the APK (arm64, debug)
         working-directory: android
         shell: bash
