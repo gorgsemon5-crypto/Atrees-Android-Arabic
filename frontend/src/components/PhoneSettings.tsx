@@ -61,6 +61,15 @@ const LOOKS: [LookId, string, string][] = [
   ['humanoid', 'Humanoid', 'The hologram, full screen'],
 ];
 const lookOf = (s: Settings): LookId => (s.look === 'humanoid' ? 'humanoid' : s.orb);
+const HELP_AR: [title: string, text: string, say?: string][] = [
+  ['كلّمه', 'المس الكورة واتكلم، أو اكتب تحت.', 'الجو عامل إيه في طنطا؟'],
+  ['أوامر سريعة', 'المنبه والمؤقت والمزيكا والصوت والمكالمات وفتح التطبيقات بتشتغل فورًا من غير مفتاح ذكاء اصطناعي.', 'حط مؤقت ١٠ دقايق'],
+  ['وريه حاجة', 'اضغط الكاميرا، وجّهها على منيو أو نبات أو صفحة، واسأل.', 'ترجم ده'],
+  ['خليه يستخدم تطبيقاتك', 'اضغط علامة التصويب وقول المهمة. بايلوت بيسأل قبل ما ينشر أو يبعت أو يشتري أو يحذف، وزرار الإيقاف بينهيه.', 'افتح الحاسبة واحسب ٥ زائد ٤'],
+  ['الذاكرة', 'بيحفظ اللي بتقوله على الهاتف ده.', 'افتكر إني بركن في الدور الثالث'],
+  ['غيّر الشكل', 'اضغط الشكل اللي فوق، أو قوله.', 'وضع الهيومانويد'],
+  ['مع حاسوبك', 'لما يبقى متربط، الأوامر بتروح للحاسوب. ضيف «على هاتفي» عشان تتنفذ هنا.', 'حط منبه ٧ على هاتفي'],
+];
 const HELP: [title: string, text: string, say?: string][] = [
   ['Talk to it', 'Tap the orb and speak, or type below.', 'What’s the weather in Pune?'],
   ['Quick commands', 'Alarms, timers, music, volume, calls and opening apps work at once, without an AI key.', 'Set a timer for 10 minutes'],
@@ -264,8 +273,8 @@ export function PhoneSettings(p: Props) {
           <>
             <UpdateRow s={p.updates} />
             <Card>
-              <Row name="What’s new" now="What changed in each version" onClick={() => go('notes')} />
-              <Row name="What you can say" now="Examples for everything Atrees does" onClick={() => go('help')} />
+              <Row name={L('What’s new', 'الجديد في النسخة')} now={L('What changed in each version', 'اللي اتغير في كل نسخة')} onClick={() => go('notes')} />
+              <Row name={L('What you can say', 'تقدر تقول إيه')} now={L('Examples for everything Atrees does', 'أمثلة لكل حاجة عتريس بيعملها')} onClick={() => go('help')} />
             </Card>
             <Links from={[['problem', 'Report a problem', 'Opens GitHub. Never post your AI keys'], ['privacy', 'Privacy', 'What leaves your phone, and where it goes'], ['star', 'Source code', 'Open source, by Nitish and contributors'], ['credits', 'Credits', 'The projects Pilot builds on']]} />
             <Reset onReset={p.onReset} />
@@ -273,7 +282,7 @@ export function PhoneSettings(p: Props) {
         )}
         {page === 'help' && (
           <Card>
-            {HELP.map(([name, text, say]) => (
+            {(ar ? HELP_AR : HELP).map(([name, text, say]) => (
               <div key={name} className="ps-text">
                 <b>{name}</b>
                 <p>{text}</p>
