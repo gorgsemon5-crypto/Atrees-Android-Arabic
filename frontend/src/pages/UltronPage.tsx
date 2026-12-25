@@ -1870,12 +1870,24 @@ export function UltronPage() {
       )}
       <style>{CSS}</style>
       <div className="jv-grid" aria-hidden />
-      {/* Credit on every launch and in every screen recording */}
-      <div className="jv-splash" aria-hidden>
-        <div className="jv-brand">{onPhone() ? (settings.lang === 'ar-EG' ? 'عتريس' : 'A·T·R·E·E·S') : 'U·L·T·R·O·N'}</div>
-        <div className="jv-sub">{onPhone() ? (settings.lang === 'ar-EG' ? 'نسخة Android ليوسف حسام عزالدين' : 'Android edition · Yusuf Hossam Ezzeldin') : 'Open Ultron · by Nitish'}</div>
-        <div className="jv-sub jv-url">{REPO}</div>
-      </div>
+      {/* The first thing he sees. On the phone it is his: the name large, the maker
+          readable, no address and no repository link, and it clears in about a second
+          so it never stands between him and the app. */}
+      {onPhone() ? (
+        <div className="jv-splash jv-splash-phone" aria-hidden>
+          <div className="jv-splash-glow" />
+          <div className="jv-splash-name">{settings.lang === 'ar-EG' ? 'عتريس' : 'ATREES'}</div>
+          <div className="jv-splash-rule" />
+          <div className="jv-splash-maker">
+            {settings.lang === 'ar-EG' ? 'من تطوير يوسف حسام عزالدين' : 'Built by Youssef Hossam Ezzeldin'}
+          </div>
+        </div>
+      ) : (
+        <div className="jv-splash" aria-hidden>
+          <div className="jv-brand">U·L·T·R·O·N</div>
+          <div className="jv-sub">Open Ultron · by Nitish</div>
+        </div>
+      )}
 
       {onPhone() ? (
         <PhoneHud
@@ -2719,8 +2731,19 @@ const CSS = `
 .jv-pair code{user-select:all;word-break:break-all;color:var(--acc)}
 .jv-splash{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:var(--bg);pointer-events:none;animation:jv-splash 2.6s ease forwards}
 .jv-splash .jv-brand{font-size:34px}
-.jv-splash .jv-url{text-transform:none;letter-spacing:.1em}
 @keyframes jv-splash{0%,75%{opacity:1}100%{opacity:0;visibility:hidden}}
+/* The phone's own opening screen: dark ground, one warm glow, the name as the hero,
+   the maker readable under a thin rule. Gone in just over a second. */
+.jv-splash-phone{background:radial-gradient(120% 80% at 50% 38%,#2a0b12 0%,#160609 45%,#0a0406 100%);gap:0;animation:jv-splash-phone 1.35s cubic-bezier(.2,.7,.2,1) forwards}
+.jv-splash-glow{position:absolute;width:74vw;height:74vw;max-width:420px;max-height:420px;border-radius:50%;background:radial-gradient(circle,rgba(231,46,60,.55),rgba(231,46,60,.10) 55%,transparent 70%);filter:blur(6px);animation:jv-glow 1.35s ease-out forwards}
+.jv-splash-name{font:800 74px/1 "Noto Naskh Arabic","Segoe UI",system-ui,sans-serif;color:#fff6f3;text-shadow:0 0 28px rgba(231,46,60,.55),0 2px 0 rgba(120,0,10,.55);animation:jv-pop .8s cubic-bezier(.2,.8,.2,1) both}
+.jv-splash-rule{width:56px;height:2px;margin:16px 0 12px;border-radius:2px;background:linear-gradient(90deg,transparent,rgba(231,46,60,.95),transparent);animation:jv-rule .9s .12s ease-out both}
+.jv-splash-maker{font:500 16px/1.5 "Segoe UI",system-ui,sans-serif;color:rgba(255,246,243,.9);animation:jv-rise .8s .18s ease-out both}
+@keyframes jv-splash-phone{0%,72%{opacity:1}100%{opacity:0;visibility:hidden}}
+@keyframes jv-pop{0%{opacity:0;transform:scale(.92)}60%{opacity:1;transform:scale(1.015)}100%{opacity:1;transform:scale(1)}}
+@keyframes jv-rise{0%{opacity:0;transform:translateY(8px)}100%{opacity:1;transform:none}}
+@keyframes jv-rule{0%{opacity:0;transform:scaleX(.3)}100%{opacity:1;transform:scaleX(1)}}
+@keyframes jv-glow{0%{opacity:0;transform:scale(.8)}55%{opacity:1;transform:scale(1)}100%{opacity:.85;transform:scale(1.05)}}
 @media (prefers-reduced-motion:reduce){.jv-splash{display:none}}
 .jv-top{position:relative;display:flex;justify-content:space-between;align-items:center;padding:18px 24px}
 .jv-brand{font:600 20px/1 "Cascadia Mono",Consolas,ui-monospace,monospace;letter-spacing:.42em;color:var(--acc);text-shadow:0 0 14px color-mix(in srgb,var(--acc) 60%,transparent)}
