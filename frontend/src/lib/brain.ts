@@ -291,3 +291,13 @@ export const gemmaGet = (): Promise<void> => invoke('plugin:ultronbrain|gemmaget
 export const gemmaDelete = (): Promise<void> => invoke('plugin:ultronbrain|gemmadelete');
 export const openKeyPage = (page: Provider | 'star' | 'problem' | 'releases' | 'privacy' | 'credits'): Promise<void> => invoke('plugin:ultronbrain|open', { page });
 export const pasteKey = async (): Promise<string> => (await invoke<{ text?: string }>('plugin:ultronbrain|paste')).text ?? '';
+
+/**
+ * The last crash, if the app closed since it was last asked. It arrives with the
+ * phone model, the Android version and the line it died on, so a failure can be
+ * reported as a sentence instead of "it closes".
+ */
+export const lastCrash = (): Promise<string> =>
+  invoke<{ text?: string }>('plugin:ultronbrain|lastcrash')
+    .then((r) => r?.text ?? '')
+    .catch(() => '');

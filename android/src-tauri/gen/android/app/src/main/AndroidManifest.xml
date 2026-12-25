@@ -25,6 +25,7 @@
 
     <!-- No backup: your AI keys and the PC's pairing key stay on this phone. -->
     <application
+        android:name=".AtreesApp"
         android:allowBackup="false"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"

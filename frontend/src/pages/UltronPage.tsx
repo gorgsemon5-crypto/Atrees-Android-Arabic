@@ -21,7 +21,7 @@ import { PhoneSettings, pageBefore, WhatsNew, type SettingsPage } from '../compo
 import { UpdateSheet, useUpdate } from '../components/PhoneUpdate';
 import { LinkQr, PhoneScan } from '../components/PhoneLink';
 import { PhoneSetup, type SetupStep } from '../components/PhoneSetup';
-import { answer, cloudNames, forgetPcKeys, gemmaState, pcKeys, routes as phoneRoutes, warmGemma, why } from '../lib/brain';
+import { answer, cloudNames, forgetPcKeys, gemmaState, lastCrash, pcKeys, routes as phoneRoutes, warmGemma, why } from '../lib/brain';
 import { hydrateVault } from '../lib/vault';
 import { localizeCommandReply, parseCommand, runCommand } from '../lib/commands';
 import { ASSISTANT_NAME, ASSISTANT_NAME_AR, WAKE_WORD_SOURCE } from '../lib/assistantIdentity';
@@ -321,6 +321,23 @@ export function UltronPage() {
   const closeSupport = () => (sessionStorage.setItem('ultron.support', '1'), setSupport(false));
   const [month, setMonth] = useState({ done: 0, days: 0 });
   const [cup, setCup] = useState(0);
+  // A previous run that closed: say why, in a sentence, and put the report on the
+  // clipboard so it can be sent on without hunting for a file on the phone.
+  useEffect(() => {
+    if (!onPhone()) return;
+    void lastCrash().then((text) => {
+      if (!text.trim()) return;
+      const ar = pcIsArabic();
+      setLog((l) => [...l, {
+        role: 'system',
+        text: ar
+          ? `التطبيق قفل المرة اللي فاتت، وده اللي حصل. الرسالة دي اتنسخت، ابعتها في واتساب عشان نصلحها:\n${text}`
+          : `The app closed last time, and this is why. The report is on your clipboard, send it on so it can be fixed:\n${text}`,
+      }]);
+      void navigator.clipboard?.writeText(text).catch(() => undefined);
+    });
+  }, []);
+
   useEffect(() => {
     if (!support) return;
     // ponytail: the newest 500 actions (the route's cap); a heavy user's days count only those

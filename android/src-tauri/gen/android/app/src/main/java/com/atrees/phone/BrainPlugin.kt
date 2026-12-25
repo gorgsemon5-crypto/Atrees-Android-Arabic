@@ -129,6 +129,16 @@ class BrainPlugin(private val activity: Activity) : Plugin(activity) {
         invoke.resolve()
     }
 
+    // ------------------------------------------------------------- crash log
+    /** The last crash, if the app closed since it was last asked. Cleared on read. */
+    @Command
+    fun lastcrash(invoke: Invoke) {
+        val f = File(activity.filesDir, AtreesApp.CRASH_FILE)
+        val text = if (f.exists()) runCatching { f.readText() }.getOrDefault("") else ""
+        runCatching { if (f.exists()) f.delete() }
+        invoke.resolve(JSObject().apply { put("text", text) })
+    }
+
     // ---------------------------------------------------------------- gemma
     private val prefs = activity.getSharedPreferences("gemma", Context.MODE_PRIVATE)
     private val downloads = activity.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
