@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { ArrowLeft, AudioLines, ChevronRight, CircleDot, CircleHelp, ExternalLink, Heart, KeyRound, MessageSquareText, Monitor, Palette, Terminal, Globe, ShieldCheck, type LucideIcon } from 'lucide-react';
+import { ArrowLeft, AudioLines, ChevronRight, CircleDot, CircleHelp, ExternalLink, Heart, KeyRound, MessageSquareText, Monitor, Palette, Terminal, Globe, ShieldCheck, SquareTerminal, type LucideIcon } from 'lucide-react';
 import { cloudNames, errorText, openKeyPage } from '../lib/brain';
 import type { PhoneLink } from '../lib/phone';
 import { NOTES, type Notes } from '../lib/releaseNotes';
@@ -12,12 +12,13 @@ import { askOrb, hideOrb, orbStatus, orbWanted, showOrb, wantOrb, type OrbStatus
 import { ALLOW_LINE, TEST_LINE, openTermux, runInTermux, termuxStatus, type TermuxStatus } from '../lib/termux';
 import { checkSite, mySite, setMySite, type SiteReport } from '../lib/sitecheck';
 import { TOOLS, addTarget, removeTarget, runTool, securityList, type LogEntry } from '../lib/security';
+import { installLine, installPackages, logRun, readLog, readOutput, runCommand } from '../lib/runner';
 
 /**
  * Settings on the phone, laid out like Android's own: a short menu with the current value under
  * each name, every topic on its own page, and "About and help" last. The PC keeps its drawer.
  */
-export type SettingsPage = 'menu' | 'ai' | 'gemma' | 'other' | 'pc' | 'voice' | 'talk' | 'look' | 'orb' | 'termux' | 'site' | 'security' | 'support' | 'about' | 'help' | 'notes';
+export type SettingsPage = 'menu' | 'ai' | 'gemma' | 'other' | 'pc' | 'voice' | 'talk' | 'look' | 'orb' | 'termux' | 'site' | 'security' | 'runner' | 'support' | 'about' | 'help' | 'notes';
 const PARENT: Partial<Record<SettingsPage, SettingsPage>> = { gemma: 'ai', other: 'ai', help: 'about', notes: 'about' };
 /** Where "back" goes; null closes Settings. */
 export const pageBefore = (page: SettingsPage): SettingsPage | null => (page === 'menu' ? null : PARENT[page] ?? 'menu');
@@ -35,6 +36,7 @@ const TITLES: Record<SettingsPage, string> = {
   termux: 'Termux: real work on the phone',
   site: 'My site',
   security: 'Security tools',
+  runner: 'The terminal',
   support: 'Support Atrees',
   about: 'About and help',
   help: 'What you can say',
@@ -53,6 +55,7 @@ const TITLES_AR: Record<SettingsPage, string> = {
   termux: 'Termux: شغل حقيقي على الموبايل',
   site: 'موقعي',
   security: 'أدوات الأمان',
+  runner: 'الطرفية',
   support: 'ادعم عتريس',
   about: 'عن التطبيق والمساعدة',
   help: 'تقدر تقول إيه',
@@ -162,6 +165,7 @@ export function PhoneSettings(p: Props) {
               <Row icon={Terminal} name={L('Termux', 'Termux')} now={L('Real work on the phone', 'شغل حقيقي على الموبايل')} onClick={() => go('termux')} />
               <Row icon={Globe} name={L('My site', 'موقعي')} now={mySite() || L('Add the address', 'ضيف العنوان')} onClick={() => go('site')} />
               <Row icon={ShieldCheck} name={L('Security tools', 'أدوات الأمان')} now={L('Only the domains you add as yours', 'بس الدومينات اللي تضيفها كملكك')} onClick={() => go('security')} />
+              <Row icon={SquareTerminal} name={L('The terminal', 'الطرفية')} now={L('Type any command and read what came back', 'اكتب أي أمر واقرا اللي رجع')} onClick={() => go('runner')} />
             </Card>
             <Card>
               <Row icon={Heart} name={L('Support Atrees', 'ادعم عتريس')} now={p.supporter ? L(`Thank you, ${p.supporter.who}`, `شكرًا يا ${p.supporter.who}`) : L('Atrees is free. Help keep it going', 'عتريس مجاني. ساعدنا يكمل')} onClick={() => go('support')} />
@@ -294,6 +298,7 @@ export function PhoneSettings(p: Props) {
         {page === 'termux' && <TermuxSetup arabic={ar} />}
         {page === 'site' && <SiteCheck arabic={ar} />}
         {page === 'security' && <SecurityTools arabic={ar} />}
+        {page === 'runner' && <Runner arabic={ar} />}
         {page === 'support' && <Support supporter={p.supporter} onKey={p.onKey} onSupport={p.onSupport} arabic={ar} />}
 
         {page === 'about' && (
@@ -713,6 +718,99 @@ function SecurityTools({ arabic }: { arabic: boolean }) {
       <p className="jv-hint">{L(
         'These tools run from Termux on the phone and only against the domains on this list. Nothing here points anywhere else, and the list is what the app checks before any command is built.',
         'الأدوات دي بتشتغل من Termux على الموبايل، وبس على الدومينات اللي في اللستة دي. مفيش حاجة هنا بتتوجه لمكان تاني، واللستة هي اللي التطبيق بيتأكد منها قبل ما يبني أي أمر.',
+      )}</p>
+    </>
+  );
+}
+
+/** The terminal: his command, run as typed, with the real output and exit code. */
+function Runner({ arabic }: { arabic: boolean }) {
+  const L = (en: string, arabicText: string) => (arabic ? arabicText : en);
+  const [cmd, setCmd] = useState('');
+  const [out, setOut] = useState('');
+  const [exit, setExit] = useState<number | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [missing, setMissing] = useState('');
+  const [log, setLog] = useState(() => readLog());
+  const monitor = /aircrack|airmon|airodump|aireplay|wireshark|tcpdump.*mon/i.test(cmd);
+  const run = async () => {
+    if (!cmd.trim() || busy) return;
+    setBusy(true);
+    setOut('');
+    setExit(null);
+    setMissing('');
+    const sent = await runCommand(cmd);
+    if (!sent) {
+      setBusy(false);
+      setOut(L('Termux did not take it. Is it installed and allowed to receive commands?', 'Termux مارضيش. متثبت ومسموح له ياخد أوامر؟'));
+      return;
+    }
+    // Read until the command says it finished, or a minute passes.
+    const started = Date.now();
+    for (;;) {
+      await new Promise((r) => setTimeout(r, 800));
+      const o = await readOutput();
+      if (o.text) setOut(o.text);
+      if (o.done) {
+        setExit(o.exit ?? null);
+        logRun({ command: cmd, at: Date.now(), exit: o.exit });
+        const m = /([a-z0-9][a-z0-9+._-]*): (command )?not found/i.exec(o.text);
+        if (m) setMissing(m[1]);
+        break;
+      }
+      if (Date.now() - started > 60000) break;
+    }
+    setLog(readLog());
+    setBusy(false);
+  };
+  return (
+    <>
+      <Card>
+        <label className="ps-row">
+          <span><b>{L('The command', 'الأمر')}</b><small>{L('Exactly as you would type it in Termux', 'زي ما كنت هتكتبه في Termux بالظبط')}</small></span>
+        </label>
+        <textarea
+          dir="ltr"
+          value={cmd}
+          rows={3}
+          placeholder="nmap -Pn -T4 -sV example.com"
+          onChange={(e) => setCmd(e.target.value)}
+          style={{ width: '100%', fontFamily: 'monospace', fontSize: 13 }}
+        />
+        <Row name={busy ? L('Running…', 'بيشتغل…') : L('Run it', 'شغّله')} now={L('It runs once, as typed. Nothing else follows it.', 'بيشتغل مرة واحدة زي ما كتبته. مفيش حاجة بتتبعها.')} onClick={() => void run()} />
+      </Card>
+      {monitor && (
+        <p className="jv-hint">{L(
+          'Monitor mode does not work on an Android phone without root: the Wi-Fi chip cannot be switched into it, so aircrack and handshake capture will see no network. The tool will say so itself - the output below is its real answer.',
+          'وضع المراقبة مش بيشتغل على موبايل أندرويد من غير روت: شيب الواي فاي مش بيقبل التحويل ليه، فأيركراك وسحب الهاندشيك مش هيشوفوا شبكة. الأداة نفسها هتقولك كده - اللي تحت ده ردها الحقيقي.',
+        )}</p>
+      )}
+      {out && (
+        <Card>
+          <Fact name={L('Output', 'النتيجة')} now={exit === null ? L('no exit code yet', 'لسه مفيش كود خروج') : L(`exit code ${exit}`, `كود الخروج ${exit}`)} />
+          <pre dir="ltr" style={{ whiteSpace: 'pre-wrap', fontSize: 12, maxHeight: 260, overflow: 'auto', margin: 0 }}>{out}</pre>
+        </Card>
+      )}
+      {missing && (
+        <Card>
+          <Fact name={L(`${missing} is not installed`, `${missing} مش متثبت`)} now={installLine(missing)} />
+          <Row name={L('Install it now', 'ثبّته دلوقتي')} now={L('Only when you tap this', 'بس لما تدوس هنا')} onClick={async () => {
+            const pkg = installLine(missing).replace('pkg install -y ', '');
+            await installPackages([pkg]);
+            setMissing('');
+          }} />
+        </Card>
+      )}
+      {log.length > 0 && (
+        <Card>
+          {log.slice(-6).reverse().map((e) => (
+            <Fact key={`${e.at}-${e.command}`} name={e.command.slice(0, 60)} now={e.exit === undefined ? new Date(e.at).toLocaleString(arabic ? 'ar-EG' : 'en-GB') : `exit ${e.exit}`} />
+          ))}
+        </Card>
+      )}
+      <p className="jv-hint">{L(
+        'Everything runs in Termux, on this phone. The app writes nothing of its own into your command: it runs it as typed, keeps the output, and stops.',
+        'كل حاجة بتشتغل في Termux، على الموبايل ده. التطبيق مش بيحط حاجة من عنده في أمرك: بينفّذه زي ما كتبته، ويحفظ النتيجة، ويقف.',
       )}</p>
     </>
   );
