@@ -2453,7 +2453,7 @@ export function UltronPage() {
             </label>
             <label className="jv-check">
               <input type="checkbox" checked={settings.wakeWord} onChange={(e) => update({ wakeWord: e.target.checked })} />
-              {pcIsArabic() ? 'قول «يا أتريس» عشان يبدأ (والأسئلة اللي بعدها في خلال ٣٠ ثانية مش محتاجة)' : 'Say “Ultron” to start (follow-ups within 30 s don’t need it)'}
+              {pcIsArabic() ? 'قول «يا عتريس» عشان يبدأ (والأسئلة اللي بعدها في خلال ٣٠ ثانية مش محتاجة)' : 'Say “Ultron” to start (follow-ups within 30 s don’t need it)'}
             </label>
 
             <fieldset>
