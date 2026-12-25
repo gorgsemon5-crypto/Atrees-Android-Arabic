@@ -160,7 +160,7 @@ class UpdatePlugin(private val activity: Activity) : Plugin(activity) {
      * name decides instead, so an update is never refused for being "the same version".
      */
     private fun newer(apk: File, mine: PackageInfo): PackageInfo? {
-        val there = if (apk.exists()) activity.packageManager.getPackageArchiveInfo(apk.path, 0) else null ?: return null
+        val there: PackageInfo = (if (apk.exists()) activity.packageManager.getPackageArchiveInfo(apk.path, 0) else null) ?: return null
         if (there.packageName != mine.packageName) return null
         val a = PackageInfoCompat.getLongVersionCode(there)
         val b = PackageInfoCompat.getLongVersionCode(mine)

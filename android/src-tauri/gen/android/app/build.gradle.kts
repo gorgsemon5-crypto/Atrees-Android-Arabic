@@ -32,13 +32,13 @@ android {
         // The build number is derived from the version name unless Tauri writes one, so it can
         // never stay at 1 for every release again - a phone refuses an "update" that is not newer,
         // and that is exactly what the in-app updater did until now. 1.0.16 -> 10016.
-        versionName = tauriProperties.getProperty("tauri.android.versionName", "1.0")
-        versionCode = tauriProperties.getProperty("tauri.android.versionCode", "").toIntOrNull()
-            ?: versionName.split('.').let { parts ->
-                (parts.getOrNull(0)?.toIntOrNull() ?: 1) * 10_000 +
-                    (parts.getOrNull(1)?.toIntOrNull() ?: 0) * 100 +
-                    (parts.getOrNull(2)?.toIntOrNull() ?: 0)
-            }
+        val appVersion = tauriProperties.getProperty("tauri.android.versionName", "1.0")
+        val versionParts = appVersion.split('.')
+        val derivedCode = (versionParts.getOrNull(0)?.toIntOrNull() ?: 1) * 10_000 +
+            (versionParts.getOrNull(1)?.toIntOrNull() ?: 0) * 100 +
+            (versionParts.getOrNull(2)?.toIntOrNull() ?: 0)
+        versionName = appVersion
+        versionCode = tauriProperties.getProperty("tauri.android.versionCode", "").toIntOrNull() ?: derivedCode
     }
     signingConfigs {
         if (hasAtreesKeystore) {
