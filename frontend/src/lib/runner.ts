@@ -11,11 +11,14 @@ export type RunLog = { command: string; heard?: string; at: number; exit?: numbe
 const phone = () => typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window;
 const KEY = 'atrees-runs';
 
-export const runCommand = (command: string): Promise<boolean> =>
+/** sent: Termux took it. why: the reason it did not, as the Android side names it. */
+export type RunSend = { sent: boolean; why?: string };
+
+export const runCommand = (command: string): Promise<RunSend> =>
   phone()
     ? invoke<{ sent: boolean }>('plugin:atreesrunner|run', { command })
-        .then((r) => r.sent, () => false)
-    : Promise.resolve(false);
+        .then((r) => ({ sent: r.sent }), (e) => ({ sent: false, why: String(e) }))
+    : Promise.resolve({ sent: false, why: 'web' });
 
 export const readOutput = (): Promise<Output> =>
   phone()

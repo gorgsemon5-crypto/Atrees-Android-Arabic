@@ -434,10 +434,19 @@ async function runPending(): Promise<string> {
   return 'قول الأمر كله بعد «نفّذ الأمر» وهو بيتنفّذ على طول.';
 }
 
+/** لماذا لم يصل الأمر إلى Termux، بالسبب الذي يعالجه هو - لا رسالة عامة. */
+function termuxProblem(why?: string): string {
+  const w = why ?? '';
+  if (/missing/.test(w)) return 'محتاج Termux متثبت الأول عشان أنفّذ أمر على الموبايل. من «أدوات الموبايل» في الإعدادات أقدر أفتحلك صفحته.';
+  if (/permission/.test(w)) return 'Termux شغال بس مش مدّي عتريس إذن التنفيذ. افتح Termux وفعّل «Allow external apps»، وبعدها جرّب تاني.';
+  if (/silent/.test(w)) return 'Termux ماخدش الأمر ومقالش ليه. غالبًا «Allow external apps» مقفول في إعدادات Termux.';
+  return 'Termux مارضيش ياخد الأمر. اتأكد إنه متثبت ومسموح له.';
+}
+
 async function runNow(command: string, heard = ''): Promise<string> {
   const { logRun, readOutput, runCommand } = await import('./runner');
   const sent = await runCommand(command);
-  if (!sent) return 'Termux مارضيش ياخد الأمر. اتأكد إنه متثبت ومسموح له.';
+  if (!sent.sent) return termuxProblem(sent.why);
   // Termux is in front now, so it is he who is watching it run. Wait a little, then hand over.
   const started = Date.now();
   const budget = 12_000;

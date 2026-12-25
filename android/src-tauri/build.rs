@@ -29,6 +29,7 @@ fn main() {
                     "paste",
                     "vaultget",
                     "vaultset",
+                    "lastcrash",
                 ]),
             )
             .plugin("ultronpilot", plugin(&["state", "allow", "fly", "halt", "shot", "closeapp"]))

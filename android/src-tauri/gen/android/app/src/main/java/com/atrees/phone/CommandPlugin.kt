@@ -140,8 +140,10 @@ class CommandPlugin(private val activity: Activity) : Plugin(activity) {
         "play" -> { key(KeyEvent.KEYCODE_MEDIA_PLAY); "Playing." }
         "next" -> { key(KeyEvent.KEYCODE_MEDIA_NEXT); "Next one." }
         "previous" -> { key(KeyEvent.KEYCODE_MEDIA_PREVIOUS); "The one before." }
-        "louder" -> { audio.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_RAISE, AudioManager.FLAG_SHOW_UI); "Louder." }
-        "quieter" -> { audio.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_LOWER, AudioManager.FLAG_SHOW_UI); "Quieter." }
+        // The real level comes back, not "Louder.": a phone in Do Not Disturb or with a fixed
+        // volume ignores the change, and then saying it got louder is a lie.
+        "louder" -> { audio.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_RAISE, AudioManager.FLAG_SHOW_UI); volumeNow() }
+        "quieter" -> { audio.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_LOWER, AudioManager.FLAG_SHOW_UI); volumeNow() }
         "volume" -> if (a.number !in 0..100) null else volume(a.number)
         "torch" -> torch(a.number == 1)
         "battery" -> battery()
@@ -294,7 +296,16 @@ class CommandPlugin(private val activity: Activity) : Plugin(activity) {
     private fun volume(percent: Int): String {
         val most = audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC)
         audio.setStreamVolume(AudioManager.STREAM_MUSIC, (percent * most / 100.0).roundToInt().coerceAtLeast(if (percent > 0) 1 else 0), AudioManager.FLAG_SHOW_UI)
-        return if (percent == 0) "Muted." else "Volume $percent percent."
+        return volumeNow()
+    }
+
+    /** The level the phone is really at now, so a refused change is never reported as done. */
+    private fun volumeNow(): String {
+        val most = audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC)
+        val now = audio.getStreamVolume(AudioManager.STREAM_MUSIC)
+        if (now == 0) return "Muted."
+        val percent = if (most > 0) (now * 100.0 / most).roundToInt() else 0
+        return "Volume $percent percent."
     }
 
     private fun torch(on: Boolean): String {

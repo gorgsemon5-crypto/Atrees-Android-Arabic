@@ -61,10 +61,26 @@ class RunnerPlugin(private val activity: android.app.Activity) : Plugin(activity
             invoke.reject("empty")
             return
         }
-        val o = JSObject()
-        o.put("sent", run(a.command))
-        o.put("path", outFile(activity).absolutePath)
-        invoke.resolve(o)
+        // The same two doors the Termux card checks: without them Termux never sees the command.
+        val pm = activity.packageManager
+        if (runCatching { pm.getPackageInfo(TermuxPlugin.TERMUX, 0) }.isFailure) return invoke.reject("termux-missing")
+        if (activity.checkSelfPermission(TermuxPlugin.PERMISSION) != pm.PERMISSION_GRANTED) return invoke.reject("termux-permission")
+        val out = outFile(activity)
+        out.delete()
+        if (!run(a.command)) return invoke.reject("termux-refused")
+        // Termux answers nothing when it ignores a command (allow-external-apps off), and then the
+        // command never runs. The file the shell opens first is the only proof it started, so
+        // without it this says so instead of telling him the command is on its way.
+        var waited = 0
+        while (waited < 6_000 && !out.exists()) {
+            Thread.sleep(150)
+            waited += 150
+        }
+        if (!out.exists()) return invoke.reject("termux-silent")
+        invoke.resolve(JSObject().apply {
+            put("sent", true)
+            put("path", out.absolutePath)
+        })
     }
 
     /** What the command wrote, and how it ended. Read until the exit mark appears. */

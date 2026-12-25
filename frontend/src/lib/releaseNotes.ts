@@ -11,6 +11,19 @@ export type Notes = {
 
 export const NOTES: Notes[] = [
   {
+    version: '1.0.39',
+    items: [
+      ['The crash report actually arrives', 'The page asked for the last crash through a command the app never declared, so Android refused it silently and the report never appeared. It is declared now, so the next time it closes by itself you get the reason in the chat.'],
+      ['«نفّذ الأمر» says the truth when Termux refuses', 'It used to say the command was on its way even when Termux never took it. Now it names the reason: Termux not installed, the permission not granted, or «Allow external apps» switched off - each with the one thing that fixes it.'],
+      ['The volume reports the real level', '«علّي الصوت» and «وطّي الصوت» said it was done without checking. Now they say where the volume actually is, so a change the phone refused is never reported as done.'],
+    ],
+    itemsAr: [
+      ['تقرير إن التطبيق قفل بقى يوصل فعلاً', 'الواجهة كانت بتطلب آخر انهيار بأمر مش مسجّل عند أندرويد، فأندرويد كان بيرفضه بصمت والتقرير عمره ما ظهر. دلوقت مسجّل، فأول مرة يقفل لوحده هتعرف السبب في المحادثة.'],
+      ['«نفّذ الأمر» بقى يقول الحقيقة لما Termux يرفض', 'كان بيقول إن الأمر شغّال حتى لو Termux ماخدهوش خالص. دلوقت بيقول السبب: Termux مش متثبت، ولا الإذن مش مدّى، ولا «Allow external apps» مقفول - ومع كل واحد الحاجة اللي تظبطه.'],
+      ['الصوت بقى يقول المستوى الحقيقي', '«علّي الصوت» و«وطّي الصوت» كانوا بيقولوا إنه اتعمل من غير ما يتأكدوا. دلوقت بيقولوا الصوت واقف فين بالظبط، فمفيش تغيير الموبايل رفضه وبيتقال إنه حصل.'],
+    ],
+  },
+  {
     version: '1.0.38',
     items: [
       ['«خد سكرين شوت» بقت تشتغل بجد', 'The control service was never given the screenshot capability Android requires, so every attempt failed. It has it now, and the picture lands in your pictures under Atrees.'],
