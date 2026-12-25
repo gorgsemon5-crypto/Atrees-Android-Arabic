@@ -10,6 +10,7 @@ import { pcIsArabic } from '../lib/pcLanguage';
 import { isBargeIn, isPastEcho } from '../lib/echo';
 import { checkNoAudio, checkOwnerPcm, ignoredNote, isIgnoredNote, isOwnerBlob, type Verdict } from '../lib/voiceCheck';
 import { monthStats } from '../lib/supportStats';
+import splashHood from '../assets/splash-hood.png';
 import { shouldAutoStartMic, transcriptStandbyHint } from '../lib/handsFree';
 import { useSupporter } from '../lib/early';
 import { checkKey, saveKey } from '../lib/license';
@@ -1875,11 +1876,15 @@ export function UltronPage() {
           so it never stands between him and the app. */}
       {onPhone() ? (
         <div className="jv-splash jv-splash-phone" aria-hidden>
-          <div className="jv-splash-glow" />
-          <div className="jv-splash-name">{settings.lang === 'ar-EG' ? 'عتريس' : 'ATREES'}</div>
-          <div className="jv-splash-rule" />
-          <div className="jv-splash-maker">
-            {settings.lang === 'ar-EG' ? 'من تطوير يوسف حسام عزالدين' : 'Built by Youssef Hossam Ezzeldin'}
+          <div className="jv-splash-art" style={{ backgroundImage: `url(${splashHood})` }} />
+          <div className="jv-splash-scrim" />
+          <div className="jv-splash-stack">
+            <div className="jv-splash-name">{settings.lang === 'ar-EG' ? 'عتريس' : 'ATREES'}</div>
+            <div className="jv-splash-rule" />
+            <div className="jv-splash-maker">
+              {settings.lang === 'ar-EG' ? 'من تطوير يوسف حسام عزالدين' : 'Built by Youssef Hossam Ezzeldin'}
+            </div>
+            <div className="jv-splash-tag">ATREES // ANDROID</div>
           </div>
         </div>
       ) : (
@@ -2732,18 +2737,22 @@ const CSS = `
 .jv-splash{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:var(--bg);pointer-events:none;animation:jv-splash 2.6s ease forwards}
 .jv-splash .jv-brand{font-size:34px}
 @keyframes jv-splash{0%,75%{opacity:1}100%{opacity:0;visibility:hidden}}
-/* The phone's own opening screen: dark ground, one warm glow, the name as the hero,
-   the maker readable under a thin rule. Gone in just over a second. */
-.jv-splash-phone{background:radial-gradient(120% 80% at 50% 38%,#2a0b12 0%,#160609 45%,#0a0406 100%);gap:0;animation:jv-splash-phone 1.35s cubic-bezier(.2,.7,.2,1) forwards}
-.jv-splash-glow{position:absolute;width:74vw;height:74vw;max-width:420px;max-height:420px;border-radius:50%;background:radial-gradient(circle,rgba(231,46,60,.55),rgba(231,46,60,.10) 55%,transparent 70%);filter:blur(6px);animation:jv-glow 1.35s ease-out forwards}
-.jv-splash-name{font:800 74px/1 "Noto Naskh Arabic","Segoe UI",system-ui,sans-serif;color:#fff6f3;text-shadow:0 0 28px rgba(231,46,60,.55),0 2px 0 rgba(120,0,10,.55);animation:jv-pop .8s cubic-bezier(.2,.8,.2,1) both}
-.jv-splash-rule{width:56px;height:2px;margin:16px 0 12px;border-radius:2px;background:linear-gradient(90deg,transparent,rgba(231,46,60,.95),transparent);animation:jv-rule .9s .12s ease-out both}
-.jv-splash-maker{font:500 16px/1.5 "Segoe UI",system-ui,sans-serif;color:rgba(255,246,243,.9);animation:jv-rise .8s .18s ease-out both}
-@keyframes jv-splash-phone{0%,72%{opacity:1}100%{opacity:0;visibility:hidden}}
+/* The phone's own opening screen: the hooded figure and its lit microphone, with
+   his name in the black lower third. The art is one image; only the type is live,
+   so the Arabic name and the maker line are drawn by the system font. */
+.jv-splash-phone{background:#070203;gap:0;animation:jv-splash-phone 1.5s cubic-bezier(.2,.7,.2,1) forwards}
+.jv-splash-art{position:absolute;inset:0;background-position:center;background-size:cover;background-repeat:no-repeat;animation:jv-art 1.5s ease-out both}
+.jv-splash-scrim{position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,2,3,.5) 0%,rgba(7,2,3,.02) 20%,rgba(7,2,3,.25) 58%,rgba(7,2,3,.9) 74%,#070203 88%)}
+.jv-splash-stack{position:absolute;left:0;right:0;bottom:112px;display:flex;flex-direction:column;align-items:center;text-align:center}
+.jv-splash-name{font:800 88px/1 "Noto Naskh Arabic","Segoe UI",system-ui,sans-serif;color:#fff7f4;text-shadow:0 0 34px rgba(255,42,31,.85),0 0 90px rgba(255,42,31,.4),0 2px 0 rgba(90,0,6,.55);animation:jv-pop .85s cubic-bezier(.2,.8,.2,1) both}
+.jv-splash-rule{width:150px;height:2px;margin:20px 0 18px;border-radius:2px;background:linear-gradient(90deg,transparent,#ff2a1f,transparent);animation:jv-rule .9s .1s ease-out both}
+.jv-splash-maker{font:600 20px/1.55 "Segoe UI",system-ui,sans-serif;color:#fff9f7;text-shadow:0 1px 3px rgba(0,0,0,.95),0 0 18px rgba(0,0,0,.9),0 0 40px rgba(0,0,0,.8);animation:jv-rise .8s .16s ease-out both}
+.jv-splash-tag{margin-top:16px;font:600 10px/1 "Cascadia Mono",Consolas,ui-monospace,monospace;letter-spacing:.34em;color:rgba(255,120,110,.8);animation:jv-rise .8s .24s ease-out both}
+@keyframes jv-splash-phone{0%,74%{opacity:1}100%{opacity:0;visibility:hidden}}
+@keyframes jv-art{0%{opacity:0;transform:scale(1.06)}100%{opacity:1;transform:scale(1)}}
 @keyframes jv-pop{0%{opacity:0;transform:scale(.92)}60%{opacity:1;transform:scale(1.015)}100%{opacity:1;transform:scale(1)}}
 @keyframes jv-rise{0%{opacity:0;transform:translateY(8px)}100%{opacity:1;transform:none}}
 @keyframes jv-rule{0%{opacity:0;transform:scaleX(.3)}100%{opacity:1;transform:scaleX(1)}}
-@keyframes jv-glow{0%{opacity:0;transform:scale(.8)}55%{opacity:1;transform:scale(1)}100%{opacity:.85;transform:scale(1.05)}}
 @media (prefers-reduced-motion:reduce){.jv-splash{display:none}}
 .jv-top{position:relative;display:flex;justify-content:space-between;align-items:center;padding:18px 24px}
 .jv-brand{font:600 20px/1 "Cascadia Mono",Consolas,ui-monospace,monospace;letter-spacing:.42em;color:var(--acc);text-shadow:0 0 14px color-mix(in srgb,var(--acc) 60%,transparent)}
