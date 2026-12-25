@@ -419,7 +419,7 @@ class PilotService : AccessibilityService() {
             this.text = b
             isAllCaps = false
             filterTouchesWhenObscured = true
-            setOnClickListener { if (b == "STOP") halt("دست إيقاف، فوقفت.") else answers.offer(b == "Yes") }
+            setOnClickListener { if (b == "إيقاف" || b == "STOP") halt("دست إيقاف، فوقفت.") else answers.offer(b == "نعم" || b == "Yes") }
         })
     }
 

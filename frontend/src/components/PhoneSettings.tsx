@@ -599,3 +599,12 @@ function TermuxSetup({ arabic }: { arabic: boolean }) {
     </>
   );
 }
+
+/** A row that reports, and is not a button: nothing happens when he taps it. */
+function Fact({ name, now }: { name: string; now: string }) {
+  return (
+    <div className="ps-row">
+      <span><b>{name}</b><small>{now}</small></span>
+    </div>
+  );
+}

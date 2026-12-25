@@ -99,6 +99,17 @@ fn site<R: Runtime>() -> TauriPlugin<R> {
         .build()
 }
 
+/// The command runner: his command, run as given, with the real output and exit code back.
+fn runner<R: Runtime>() -> TauriPlugin<R> {
+    Builder::new("atreesrunner")
+        .setup(|_app, _api| {
+            #[cfg(target_os = "android")]
+            _api.register_android_plugin(ANDROID_PACKAGE, "RunnerPlugin")?;
+            Ok(())
+        })
+        .build()
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
