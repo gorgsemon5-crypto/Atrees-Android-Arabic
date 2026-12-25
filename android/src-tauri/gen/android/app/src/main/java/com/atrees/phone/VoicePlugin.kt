@@ -190,8 +190,22 @@ class VoicePlugin(private val activity: Activity) : Plugin(activity) {
             putStringArrayListExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, arrayListOf(lang, lang.substringBefore('-')))
             putExtra(RecognizerIntent.EXTRA_ONLY_RETURN_LANGUAGE_PREFERENCE, true)
             putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, false)
-            // Android 13 and newer: words of ours it otherwise hears wrong ("orb mode" became "OB mode")
-            putStringArrayListExtra("android.speech.extra.BIASING_STRINGS", arrayListOf("Atrees", "عتريس", "Ultron", "orb mode", "humanoid mode", "Pilot"))
+            // He waits long enough to notice: end the sentence sooner instead of holding the mic
+            // open after he has stopped talking.
+            putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 700L)
+            putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 500L)
+            putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_MINIMUM_LENGTH_MILLIS, 800L)
+            // The online model hears an Egyptian accent far better than the offline one, and the
+            // app already says so when there is no connection.
+            putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, false)
+            putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, activity.packageName)
+            // Android 13 and newer: the words he actually uses, so they are not heard as something else.
+            putStringArrayListExtra("android.speech.extra.BIASING_STRINGS", arrayListOf(
+                "عتريس", "يا عتريس", "أتريس", "Atrees",
+                "واتساب", "يوتيوب", "فيس بوك", "تليجرام", "إنستجرام", "تيك توك", "ماسنجر",
+                "الكشاف", "البلوتوث", "الواي فاي", "السطوع", "الصوت", "المنبه", "التذكير",
+                "فكرني", "صحيني", "طنطا", "الجو", "افتح", "اقفل", "شغل", "وقف"
+            ))
         })
     }
 
