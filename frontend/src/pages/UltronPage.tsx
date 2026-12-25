@@ -1888,7 +1888,7 @@ export function UltronPage() {
             {log.map((l, i) => (l.role !== 'system' || isIgnoredNote(l.text)) && (
               <p key={i} className={`jv-line jv-${l.role}`}>
                 <b>{l.role === 'user' ? 'You' : l.role === 'ultron' ? 'Ultron' : 'System'}</b>
-                {l.text || <span className="jv-dots" aria-label="thinking">···</span>}
+                <span dir="auto">{l.text || <span className="jv-dots" aria-label="thinking">···</span>}</span>
               </p>
             ))}
           </div>

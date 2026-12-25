@@ -145,7 +145,7 @@ export function PhoneHud(p: {
           <Crosshair size={22} />
         </button>
         <label className="sr-only" htmlFor="ph-input">{p.arabic ? 'أرسل رسالة إلى عتريس' : 'Message Atrees'}</label>
-        <input id="ph-input" value={p.draft} onChange={(e) => p.onDraft(e.target.value)} placeholder={p.arabic ? (p.pilot ? 'أعمل إيه؟' : p.vision ? 'اسأل عن ده' : 'اسأل عتريس') : (p.pilot ? 'What should I do?' : p.vision ? 'Ask about this' : 'Ask Atrees')} autoComplete="off" enterKeyHint="send" />
+        <input id="ph-input" dir="auto" value={p.draft} onChange={(e) => p.onDraft(e.target.value)} placeholder={p.arabic ? (p.pilot ? 'أعمل إيه؟' : p.vision ? 'اسأل عن ده' : 'اسأل عتريس') : (p.pilot ? 'What should I do?' : p.vision ? 'Ask about this' : 'Ask Atrees')} autoComplete="off" enterKeyHint="send" />
         {typed ? (
           <button type="submit" className="ph-go" aria-label={p.arabic ? "إرسال" : "Send"}><ArrowUp size={24} /></button>
         ) : (
