@@ -1038,20 +1038,12 @@ export function SettingsPage() {
               </p>
               <div className="flex gap-3 mt-3 text-xs">
                 <a
-                  href="https://openjarvis.stanford.edu/"
+                  href="https://github.com/gorgsemon5-crypto/Atrees-Android-Arabic"
                   target="_blank"
                   rel="noopener noreferrer"
                   style={{ color: 'var(--color-accent)' }}
                 >
-                  {L('Project site', 'موقع المشروع')}
-                </a>
-                <a
-                  href="https://codeWithNitish01.github.io/OpenUltron/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  style={{ color: 'var(--color-accent)' }}
-                >
-                  {L('Documentation', 'التوثيق')}
+                  {L('Source code', 'كود المشروع')}
                 </a>
               </div>
             </div>

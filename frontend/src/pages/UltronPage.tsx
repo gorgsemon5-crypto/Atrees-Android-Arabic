@@ -41,7 +41,9 @@ import { OrbParams, demoFrame, resolveOrbState, splitStatusFrames, type Effort, 
  */
 
 // Upstream, kept for the credit line and the licence: the work Atrees is built on.
-const REPO = 'github.com/codeWithNitish01/OpenUltron';
+// This build's own source, not the upstream project: the licence files carry the
+// attribution, and the window should point at the app it belongs to.
+const REPO = 'github.com/gorgsemon5-crypto/Atrees-Android-Arabic';
 // This project: where a star, a bug report or a new version belongs.
 const MINE = 'github.com/gorgsemon5-crypto/Atrees-Android-Arabic';
 const SEVERITY_AR: Record<string, string> = {
