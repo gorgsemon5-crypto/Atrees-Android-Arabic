@@ -31,7 +31,7 @@ export function useUpdate(free: boolean) {
       if (u) byHand ? setOpen(true) : setAsking(mayAsk(u.version));
     } catch {
       // by itself: silent, it tries again next time
-      if (byHand) (setStep('none'), setError('Couldn’t reach GitHub. Check your internet and try again.'));
+      if (byHand) (setStep('none'), setError('مش عارف أوصل لجيت‌هاب. اتأكد من النت وجرب تاني.'));
     } finally {
       busy.current = false;
     }
@@ -131,7 +131,7 @@ export function UpdateRow({ s, arabic }: { s: UpdateState; arabic?: boolean }) {
     <div className={`up-row ${found ? 'on' : ''}`}>
       <style>{CSS}</style>
       <span>
-        <b>Atrees {s.mine.split('-')[0]}</b>
+        <b>{L(`Atrees ${s.mine.split('-')[0]}`, `عتريس ${s.mine.split('-')[0]}`)}</b>
         <small role="status">{says}</small>
       </span>
       <button className="jv-reset" disabled={s.step === 'checking'} onClick={found ? s.show : s.check}>{found ? L('Update', 'حدّث') : L('Check for updates', 'اتأكد من التحديثات')}</button>

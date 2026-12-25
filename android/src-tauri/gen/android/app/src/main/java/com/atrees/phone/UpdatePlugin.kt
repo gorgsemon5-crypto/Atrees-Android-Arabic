@@ -43,7 +43,7 @@ class UpdateArgs {
 class UpdatePlugin(private val activity: Activity) : Plugin(activity) {
     private val work = Executors.newSingleThreadExecutor()
     private val downloads = activity.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
-    private val file get() = File(activity.cacheDir, "update/Ultron.apk") // private: no other app can change it
+    private val file get() = File(activity.cacheDir, "update/Atrees.apk") // private: no other app can change it
 
     /** The version you have, the kinds of phone chip it runs on, and the version waiting to be installed. */
     @Command
@@ -61,9 +61,9 @@ class UpdatePlugin(private val activity: Activity) : Plugin(activity) {
     @Command
     fun get(invoke: Invoke) {
         val a = invoke.parseArgs(UpdateArgs::class.java)
-        if (!UpdateRules.allowed(a.url, a.sha256)) return invoke.reject("That isn't an Ultron update.")
+        if (!UpdateRules.allowed(a.url, a.sha256)) return invoke.reject("الملف ده مش تحديث عتريس.")
         work.execute {
-            val part = File(activity.cacheDir, "update/Ultron.part")
+            val part = File(activity.cacheDir, "update/Atrees.part")
             try {
                 val id = fetch(a.url, a.mb) { percent -> a.onData.send(JSObject().apply { put("percent", percent) }) }
                 // Checked in the private copy, so nothing can change it afterwards.
@@ -75,13 +75,13 @@ class UpdatePlugin(private val activity: Activity) : Plugin(activity) {
                 downloads.remove(id)
                 val mine = activity.packageManager.getPackageInfo(activity.packageName, 0)
                 if (sha.digest().joinToString("") { "%02x".format(it) } != a.sha256 || newer(part, mine) == null || !part.renameTo(file)) {
-                    return@execute invoke.reject("The download was damaged. Please try again.")
+                    return@execute invoke.reject("الملف اتحمّل ناقص. جرب تاني.")
                 }
                 invoke.resolve()
             } catch (_: PhoneFull) {
-                invoke.reject("Your phone is almost full. Free some space and try again.")
+                invoke.reject("مساحة الموبايل قربت تخلص. فضّي شوية وجرب تاني.")
             } catch (_: Exception) {
-                invoke.reject("The download stopped. Check your internet and try again.")
+                invoke.reject("التحميل وقف. اتأكد من النت وجرب تاني.")
             } finally {
                 part.delete()
             }
@@ -141,7 +141,7 @@ class UpdatePlugin(private val activity: Activity) : Plugin(activity) {
     /** Android shows its own install screen. The first time, it asks to allow installs from Ultron. */
     @Command
     fun install(invoke: Invoke) {
-        if (newer(file, activity.packageManager.getPackageInfo(activity.packageName, 0)) == null) return invoke.reject("Please download the update again.")
+        if (newer(file, activity.packageManager.getPackageInfo(activity.packageName, 0)) == null) return invoke.reject("نزّل التحديث تاني.")
         try {
             activity.startActivity(
                 Intent(Intent.ACTION_VIEW)
@@ -150,19 +150,37 @@ class UpdatePlugin(private val activity: Activity) : Plugin(activity) {
             )
             invoke.resolve()
         } catch (_: Exception) {
-            invoke.reject("Your phone didn't open its installer.")
+            invoke.reject("الموبايل مفتحش شاشة التثبيت.")
         }
     }
 
-    /** The app in that file, if it is a newer Ultron. */
-    private fun newer(apk: File, mine: PackageInfo): PackageInfo? =
-        (if (apk.exists()) activity.packageManager.getPackageArchiveInfo(apk.path, 0) else null)
-            ?.takeIf { it.packageName == mine.packageName && PackageInfoCompat.getLongVersionCode(it) > PackageInfoCompat.getLongVersionCode(mine) }
+    /**
+     * The app in that file, if it is a newer Atrees. The build number decides; when two builds
+     * carry the same one - which is what happened while the number stayed at 1 - the version
+     * name decides instead, so an update is never refused for being "the same version".
+     */
+    private fun newer(apk: File, mine: PackageInfo): PackageInfo? {
+        val there = if (apk.exists()) activity.packageManager.getPackageArchiveInfo(apk.path, 0) else null ?: return null
+        if (there.packageName != mine.packageName) return null
+        val a = PackageInfoCompat.getLongVersionCode(there)
+        val b = PackageInfoCompat.getLongVersionCode(mine)
+        if (a != b) return if (a > b) there else null
+        val theirs = (there.versionName ?: "").split('.').mapNotNull { it.toIntOrNull() }
+        val ours = (mine.versionName ?: "").split('.').mapNotNull { it.toIntOrNull() }
+        for (i in 0 until maxOf(theirs.size, ours.size)) {
+            val x = theirs.getOrElse(i) { 0 }
+            val y = ours.getOrElse(i) { 0 }
+            if (x != y) return if (x > y) there else null
+        }
+        return null
+    }
 }
 
 object UpdateRules {
     const val MAX = 300_000_000L
-    private val FROM = Regex("https://github\\.com/codeWithNitish01/OpenUltron/releases/download/android-v[0-9A-Za-z.-]+/[0-9A-Za-z.-]+\\.apk")
+    // This fork's own releases, by its own name. It pointed at the upstream project's
+    // releases, which is why the in-app update rejected every build we published.
+    private val FROM = Regex("https://github\\.com/gorgsemon5-crypto/Atrees-Android-Arabic/releases/download/android-v[0-9A-Za-z.-]+/Atrees-[0-9A-Za-z.-]+-arm64\\.apk")
 
     fun ours(url: String) = FROM.matches(url)
 
