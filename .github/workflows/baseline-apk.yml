@@ -55,8 +55,8 @@ jobs:
           {
             set -e
             cd upstream/frontend && npm install --no-audit --no-fund --engine-strict=false && npm run build
-            cd ../android && npm install --no-audit --no-fund --engine-strict=false
-            ../frontend/node_modules/.bin/tauri android init --ci || true
+            cd ../android
+            ../frontend/node_modules/.bin/tauri android init --ci --skip-targets-install || true
             ../frontend/node_modules/.bin/tauri android build --apk --debug --target aarch64 --split-per-abi
           } 2>&1 | tee -a /tmp/baseline.log
 
