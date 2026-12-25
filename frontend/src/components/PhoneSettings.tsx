@@ -759,10 +759,16 @@ function Runner({ arabic }: { arabic: boolean }) {
     }
     // Read until the command says it finished, or a minute passes.
     const started = Date.now();
+    let waited = false;
     for (;;) {
       await new Promise((r) => setTimeout(r, 800));
       const o = await readOutput();
       if (o.text) setOut(o.text);
+      // Nothing after eight seconds usually means Termux cannot write where we read.
+      if (!o.text && !waited && Date.now() - started > 8000) {
+        waited = true;
+        setOut(L('Nothing has come back yet. If this stays empty, Termux still needs step two of its setup (termux-setup-storage and All Files access).', 'لسه مفيش حاجة رجعت. لو فضل فاضي، يبقى Termux محتاج الخطوة التانية من إعداده (termux-setup-storage وصلاحية كل الملفات).'));
+      }
       if (o.done) {
         setExit(o.exit ?? null);
         logRun({ command: cmd, at: Date.now(), exit: o.exit });

@@ -22,10 +22,6 @@ export const readOutput = (): Promise<Output> =>
     ? invoke<Output>('plugin:atreesrunner|output').catch(() => ({ done: false, text: '' }))
     : Promise.resolve({ done: false, text: '' });
 
-/** Which of these commands Termux actually has. */
-export const haveTools = (names: string[]): Promise<boolean> =>
-  phone() ? invoke('plugin:atreesrunner|have', { command: names.join(' ') }).then(() => true, () => false) : Promise.resolve(false);
-
 /** Installs what he named, only when he says yes. */
 export const installPackages = (names: string[]): Promise<boolean> =>
   phone() ? invoke('plugin:atreesrunner|install', { packages: names.join(' ') }).then(() => true, () => false) : Promise.resolve(false);

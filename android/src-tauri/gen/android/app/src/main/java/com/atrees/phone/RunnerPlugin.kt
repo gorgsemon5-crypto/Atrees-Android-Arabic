@@ -107,19 +107,4 @@ class RunnerPlugin(private val activity: android.app.Activity) : Plugin(activity
         o.put("sent", run("pkg install -y ${pkgs.joinToString(" ")}"))
         invoke.resolve(o)
     }
-
-    /** Which of these commands exist in Termux right now. */
-    @Command
-    fun have(invoke: Invoke) {
-        val a: RunnerArgs = invoke.parseArgs(RunnerArgs::class.java)
-        val names = a.command.split(' ', ',').map { it.trim() }.filter { it.matches(Regex("^[a-z0-9][a-z0-9+._-]*$")) }
-        if (names.isEmpty()) {
-            invoke.reject("empty")
-            return
-        }
-        val check = names.joinToString(" ") { "command -v $it >/dev/null && echo \"$it:yes\" || echo \"$it:no\"" }
-        val o = JSObject()
-        o.put("sent", run(check))
-        invoke.resolve(o)
-    }
 }
