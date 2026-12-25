@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Bell, CheckCircle, ChevronDown, ChevronUp, Clock, XCircle } from 'lucide-react';
 import { approveAction, denyAction, fetchPendingApprovals } from '../lib/api';
+import { pcIsArabic } from '../lib/pcLanguage';
 import type { PendingApproval } from '../lib/api';
 
 const TIER_STYLES: Record<string, { label: string; color: string; bg: string }> = {
@@ -10,14 +11,14 @@ const TIER_STYLES: Record<string, { label: string; color: string; bg: string }> 
   high:    { label: 'High',    color: 'var(--color-error)',         bg: 'color-mix(in srgb, var(--color-error) 12%, transparent)' },
 };
 
-function timeAgo(iso: string): string {
+function timeAgo(iso: string, ar = false): string {
   const diff = Date.now() - new Date(iso).getTime();
   const m = Math.floor(diff / 60000);
-  if (m < 1) return 'just now';
-  if (m < 60) return `${m}m ago`;
+  if (m < 1) return ar ? 'دلوقتي' : 'just now';
+  if (m < 60) return ar ? `من ${m} دقيقة` : `${m}m ago`;
   const h = Math.floor(m / 60);
-  if (h < 24) return `${h}h ago`;
-  return `${Math.floor(h / 24)}d ago`;
+  if (h < 24) return ar ? `من ${h} ساعة` : `${h}h ago`;
+  return ar ? `من ${Math.floor(h / 24)} يوم` : `${Math.floor(h / 24)}d ago`;
 }
 
 export function ApprovalBell() {
@@ -73,14 +74,16 @@ export function ApprovalBell() {
   };
 
   const count = approvals.length;
+  const ar = pcIsArabic();
+  const L = (en: string, arabic: string) => (ar ? arabic : en);
 
   return (
-    <div ref={containerRef} className="fixed top-2 right-3 z-40">
+    <div ref={containerRef} className="fixed top-2 right-3 z-40" dir={ar ? 'rtl' : 'ltr'}>
       {/* Bell trigger */}
       <button
         onClick={() => setOpen(o => !o)}
         className="relative p-2 rounded-lg transition-colors cursor-pointer"
-        title="Agent approvals"
+        title={L('Agent approvals', 'موافقات الوكلاء')}
         style={{
           color: count > 0 ? 'var(--color-text)' : 'var(--color-text-secondary)',
           background: open
@@ -120,7 +123,7 @@ export function ApprovalBell() {
             <div className="flex items-center gap-2">
               <Bell size={13} style={{ color: 'var(--color-accent)' }} />
               <span className="text-sm font-semibold" style={{ color: 'var(--color-text)' }}>
-                Agent Approvals
+                {L('Agent Approvals', 'موافقات الوكلاء')}
               </span>
             </div>
             {count > 0 && (
@@ -131,7 +134,7 @@ export function ApprovalBell() {
                   color: 'var(--color-error)',
                 }}
               >
-                {count} pending
+                {count} {L('pending', 'مستنية')}
               </span>
             )}
           </div>
@@ -142,7 +145,7 @@ export function ApprovalBell() {
               <div className="flex flex-col items-center justify-center py-12 gap-2">
                 <CheckCircle size={26} style={{ color: 'var(--color-text-secondary)', opacity: 0.35 }} />
                 <span className="text-sm" style={{ color: 'var(--color-text-secondary)' }}>
-                  No pending approvals
+                  {L('No pending approvals', 'مفيش موافقات مستنية')}
                 </span>
               </div>
             ) : (
@@ -180,7 +183,7 @@ export function ApprovalBell() {
                           style={{ color: 'var(--color-text-secondary)' }}
                         >
                           <Clock size={9} />
-                          {timeAgo(action.created_at)}
+                          {timeAgo(action.created_at, ar)}
                         </span>
                       </div>
                     </div>
@@ -203,7 +206,7 @@ export function ApprovalBell() {
                         }
                       >
                         {isExpanded ? <ChevronUp size={11} /> : <ChevronDown size={11} />}
-                        {isExpanded ? 'Hide details' : 'View details'}
+                        {isExpanded ? L('Hide details', 'خبّي التفاصيل') : L('View details', 'شوف التفاصيل')}
                       </button>
                     )}
 
@@ -236,7 +239,7 @@ export function ApprovalBell() {
                         }}
                       >
                         <CheckCircle size={12} />
-                        Approve
+                        {L('Approve', 'وافق')}
                       </button>
                       <button
                         onClick={() => handleDeny(action.id)}
@@ -249,7 +252,7 @@ export function ApprovalBell() {
                         }}
                       >
                         <XCircle size={12} />
-                        Deny
+                        {L('Deny', 'ارفض')}
                       </button>
                     </div>
                   </div>
