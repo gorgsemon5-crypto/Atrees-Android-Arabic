@@ -11,6 +11,17 @@ export type Notes = {
 
 export const NOTES: Notes[] = [
   {
+    version: '1.0.22',
+    items: [
+      ['More of what you say works with no key at all', 'Do Not Disturb, airplane mode and battery saver now open their Android panels like Wi-Fi and Bluetooth already do, in Arabic, on the phone, with no internet and no AI.'],
+      ['And it tells you what it can do without one', 'When nothing local matches and there is no key and no Gemma, it says in Arabic what still works without a key, and how to turn on the offline brain, instead of opening a setup sheet over you.'],
+    ],
+    itemsAr: [
+      ['حاجات أكتر بتشتغل من غير أي مفتاح', 'عدم الإزعاج ووضع الطيران وتوفير البطارية بقوا بيفتحوا شاشة أندرويد بتاعتهم زي الواي فاي والبلوتوث، بالعربي، على الموبايل، من غير نت ومن غير أي ذكاء اصطناعي.'],
+      ['وبيقولك بيعمل إيه من غير مفتاح', 'لما مفيش أمر محلي يطابق ومفيش مفتاح ولا Gemma، بيقولك بالعربي إيه اللي لسه شغال من غير مفتاح، وإزاي تشغّل المخ اللي على الموبايل، بدل ما يفتحلك شاشة إعداد فوق الكلام.'],
+    ],
+  },
+  {
     version: '1.0.21',
     items: [
       ['A limit never stops the answer', 'Every free AI he has is tried in turn, and the moment one runs out of quota, refuses the key or drops the connection, the next one answers instead. No dialog, no "the limit is gone".'],

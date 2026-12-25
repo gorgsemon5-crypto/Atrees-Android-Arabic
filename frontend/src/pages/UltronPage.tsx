@@ -1292,11 +1292,12 @@ export function UltronPage() {
         : phoneRoutes(loadLink(), pcKeys(), messages, image, (await gemmaState()).state === 'ready', { temperature: body.temperature, max_tokens: body.max_tokens });
       if (runId !== runIdRef.current) return;
       if (!isSynced() && !alone.length) {
+        // Nothing local matched and there is no brain at all. Say what still works with no key
+        // and where the offline brain comes from, instead of opening a setup sheet over him.
         historyRef.current.pop();
         say({ role: 'system', text: s.lang === 'ar-EG'
-          ? 'محتاج مخ الأول: اربط حاسوبك، أو ضيف مفتاح ذكاء اصطناعي مجاني، أو شغّل Gemma على الموبايل.'
-          : 'I need a brain first: link your PC, add a free AI key, or use Gemma on this phone.' });
-        setSetup('start');
+          ? 'الطلب ده محتاج مخ. من غير أي مفتاح أنا بنفّذ أوامر الموبايل على طول: افتح تطبيق، الكشاف، الصوت، منبه، مؤقت، تذكير، مواعيد الصلاة، التاريخ الهجري، اتصل برقم. عشان الكلام الحر: حط مفتاح مجاني من الإعدادات ← الذكاء الاصطناعي والمفاتيح، أو نزّل Gemma من الإعدادات ← Gemma على الموبايل، وده بيشتغل من غير نت ومن غير حد.'
+          : 'That one needs a brain. With no key at all I still do the phone itself: open an app, torch, volume, alarms, timers, reminders, prayer times, the hijri date, calling a number. For free talk: add a free key in Settings, AI and keys, or download Gemma in Settings, Gemma on this phone, which works with no internet and no limit.' });
         abortRef.current = null;
         return resume();
       }

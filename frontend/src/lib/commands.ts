@@ -259,6 +259,10 @@ const DEVICES: [RegExp, string][] = [
   [/بطاريه|شحن/, 'battery'],
   [/تطبيقات|برامج/, 'apps'],
   [/اعدادات|ضبط/, 'main'],
+  // The switches Android keeps to itself: the panel is the honest action, and it is local.
+  [/عدم الازعاج|الازعاج|مزعج|\bdnd\b/, 'dnd'],
+  [/طيران|الطيران|\bairplane\b|flight mode/, 'airplane'],
+  [/توفير البطاريه|موفر البطاريه|power sav/, 'batterysaver'],
 ];
 
 /** Verb + object, anywhere in the sentence, for phrasings the table has never seen. */

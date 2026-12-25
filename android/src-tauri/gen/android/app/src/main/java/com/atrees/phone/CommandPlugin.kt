@@ -102,7 +102,11 @@ class CommandPlugin(private val activity: Activity) : Plugin(activity) {
     /** What Ultron says, or null when this phone can't: the sentence then goes to the AI. */
     private fun act(a: CommandArgs): String? = when (a.action) {
         "open" -> open(a.text)
-        "settings" -> PAGES[a.text]?.let { go(Intent(it)); "Opening settings." }
+        "settings" -> PAGES[a.text]?.let { page ->
+            go(Intent(page))
+            // Named in Arabic, so «افتح عدم الإزعاج» does not come back half English.
+            if (arabicUi()) "بفتح ${PAGE_AR[a.text] ?: "الإعدادات"}." else "Opening settings."
+        }
         "alarm" -> if (a.hour !in 0..23 || a.minute !in 0..59) null else {
             go(Intent(AlarmClock.ACTION_SET_ALARM).putExtra(AlarmClock.EXTRA_HOUR, a.hour).putExtra(AlarmClock.EXTRA_MINUTES, a.minute)
                 .putExtra(AlarmClock.EXTRA_MESSAGE, a.text.take(60)).putExtra(AlarmClock.EXTRA_SKIP_UI, true))
@@ -245,6 +249,19 @@ class CommandPlugin(private val activity: Activity) : Plugin(activity) {
             "display" to Settings.ACTION_DISPLAY_SETTINGS, "sound" to Settings.ACTION_SOUND_SETTINGS, "battery" to Intent.ACTION_POWER_USAGE_SUMMARY,
             "storage" to Settings.ACTION_INTERNAL_STORAGE_SETTINGS, "apps" to Settings.ACTION_APPLICATION_SETTINGS,
             "location" to Settings.ACTION_LOCATION_SOURCE_SETTINGS, "notifications" to "android.settings.ALL_APPS_NOTIFICATION_SETTINGS",
+            // Android will not let an app flip these itself, so the honest action is its own panel,
+            // the same way Wi-Fi and Bluetooth already work here.
+            "dnd" to Settings.ACTION_ZEN_MODE_SETTINGS, "airplane" to Settings.ACTION_AIRPLANE_MODE_SETTINGS,
+            "batterysaver" to Settings.ACTION_BATTERY_SAVER_SETTINGS,
+        )
+
+        /** The panel's name in Arabic, for the sentence back. */
+        private val PAGE_AR = mapOf(
+            "main" to "الإعدادات", "wifi" to "إعدادات الواي فاي", "bluetooth" to "إعدادات البلوتوث",
+            "display" to "إعدادات الشاشة والسطوع", "sound" to "إعدادات الصوت", "battery" to "استهلاك البطارية",
+            "storage" to "إعدادات التخزين", "apps" to "إعدادات التطبيقات", "location" to "إعدادات الموقع",
+            "notifications" to "إعدادات الإشعارات", "dnd" to "إعدادات عدم الإزعاج",
+            "airplane" to "إعدادات وضع الطيران", "batterysaver" to "إعدادات توفير البطارية",
         )
 
         fun clock(h: Int, m: Int) = "${if (h % 12 == 0) 12 else h % 12}:${"%02d".format(m)} ${if (h < 12) "AM" else "PM"}"
