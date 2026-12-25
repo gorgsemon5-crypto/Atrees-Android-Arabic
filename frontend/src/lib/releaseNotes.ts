@@ -11,6 +11,17 @@ export type Notes = {
 
 export const NOTES: Notes[] = [
   {
+    version: '1.0.31',
+    items: [
+      ['A lighter download', 'The app carries its own engine as a compiled library, and that library was shipping with the names of every function inside it and without the compiler being asked to make it small. It is stripped and built small now, so every update is lighter on your connection. Nothing about how the app works has changed.'],
+      ['What is still big, and why', 'The rest of the size is the brain that runs on the phone: Gemma and the library that drives it, about half the download. That is the price of an assistant that answers with no internet and no key.'],
+    ],
+    itemsAr: [
+      ['التحميل بقى أخف', 'التطبيق شايل محركه جواه على شكل مكتبة مترجمة، والمكتبة دي كانت بتنزل ومعاها أسماء كل دالة جواها ومن غير ما نطلب من المترجم يصغّرها. بقت متشالة الأسماء ومترجمة صغيرة، فكل تحديث بقى أخف على النت. مفيش حاجة في طريقة شغل التطبيق اتغيرت.'],
+      ['اللي لسه كبير، وليه', 'باقي الحجم هو المخ اللي بيشتغل على الموبايل: Gemma والمكتبة اللي بتشغّله، حوالي نص التحميل. ده تمن مساعد بيرد من غير نت ومن غير مفتاح.'],
+    ],
+  },
+  {
     version: '1.0.30',
     items: [
       ['The app moves faster, and looks the same', 'The grain over every screen was a live noise filter the phone redrew constantly; it is a baked tile now, same colour, same strength. The turning rings step a degree at a time instead of repainting sixty times a second, which at their speed you cannot see. The biggest blurred panel lost a blur that showed nothing, because on the phone it sits over a flat background. The dock and the input bar keep their frosted glass.'],

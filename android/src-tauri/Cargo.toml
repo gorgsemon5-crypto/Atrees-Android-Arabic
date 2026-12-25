@@ -14,3 +14,12 @@ tauri-build = { version = "2", features = [] }
 
 [dependencies]
 tauri = { version = "2", features = [] }
+
+# The release library ships inside the APK, and it was carrying 3.6 MB of symbol table plus
+# code the optimiser had never been asked to shrink. Every megabyte here is a megabyte on his
+# connection for every update.
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+strip = "symbols"
