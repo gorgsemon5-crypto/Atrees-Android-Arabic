@@ -168,6 +168,30 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
 
+      # The release APK as a second file on the same release page, so he can tap it
+      # without a GitHub login. Its name does not end in -arm64.apk, which is the only
+      # shape his updater looks for, so it can never become the automatic download.
+      - name: Offer the release APK as a second download
+        if: contains(github.event.head_commit.message, '[release-apk]')
+        continue-on-error: true
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -o pipefail
+          {
+            set -e
+            VERSION=$(python3 -c "import json;print(json.load(open('android/src-tauri/tauri.conf.json'))['version'])")
+            TAG="android-v$VERSION"
+            APK=$(find android/src-tauri/gen/android/app/build/outputs/apk -path '*/release/*' -name '*arm64*.apk' | head -1)
+            [ -n "$APK" ] || APK=$(find android/src-tauri/gen/android/app/build/outputs/apk -path '*/release/*' -name '*.apk' | head -1)
+            [ -n "$APK" ] || { echo "no release apk found"; exit 1; }
+            ls -l "$APK"
+            cp "$APK" "Atrees-$VERSION-arm64-release.apk"
+            gh release upload "$TAG" "Atrees-$VERSION-arm64-release.apk" --clobber
+            gh release view "$TAG" --json assets --jq '.assets[] | "\(.name) \(.size)"'
+          } 2>&1 | tee -a /tmp/apk-build.log
+
       # What Android will actually see when it installs this file: the version name
       # and the version code that decides whether it replaces the one already there.
       - name: What Android sees in the APK
