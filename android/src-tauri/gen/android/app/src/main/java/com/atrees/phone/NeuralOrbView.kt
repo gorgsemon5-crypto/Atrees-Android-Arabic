@@ -147,7 +147,7 @@ class NeuralOrbView(context: Context) : GLSurfaceView(context) {
         private class Target(var fb: Int = 0, var tex: Int = 0, var w: Int = 0, var h: Int = 0)
         private val targets = HashMap<String, Target>()
 
-        private val web = Web(seed = 7)
+        private val web = Web(7)
 
         override fun onSurfaceCreated(gl: GL10?, config: EGLConfig?) {
             GLES30.glDisable(GLES30.GL_DEPTH_TEST)
