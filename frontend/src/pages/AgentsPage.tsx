@@ -3180,7 +3180,7 @@ function LearningTab({ agentId, learningEnabled }: { agentId: string; learningEn
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <span className="text-sm font-medium" style={{ color: 'var(--color-text)' }}>Learning</span>
+          <span className="text-sm font-medium" style={{ color: 'var(--color-text)' }}>{pcIsArabic() ? 'التعلّم' : 'Learning'}</span>
           <span
             className="text-xs px-2 py-0.5 rounded-full"
             style={{
@@ -3188,7 +3188,7 @@ function LearningTab({ agentId, learningEnabled }: { agentId: string; learningEn
               color: learningEnabled ? 'var(--color-success)' : 'var(--color-text-tertiary)',
             }}
           >
-            {learningEnabled ? 'Enabled' : 'Disabled'}
+            {learningEnabled ? (pcIsArabic() ? 'مفعّل' : 'Enabled') : (pcIsArabic() ? 'مقفول' : 'Disabled')}
           </span>
         </div>
         <button
@@ -3202,12 +3202,12 @@ function LearningTab({ agentId, learningEnabled }: { agentId: string; learningEn
           }}
         >
           <RefreshCw size={12} className={triggering ? 'animate-spin' : ''} />
-          Run Learning
+          {pcIsArabic() ? 'شغّل التعلّم' : 'Run Learning'}
         </button>
       </div>
       {logs.length === 0 ? (
         <div className="text-sm text-center py-8" style={{ color: 'var(--color-text-tertiary)' }}>
-          No learning events yet. Run the agent or trigger learning manually.
+          {pcIsArabic() ? 'مفيش أحداث تعلّم لسه. شغّل الوكيل أو شغّل التعلّم بنفسك.' : 'No learning events yet. Run the agent or trigger learning manually.'}
         </div>
       ) : (
         <div className="space-y-2">
