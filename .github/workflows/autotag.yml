@@ -1,8 +1,11 @@
 name: Auto-tag on main push
 
+# This is the upstream packaging pipeline: it tags a dev version above the
+# newest plain vX.Y.Z tag for a Python release. Atrees ships an Android app
+# and tags its builds android-vX.Y.Z, so the lookup below can never find a
+# base tag here and every push went red for a reason that has nothing to do
+# with the app. It stays available by hand for anyone who wants it.
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
