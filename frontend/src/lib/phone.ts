@@ -178,6 +178,14 @@ export function stopNative(): void {
   void invoke('plugin:ultronvoice|stop').catch(() => undefined);
 }
 
+/** What the phone's own text-to-speech can speak Arabic with: whether it has Arabic at all,
+ * and whether it has a man's voice. The page says so once in Arabic when it has none. */
+export type VoiceReport = { ready: boolean; arabic: boolean; male: boolean; name: string };
+
+export async function voiceReport(): Promise<VoiceReport> {
+  return await invoke<VoiceReport>('plugin:ultronvoice|voice', {});
+}
+
 /** The text of a QR code in the camera's picture, or ''. Only the middle square is read. */
 export async function readQr(v: HTMLVideoElement): Promise<string> {
   const side = Math.min(v.videoWidth, v.videoHeight);

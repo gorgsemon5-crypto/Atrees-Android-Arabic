@@ -31,6 +31,10 @@ object NeuralVoice {
     const val SHAKIR = "ar-EG-ShakirNeural"
 
     private const val TOKEN = "6A5AA1D4EAFF4E9FB37E23D68491D6F4"
+    /** Anything shorter than this is an empty answer, not a spoken sentence. */
+    private const val MIN_AUDIO = 600
+    /** What the endpoint takes in one go, and what one piece is cut to. */
+    private const val PIECE = 380
     private const val ORIGIN = "chrome-extension://jdiccldimpdaibmpdkjnbmckianbfold"
     private const val AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 " +
         "(KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36 Edg/130.0.0.0"
@@ -53,11 +57,50 @@ object NeuralVoice {
             .joinToString("") { "%02x".format(it) }
         val dir = File(context.cacheDir, "voice")
         val out = File(dir, "$key.mp3")
-        if (out.exists() && out.length() > 2000) return out
+        if (out.exists() && out.length() > MIN_AUDIO) return out
         dir.mkdirs()
         val audio = speak(text, voice) ?: return null
-        if (audio.size < 2000) return null
+        if (audio.size < MIN_AUDIO) return null
         return runCatching { out.writeBytes(audio); out }.getOrNull()
+    }
+
+    /**
+     * A long sentence as pieces the endpoint will take. It is cut where a sentence ends when
+     * there is one inside the piece, and on a space when there is not; a short last piece is
+     * folded into the one before it, because a single word can come back as no audio at all.
+     */
+    fun parts(text: String, max: Int = PIECE): List<String> {
+        val out = mutableListOf<String>()
+        val piece = StringBuilder()
+        fun cut() {
+            val s = piece.toString().trim()
+            piece.setLength(0)
+            if (s.isNotEmpty()) out.add(s)
+        }
+        for (ch in text) {
+            piece.append(ch)
+            if (piece.length < max) continue
+            val s = piece.toString()
+            val end = s.indexOfLast { it == '.' || it == '!' || it == '?' || it == '…' || it == '؟' || it == '।' || it == '\n' }
+            if (end > 0) {
+                out.add(s.substring(0, end + 1).trim())
+                piece.setLength(0)
+                piece.append(s.substring(end + 1).trim())
+            } else {
+                val space = s.lastIndexOf(' ')
+                val at = if (space > 0) space else s.length
+                out.add(s.substring(0, at).trim())
+                piece.setLength(0)
+                piece.append(s.substring(at).trim())
+            }
+        }
+        cut()
+        val merged = out.filter { it.isNotEmpty() }.toMutableList()
+        if (merged.size > 1 && merged.last().length < 40) {
+            val tail = merged.removeAt(merged.size - 1)
+            merged[merged.size - 1] = merged[merged.size - 1] + " " + tail
+        }
+        return merged.ifEmpty { listOf(text) }
     }
 
     private fun stamp(): String {

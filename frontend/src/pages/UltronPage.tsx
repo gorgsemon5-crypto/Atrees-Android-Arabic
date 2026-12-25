@@ -3,7 +3,7 @@ import type React from 'react';
 import { useNavigate } from 'react-router';
 import { ChevronDown, Crosshair, Eye, History, LayoutGrid, Mic, MicOff, Send, Settings2, Square, X } from 'lucide-react';
 import { authHeaders, synthesizeSpeech, transcribeAudio } from '../lib/api';
-import { cameraCommand, checkLink, fetchHistory, hub, isSynced, listenOnce, loadLink, logTurn, lookSaid, askedLook, lookCommand, onPhone, saveLink, shownLook, speakNative, stopNative, type Cam, type PhoneLink } from '../lib/phone';
+import { cameraCommand, checkLink, fetchHistory, hub, isSynced, listenOnce, loadLink, logTurn, lookSaid, askedLook, lookCommand, onPhone, saveLink, shownLook, speakNative, stopNative, voiceReport, type Cam, type PhoneLink } from '../lib/phone';
 import { drawSphere, fire, makeMesh } from '../lib/neuralSphere';
 import { isArabic, isHindi, replyIn } from '../lib/language';
 import { pcIsArabic } from '../lib/pcLanguage';
@@ -163,6 +163,9 @@ function loadSettings(): Settings {
     const saved = JSON.parse(localStorage.getItem('ultron.settings') || '{}');
     // Ultron -> Ultron: move old saved settings onto Ultron's voice and colour once.
     if (saved.ultron !== 2) Object.assign(saved, { ultron: 2, engine: 'ultron', accent: 'ultron' });
+    // A man's voice is the default now, everywhere: a build before this one could have left a
+    // woman's voice saved on his phone, so it is put back once. Picking «ست» afterwards sticks.
+    if (saved.voice !== 3) Object.assign(saved, { voice: 3, kokoroVoice: 'bm_george' });
     // An older build saved the humanoid as an orb style; it is a separate look now.
     if (saved.orb !== 'neural' && saved.orb !== 'classic') delete saved.orb;
     // Phone, once: everyone starts with the neural orb, then chooses their own default in Settings.
@@ -378,6 +381,24 @@ export function UltronPage() {
       }]);
       void navigator.clipboard?.writeText(text).catch(() => undefined);
     });
+  }, []);
+
+  // A phone's own Arabic voice is often a woman's. He asked for a man's voice everywhere, so
+  // the phone lowers its own voice instead, and this says so once, with the way to install a
+  // real Arabic man's voice, rather than letting him hear a woman and wonder why.
+  useEffect(() => {
+    if (!onPhone()) return;
+    if (localStorage.getItem('ultron.voice.maleNoticed')) return;
+    void voiceReport().then((v) => {
+      if (!v.ready || v.male) return;
+      localStorage.setItem('ultron.voice.maleNoticed', '1');
+      setLog((l) => [...l, {
+        role: 'system',
+        text: v.arabic
+          ? 'مفيش صوت راجل عربي متثبت على الموبايل، فصوتي هيطلع أعمق شوية. عايز صوت راجل طبيعي؟ إعدادات الموبايل ← اللغة والإدخال ← تحويل النص إلى كلام ← إعدادات Google ← نزّل صوت عربي راجل واختاره.'
+          : 'مفيش أي صوت عربي متثبت على الموبايل. ثبّت صوت عربي من إعدادات تحويل النص إلى كلام، واختار صوت راجل، عشان أتكلم عربي بصوت راجل.',
+      }]);
+    }).catch(() => undefined);
   }, []);
 
   useEffect(() => {

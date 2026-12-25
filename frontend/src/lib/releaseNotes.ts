@@ -11,6 +11,17 @@ export type Notes = {
 
 export const NOTES: Notes[] = [
   {
+    version: '1.0.19',
+    items: [
+      ['A man\'s voice, everywhere', 'The automatic voice is a man\'s on every path. The Egyptian neural voice speaks as Shakir, and when the phone\'s own voice has to speak instead it picks a man\'s Arabic voice. If the phone has no Arabic man\'s voice at all, it says so once in Arabic and speaks lower instead of quietly sounding like a woman.'],
+      ['Long answers keep the same voice', 'An answer too long for the neural voice used to drop to the phone\'s voice; it now comes in pieces through the neural voice, so the voice does not change halfway through a reply.'],
+    ],
+    itemsAr: [
+      ['صوت راجل في كل حاجة', 'الصوت التلقائي بقى صوت راجل على كل الطرق: الصوت المصري الطبيعي بيتكلم بصوت Shakir، ولما صوت الموبايل هو اللي يتكلم بيختار صوت عربي راجل. ولو الموبايل مفيهوش صوت عربي راجل خالص، بيقولك كده بالعربي مرة واحدة وبيتكلم بصوت أعمق بدل ما يطلع بصوت ست من غير ما يقولك.'],
+      ['الردود الطويلة بنفس الصوت', 'الرد الطويل اللي كان بيتحول لصوت الموبايل بقى بيتقسم ويتقال بالصوت المصري الطبيعي، فالصوت مبيتغيرش في نص الرد.'],
+    ],
+  },
+  {
     version: '1.0.18',
     items: [
       ['It goes into Termux and runs it in front of you', 'Say «نفّذ الأمر ...» and Atrees hands it to Termux in a new session and brings Termux to the front, so you watch the command run and see its own output - not a summary of it. Say «النتيجة» when you are back and it reads what the command printed, with the exit code.'],

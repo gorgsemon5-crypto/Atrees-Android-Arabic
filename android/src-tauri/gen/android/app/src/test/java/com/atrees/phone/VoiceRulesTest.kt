@@ -28,6 +28,15 @@ class VoiceRulesTest {
 
     @Test fun neverAnotherLanguage() = assertNull(VoiceRules.pick(phone, "por", "BRA", true))
 
+    @Test fun noWomanWhenAManWasAsked() {
+        // The Arabic voice a phone usually ships with is a woman's, and its name often says
+        // nothing at all: it must not be used for a man's request, or he hears a woman.
+        val women = listOf(v("ar-EG-SMTf00", "ara", "EGY"), v("ar-eg-language", "ara", "EGY"))
+        assertNull(VoiceRules.pick(women, "ara", "EGY", true))
+        assertEquals("ar-EG-SMTf00", VoiceRules.pick(women, "ara", "EGY", false)?.name)
+        assertEquals("ar-EG-SMTm00", VoiceRules.pick(women + v("ar-EG-SMTm00", "ara", "EGY"), "ara", "EGY", true)?.name)
+    }
+
     @Test fun namesOfOtherMakers() {
         assertEquals(true, VoiceRules.isMale("en-IN-SMTm00"))
         assertEquals(false, VoiceRules.isMale("en-IN-SMTf00"))

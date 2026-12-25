@@ -257,8 +257,18 @@ class VoicePlugin(private val activity: Activity) : Plugin(activity) {
         val key = "$locale $male"
         val voice = chosen[key] ?: find(t, locale, male)?.also { if (!it.isNetworkConnectionRequired) chosen[key] = it }
         using = voice?.takeIf { t.setVoice(it) == TextToSpeech.SUCCESS }
-        val sex = if (using != null) male else runCatching { t.voice?.name }.getOrNull()?.let { VoiceRules.isMale(it) }
-        t.setPitch(if (sex == male) 1f else if (male) 0.75f else 1.2f)
+        // A man's voice was asked for, so the phone's own voice is lowered instead of being
+        // left sounding like a woman when it has no Arabic man's voice to offer. 1f only when
+        // the voice really is the sex he asked for: a voice whose name says nothing is lowered too.
+        val actual = (using ?: runCatching { t.voice }.getOrNull())?.let { VoiceRules.isMale(it.name) }
+        t.setPitch(
+            when {
+                actual == null -> if (male) 0.72f else 1f
+                actual == male -> 1f
+                male -> 0.7f
+                else -> 1.15f
+            },
+        )
     }
 
     private fun find(t: TextToSpeech, locale: Locale, male: Boolean): Voice? {
@@ -320,15 +330,19 @@ class VoicePlugin(private val activity: Activity) : Plugin(activity) {
         // The phone's Arabic voices are the weak link he hears. Where there is a connection,
         // the Egyptian neural voice speaks instead; if anything about it fails, the phone's
         // own voice says the same sentence rather than leaving silence.
-        // Long answers stay on the phone's voice: fetching them would make him wait.
-        if (args.neural && args.lang.startsWith("ar", ignoreCase = true) && args.text.length <= 400 &&
-            online() && NeuralVoice.available()) {
+        if (neuralFor(args)) {
             work.execute {
                 val voice = if (args.male) NeuralVoice.SHAKIR else NeuralVoice.SALMA
-                val file = NeuralVoice.file(activity, args.text, voice)
+                val wanted = NeuralVoice.parts(args.text).map { NeuralVoice.file(activity, it, voice) }
+                // Every piece or none: half a sentence in one voice and half in another is
+                // worse than the whole of it on the phone's voice.
+                val files = if (wanted.all { it != null }) wanted.filterNotNull() else emptyList()
                 activity.runOnUiThread {
                     if (!speaking.containsKey(id)) return@runOnUiThread
-                    if (file != null && play(id, file, args)) return@runOnUiThread
+                    if (files.isNotEmpty()) {
+                        play(id, files, 0, args)
+                        return@runOnUiThread
+                    }
                     say(id, args)
                 }
             }
@@ -337,27 +351,78 @@ class VoicePlugin(private val activity: Activity) : Plugin(activity) {
         say(id, args)
     }
 
-    /** Plays a synthesized sentence; false when the file will not play. */
-    private fun play(id: String, file: java.io.File, args: SpeakArgs): Boolean = try {
-        player?.release()
-        val p = android.media.MediaPlayer()
-        player = p
-        p.setDataSource(file.absolutePath)
-        p.setVolume(1f, 1f)
-        p.setOnCompletionListener { it.release(); if (player === it) player = null; finish(id) }
-        p.setOnErrorListener { mp, _, _ ->
-            runCatching { mp.release() }
-            if (player === mp) player = null
-            say(id, args) // the phone's own voice instead of silence
-            true
+    /**
+     * Whether this sentence is fetched from the neural voice. A long answer used to stay on the
+     * phone's own voice so he would not wait for it, but when the phone has no Arabic man's
+     * voice that is a woman reading his answer: it comes in pieces instead.
+     */
+    private fun neuralFor(args: SpeakArgs): Boolean {
+        if (!args.neural || !args.lang.startsWith("ar", ignoreCase = true)) return false
+        if (!online() || !NeuralVoice.available()) return false
+        if (args.text.length <= 400) return true
+        return args.text.length <= 2000 && !maleArabic()
+    }
+
+    /** Whether the phone itself has an Arabic voice whose name says it is a man's. */
+    private fun maleArabic(): Boolean = runCatching {
+        val t = tts
+        if (t == null || !ttsReady) return@runCatching false
+        t.voices.orEmpty().any { it.locale.language == "ar" && VoiceRules.isMale(it.name) == true }
+    }.getOrDefault(false)
+
+    /**
+     * What the phone can speak Arabic with: whether it has an Arabic voice at all, and whether
+     * it has a man's. The page says so once in Arabic when it has none, instead of letting him
+     * hear a woman's voice and wonder why he was not told.
+     */
+    @Command
+    fun voice(invoke: Invoke) {
+        val out = JSObject()
+        val t = tts
+        out.put("ready", t != null && ttsReady)
+        if (t == null || !ttsReady) return invoke.resolve(out)
+        val arabic = runCatching {
+            t.voices.orEmpty().filter { it.locale.language == "ar" }
+        }.getOrDefault(emptyList())
+        val men = arabic.filter { VoiceRules.isMale(it.name) == true }
+        out.put("arabic", arabic.isNotEmpty())
+        out.put("male", men.isNotEmpty())
+        out.put("name", (men.firstOrNull() ?: arabic.firstOrNull())?.name ?: "")
+        invoke.resolve(out)
+    }
+
+    /** Plays the pieces of one sentence in order; the next starts as the one before it ends. */
+    private fun play(id: String, files: List<java.io.File>, index: Int, args: SpeakArgs): Boolean {
+        if (!speaking.containsKey(id)) return true // he stopped it
+        if (index >= files.size) {
+            finish(id)
+            return true
         }
-        p.prepare()
-        p.start()
-        true
-    } catch (e: Throwable) {
-        runCatching { player?.release() }
-        player = null
-        false
+        return try {
+            player?.release()
+            val p = android.media.MediaPlayer()
+            player = p
+            p.setDataSource(files[index].absolutePath)
+            p.setVolume(1f, 1f)
+            p.setOnCompletionListener {
+                it.release()
+                if (player === it) player = null
+                play(id, files, index + 1, args)
+            }
+            p.setOnErrorListener { mp, _, _ ->
+                runCatching { mp.release() }
+                if (player === mp) player = null
+                say(id, args) // the phone's own voice instead of silence
+                true
+            }
+            p.prepare()
+            p.start()
+            true
+        } catch (e: Throwable) {
+            runCatching { player?.release() }
+            player = null
+            false
+        }
     }
 
     private fun online(): Boolean = runCatching {
