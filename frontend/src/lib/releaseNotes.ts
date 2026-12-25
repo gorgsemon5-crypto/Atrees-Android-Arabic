@@ -11,6 +11,19 @@ export type Notes = {
 
 export const NOTES: Notes[] = [
   {
+    version: '1.0.36',
+    items: [
+      ['«خد سكرين شوت» works', 'The control service takes the picture and it lands in your pictures, in a folder called Atrees, so it is in the gallery where a screenshot belongs.'],
+      ['«اقفل التطبيق يوتيوب» works', 'It goes to the home screen first, then closes the app, because Android does not let one app stop another that is in front of you. If no app has that name it says so instead of guessing.'],
+      ['When the control service is off, it says how to turn it on', 'Both of these answer with the one thing that fixes it - the switch in the card at the top - rather than failing quietly.'],
+    ],
+    itemsAr: [
+      ['«خد سكرين شوت» بقت شغالة', 'خدمة التحكم بتاخد الصورة وبتنزل في صورك، في فولدر اسمه Atrees، يعني في المعرض زي أي سكرين شوت.'],
+      ['«اقفل التطبيق يوتيوب» بقت شغالة', 'بيروح للشاشة الرئيسية الأول وبعدها يقفل التطبيق، لأن أندرويد مش بيسمح لتطبيق يقفل تطبيق تاني قدامك. ولو مفيش تطبيق بالاسم ده بيقولك، مش بيخمّن.'],
+      ['ولو خدمة التحكم مقفولة، بيقولك إزاي تشغّلها', 'الاتنين بيردوا بالحاجة الوحيدة اللي تحل المشكلة - المفتاح اللي في الكارت اللي فوق - بدل ما يفشلوا في صمت.'],
+    ],
+  },
+  {
     version: '1.0.35',
     items: [
       ['Updates are small even when you installed by hand', 'The patch needs the file you are running to build the new one from, and the app was only keeping files it downloaded itself - so every update so far fell back to the whole download. It now takes the file from the system, which knows exactly what is installed, so a build you installed yourself gets the small update too.'],

@@ -5,6 +5,7 @@ import android.accessibilityservice.GestureDescription
 import android.annotation.SuppressLint
 import android.app.KeyguardManager
 import android.content.Intent
+import android.graphics.Bitmap
 import android.graphics.Color
 import android.graphics.Path
 import android.graphics.PixelFormat
@@ -16,15 +17,20 @@ import android.os.Handler
 import android.os.Looper
 import android.os.PowerManager
 import android.os.SystemClock
+import android.view.Display
 import android.view.Gravity
 import android.view.KeyEvent
 import android.view.WindowManager
 import android.view.accessibility.AccessibilityEvent
+import android.view.accessibility.AccessibilityService.TakeScreenshotCallback
+import android.view.accessibility.AccessibilityService.ScreenshotResult
 import android.view.accessibility.AccessibilityNodeInfo
 import android.view.accessibility.AccessibilityWindowInfo
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
+import java.io.File
+import java.io.FileOutputStream
 import java.net.HttpURLConnection
 import java.net.URL
 import java.util.concurrent.ConcurrentHashMap
@@ -84,6 +90,75 @@ class PilotService : AccessibilityService() {
     private fun hangUp() = calls.toList().forEach { c -> Thread { c.disconnect() }.start() }
 
     /** Does the request, off the main thread. Returns what to tell the user. */
+    /**
+     * «خد سكرين شوت»: Android 11 and later let the accessibility service capture the screen
+     * without asking again. The picture lands in the app's own storage and is handed back by path.
+     */
+    @SuppressLint("NewApi")
+    fun shot(): String? {
+        if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.R) return null
+        val latch = java.util.concurrent.CountDownLatch(1)
+        var saved: String? = null
+        takeScreenshot(Display.DEFAULT_DISPLAY, mainExecutor, object : TakeScreenshotCallback {
+            override fun onSuccess(result: ScreenshotResult) {
+                try {
+                    val picture = Bitmap.wrapHardwareBuffer(result.hardwareBuffer, result.colorSpace)
+                    if (picture != null) {
+                        val name = "Atrees-" + System.currentTimeMillis() + ".png"
+                        // Into his own pictures, so it is in the gallery where a screenshot belongs.
+                        // Android 10 and later need no permission for the app's own images.
+                        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
+                            val values = android.content.ContentValues().apply {
+                                put(android.provider.MediaStore.Images.Media.DISPLAY_NAME, name)
+                                put(android.provider.MediaStore.Images.Media.MIME_TYPE, "image/png")
+                                put(android.provider.MediaStore.Images.Media.RELATIVE_PATH, "Pictures/Atrees")
+                            }
+                            val uri = contentResolver.insert(android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values)
+                            if (uri != null) {
+                                contentResolver.openOutputStream(uri)?.use { picture.compress(Bitmap.CompressFormat.PNG, 100, it) }
+                                saved = "Pictures/Atrees/" + name
+                            }
+                        }
+                        if (saved == null) {
+                            val dir = File(filesDir, "shots").apply { mkdirs() }
+                            val file = File(dir, name)
+                            FileOutputStream(file).use { picture.compress(Bitmap.CompressFormat.PNG, 100, it) }
+                            saved = file.absolutePath
+                        }
+                    }
+                } catch (_: Exception) {
+                    // no picture is an answer too: the caller says it did not work
+                } finally {
+                    result.hardwareBuffer.close()
+                    latch.countDown()
+                }
+            }
+
+            override fun onFailure(errorCode: Int) {
+                latch.countDown()
+            }
+        })
+        latch.await(6, TimeUnit.SECONDS)
+        return saved
+    }
+
+    /**
+     * «اقفل التطبيق»: home first, so the app is in the background where Android allows it to be
+     * closed, then kill it. A phone does not let one app force-stop another that is in front of
+     * him, so this is the honest way, and the caller says what really happened.
+     */
+    fun closeApp(packageName: String): Boolean {
+        performGlobalAction(GLOBAL_ACTION_HOME)
+        SystemClock.sleep(250)
+        return try {
+            val am = getSystemService(android.content.Context.ACTIVITY_SERVICE) as android.app.ActivityManager
+            am.killBackgroundProcesses(packageName)
+            true
+        } catch (_: Exception) {
+            false
+        }
+    }
+
     fun fly(request: String, routes: List<PilotRoute>): String {
         synchronized(this) {
             if (running) return "I'm already driving. Press STOP first."

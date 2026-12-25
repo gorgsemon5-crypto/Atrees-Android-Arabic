@@ -92,6 +92,9 @@ const RULES: Rule[] = [
     return page ? { action: 'settings', text: page } : null;
   }],
   ['(?:call|dial|phone) (\\+?[\\d ()-]{3,20})', (m) => ({ action: 'call', text: m[1].replace(/[^\d+]/g, '') })],
+  // A screenshot, and closing another app: both through the accessibility service.
+  ['(?:take a |take )?screenshots?(?: of the screen)?', () => ({ action: 'shot' })],
+  ['(?:close|quit|kill) (?:the )?app (.{2,40})', (m) => ({ action: 'closeapp', text: m[1].trim() })],
   // A name: the phone looks it up in contacts and never guesses between two people. Words that
   // only look like names ("call me boss", "call it a day") stay with the AI, which can answer them.
   ['(?:call|dial|phone) (?!me\\b|it\\b|him\\b|her\\b|them\\b|this\\b|that\\b|these\\b|those\\b|a\\b|an\\b|the\\b|my\\b|your\\b|us\\b|you\\b)(\\p{L}[\\p{L} .\'-]{1,39})', (m) => ({ action: 'call', text: m[1].trim() })],
@@ -201,6 +204,10 @@ function normalizeArabicBody(input: string): string {
   s = s.replace(/^(?:شغل|شغّل|اعمل|هات) (?:لي )?(?:أغنية|اغنية|أغنيه|اغنيه|مقطع|فيديو)(?: اسمها| اسمه| اسمھا)? (.{2,80})$/u,
     (_m, what: string) => `play ${what}`);
   s = s.replace(/^(?:افتح|شغل|شغّل) (?:تطبيق )?(.+)$/u, 'open $1');
+  // «خد سكرين شوت»، «صور الشاشة».
+  s = s.replace(/^(?:خد|خود|اعمل|هات)?\s*(?:سكرين ?شوت|سكرين ?شوط|صورة (?:من )?الشاشة|صور الشاشة|صور الشاشه)$/u, 'screenshot');
+  // «اقفل التطبيق يوتيوب»، «اقفل يوتيوب». Not the torch and not the sound: those are their own commands.
+  s = s.replace(/^(?:اقفل|قفل|غلق|سكّر|سكر) (?:التطبيق |تطبيق )?(?!(?:الكشاف|النور|الصوت|الشاشة|الواي فاي|البلوتوث|النت)\b)(.{2,40})$/u, 'close app $1');
   s = s.replace(/^(?:اتصل|كلم|رن) (?:على )?(\+?[\d\s()-]{3,20})$/u, 'call $1');
   // «اتصل بماما»، «كلم أحمد»: a name, looked up in contacts.
   s = s.replace(/^(?:اتصل|كلم|رن) (?:ب|على )?(?!(?:يه|يها|يهم|ينا|يك|بيه|بيها|بيهم)\b)([\p{L}][\p{L}\s.'-]{1,39})$/u, 'call $1');
@@ -313,7 +320,36 @@ export const runCommand = (c: Command): Promise<string | null> =>
   c.action === 'shellgo' ? runPending() :
   c.action === 'lastout' ? lastOutput() :
   c.action === 'toofar' ? Promise.resolve('I can set reminders up to 24 hours ahead for now.') :
+  c.action === 'shot' ? takeShot() :
+  c.action === 'closeapp' ? closeOther(c.text) :
   invoke<{ said?: string }>('plugin:ultroncommand|run', c).then((r) => r.said || null, () => null);
+
+/** «خد سكرين شوت»: the accessibility service takes it and it lands in his pictures. */
+async function takeShot(): Promise<string> {
+  try {
+    const r = await invoke<{ path: string }>('plugin:ultronpilot|shot');
+    return r.path ? `خدت السكرين شوت وحفظتها في ${r.path}.` : 'الصورة طلعت فاضية. جرب تاني.';
+  } catch (e) {
+    return /off/.test(String(e))
+      ? 'محتاج أشغّل التحكم الأول: من الكارت اللي فوق، «شغّل الطيار»، وبعدها آخدها على طول.'
+      : 'مقدرتش آخد سكرين شوت على الموبايل ده.';
+  }
+}
+
+/** «اقفل التطبيق»: home first, then closed, because Android does not let one app stop another in front. */
+async function closeOther(app?: string): Promise<string> {
+  if (!app?.trim()) return 'قولي اسم التطبيق اللي أقفله.';
+  try {
+    const r = await invoke<{ said?: string }>('plugin:ultronpilot|closeapp', { text: app.trim(), arabic: true });
+    return r.said || 'قفلته.';
+  } catch (e) {
+    const why = String(e);
+    if (/off/.test(why)) return 'محتاج أشغّل التحكم الأول: من الكارت اللي فوق، «شغّل الطيار».';
+    if (/noapp/.test(why)) return `مفيش تطبيق بالاسم «${app.trim()}» على الموبايل.`;
+    if (/self/.test(why)) return 'ده عتريس نفسه، مش هقفله.';
+    return 'مقدرتش أقفله.';
+  }
+}
 
 /** «افحص موقعي»: reads his own site on the phone and answers with what needs work. */
 async function checkMySite(given?: string): Promise<string> {

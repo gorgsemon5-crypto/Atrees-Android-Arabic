@@ -3,6 +3,7 @@ package com.atrees.phone
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
@@ -20,6 +21,12 @@ class RouteArgs {
     var url: String = ""
     var key: String = ""
     var body: String = ""
+}
+
+@InvokeArg
+class CloseArgs {
+    var text: String = ""
+    var arabic: Boolean = false
 }
 
 @InvokeArg
@@ -72,6 +79,58 @@ class PilotPlugin(private val activity: Activity) : Plugin(activity) {
             .map { PilotRoute(it.url, it.key, JSONObject(it.body)) }
         if (routes.isEmpty() || args.request.isBlank()) return invoke.reject("no AI")
         work.execute { invoke.resolve(JSObject().apply { put("said", service.fly(args.request, routes)) }) }
+    }
+
+    /** «خد سكرين شوت»: the accessibility service captures it; the path comes back to the page. */
+    @Command
+    fun shot(invoke: Invoke) {
+        val service = PilotService.on ?: return invoke.reject("off")
+        work.execute {
+            val path = service.shot()
+            if (path == null) invoke.reject("noshot")
+            else invoke.resolve(JSObject().apply { put("path", path) })
+        }
+    }
+
+    /** «اقفل التطبيق كذا»: home, then closed. Says which app, or that it found none by that name. */
+    @Command
+    fun closeapp(invoke: Invoke) {
+        val args = invoke.parseArgs(CloseArgs::class.java)
+        val service = PilotService.on ?: return invoke.reject("off")
+        val wanted = args.text.trim()
+        if (wanted.isEmpty()) return invoke.reject("noapp")
+        work.execute {
+            val found = find(wanted)
+            if (found == null) return@execute invoke.reject("noapp")
+            val (label, pkg) = found
+            if (pkg == activity.packageName) return@execute invoke.reject("self")
+            val done = service.closeApp(pkg)
+            val arabic = args.arabic
+            val said = when {
+                !done -> if (arabic) "مقدرتش أقفل $label." else "I couldn't close $label."
+                arabic -> "قفلت $label."
+                else -> "Closed $label."
+            }
+            invoke.resolve(JSObject().apply { put("said", said) })
+        }
+    }
+
+    /** The installed app whose name he said, folded the same way the open command folds it. */
+    private fun find(said: String): Pair<String, String>? {
+        val wanted = AppNames.fold(said)
+        if (wanted.isEmpty()) return null
+        val pm = activity.packageManager
+        val launcher = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+        for (info in pm.queryIntentActivities(launcher, 0)) {
+            val pkg = info.activityInfo.packageName
+            val label = info.loadLabel(pm).toString()
+            if (AppNames.fold(label) == wanted || pkg == wanted) return label to pkg
+        }
+        // The aliases cover the names whose Arabic and label disagree.
+        AppNames.ALIASES[wanted]?.let { pkg ->
+            return (try { activity.packageManager.getApplicationLabel(activity.packageManager.getApplicationInfo(pkg, 0)).toString() } catch (_: Exception) { pkg }) to pkg
+        }
+        return null
     }
 
     @Command
