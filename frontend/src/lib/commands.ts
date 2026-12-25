@@ -171,11 +171,12 @@ function normalizeArabicBody(input: string): string {
     (_m, time: string, period?: string) => `wake me up at ${time}${period && /مساء|بالليل|بعد الظهر/u.test(period) ? ' pm' : period ? ' am' : ''}`);
   // "فكرني بعد ساعة أتصل بماما" -> remind me in 1 hours to أتصل بماما
   // A bare unit means one: "بعد ساعة" is an hour from now.
-  s = s.replace(/^(?:فكرني|فكّرني|ذكرني|ذكّرني) (?:بعد|خلال|في) (\d{1,4})?\s*(ثانية|ثواني|دقيقة|دقايق|دقائق|ساعة|ساعات) (?:إن |ان |إني |اني |أن |بـ |ب )?(.{2,100})$/u,
-    (_m, n: string | undefined, unit: string, what: string) => `remind me in ${n ?? '1'} ${{ ثانية: 'seconds', ثواني: 'seconds', دقيقة: 'minutes', دقايق: 'minutes', دقائق: 'minutes', ساعة: 'hours', ساعات: 'hours' }[unit]} to ${what}`);
+  s = s.replace(/^(?:فكرني|فكّرني|ذكرني|ذكّرني) (?:بعد|خلال|في) (\d{1,4})?\s*(ثانية|ثواني|دقيقة|دقايق|دقائق|ساعة|ساعات)(?: (?:إن |ان |إني |اني |أن |بـ |ب )?(.{2,100}))?$/u,
+    (_m, n: string | undefined, unit: string, what?: string) => `remind me in ${n ?? '1'} ${{ ثانية: 'seconds', ثواني: 'seconds', دقيقة: 'minutes', دقايق: 'minutes', دقائق: 'minutes', ساعة: 'hours', ساعات: 'hours' }[unit]} to ${what || 'تذكير'}`);
   // "فكرني الساعة ٥ مساءً أتصل بماما" -> remind me at 5 pm to أتصل بماما
-  s = s.replace(/^(?:فكرني|فكّرني|ذكرني|ذكّرني) (?:الساعة |الساعه )?(\d{1,2}(?::\d{2})?)\s*(صباحًا|صباحا|الصبح|مساءً|مساء|بالليل|بعد الظهر)? (?:إن |ان |إني |اني |أن )?(.{2,100})$/u,
-    (_m, time: string, period: string | undefined, what: string) => `remind me at ${time}${period && /مساء|بالليل|بعد الظهر/u.test(period) ? ' pm' : period ? ' am' : ''} to ${what}`);
+  // The task is optional: «فكرني الساعة ٩» on its own is a reminder to wake up.
+  s = s.replace(/^(?:فكرني|فكّرني|ذكرني|ذكّرني) (?:الساعة |الساعه )?(\d{1,2}(?::\d{2})?)\s*(صباحًا|صباحا|الصبح|مساءً|مساء|بالليل|بعد الظهر)?(?: (?:إن |ان |إني |اني |أن )?(.{2,100}))?$/u,
+    (_m, time: string, period: string | undefined, what?: string) => `remind me at ${time}${period && /مساء|بالليل|بعد الظهر/u.test(period) ? ' pm' : period ? ' am' : ''} to ${what || 'تذكير'}`);
   // "شغل أغنية اسمعها" -> play <song>, before the generic "open <app>" rule takes it
   s = s.replace(/^(?:شغل|شغّل|اعمل|هات) (?:لي )?(?:أغنية|اغنية|أغنيه|اغنيه|مقطع|فيديو)(?: اسمها| اسمه| اسمھا)? (.{2,80})$/u,
     (_m, what: string) => `play ${what}`);
@@ -216,11 +217,61 @@ export function localizeCommandReply(text: string, lang: string): string {
   return text;
 }
 
+/** Folds the letters Arabic speech and Arabic spelling disagree about, for loose matching. */
+function foldArabic(raw: string): string {
+  return raw
+    .replace(/[\u064B-\u0652\u0670\u0640]/g, '')
+    .replace(/[أإآٱ]/g, 'ا')
+    .replace(/ى/g, 'ي')
+    .replace(/ة/g, 'ه')
+    .replace(/ؤ/g, 'و')
+    .replace(/ئ/g, 'ي')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+/** A question wants an answer, not a switch: these sentences stay for the AI. */
+const ASKS = new Set(['ليه', 'ليش', 'ازاي', 'ازاى', 'امتي', 'امتى', 'فين', 'مين', 'ايه', 'كام', 'هل', 'بتعرف', 'تعرف', 'معني', 'معنى']);
+
+const DEVICES: [RegExp, string][] = [
+  [/واي ?فاي|وايفاي|الشبكه|شبكه|النت|انترنت/, 'wifi'],
+  [/بلوتوث/, 'bluetooth'],
+  [/صوت|صوتيات/, 'sound'],
+  [/سطوع|شاشه|العرض/, 'display'],
+  [/بطاريه|شحن/, 'battery'],
+  [/تطبيقات|برامج/, 'apps'],
+  [/اعدادات|ضبط/, 'main'],
+];
+
+/** Verb + object, anywhere in the sentence, for phrasings the table has never seen. */
+function looseCommand(text: string): Command | null {
+  const s = foldArabic(text);
+  const words = s.split(' ');
+  // A question about a device wants an answer, not a switch.
+  if (words.length > 7 || words.some((w) => ASKS.has(w))) return null;
+  const wantsOff = /(اقفل|قفل|اطفي|طفي|وقف|بطل|الغي|\bclose\b|\bstop\b|turn off)/.test(s);
+  const wantsOn = /(افتح|شغل|شعل|ولع|روح|ادخل|وريني|شوريني|فرجيني|هات|جيب|\bopen\b|\blaunch\b|\bstart\b)/.test(s);
+  if (/كشاف|فلاش|نور/.test(s)) {
+    if (wantsOn && !wantsOff) return { action: 'torch', number: 1 };
+    if (wantsOff) return { action: 'torch', number: 0 };
+  }
+  // «شغل أغنية» with no name is the music that was playing, not an app called أغنية.
+  if (/(اغنيه|اغنية|موسيقي|مزيكا|\bmusic\b)/.test(s) && wantsOn && !wantsOff) return { action: 'play' };
+  for (const [re, page] of DEVICES) {
+    if (re.test(s) && (wantsOn || wantsOff)) return { action: 'settings', text: page };
+  }
+  return null;
+}
+
 /** The command *said* is, or null when it is for the AI. *linked*: the PC does these, unless you say "on my phone". */
 export function parseCommand(said: string, linked = false, now = new Date()): Command | null {
   const words = normalizeArabicCommand(said).trim().replace(FILLER, '');
   if (linked && !ON_PHONE.test(words)) return null;
   const text = words.replace(ON_PHONE, '').trim();
+  // Device requests are matched before the generic "open <app>" rewrite, or «افتح النت»
+  // would try to launch an app called النت instead of opening the Wi-Fi panel.
+  const loose = looseCommand(text);
+  if (loose) return loose;
   for (const [pattern, act] of RULES) {
     const m = text.match(new RegExp(`^(?:${pattern})$`, 'iu'));
     const command = m && act(m, now);

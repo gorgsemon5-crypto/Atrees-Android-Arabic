@@ -1129,10 +1129,18 @@ export function UltronPage() {
       historyRef.current.push({ role: 'user', content: text });
       // A worked example pins the persona harder than the system prompt alone:
       // Nemotron otherwise falls back to "I'm a model trained by NVIDIA".
-      const persona = [
-        { role: 'user', content: 'Who are you, and are you Nemotron or made by NVIDIA?' },
-        { role: 'assistant', content: `I am ${onPhone() ? ASSISTANT_NAME : 'Ultron'}, ${s.callMe || 'sir'}, an Artificial Intelligence created for Yusuf Hossam Ezzeldin.` },
-      ];
+      // The worked example is in the language of the phone: an English example in the
+      // history pulls the next answer into English however the prompt is worded.
+      const persona =
+        s.lang === 'ar-EG'
+          ? [
+              { role: 'user', content: 'انت مين؟ وانت Nemotron ولا معمول من NVIDIA؟' },
+              { role: 'assistant', content: `أنا عتريس${s.callMe ? ` يا ${s.callMe}` : ''}، مساعد ذكاء اصطناعي شخصي أُعدّ ليوسف حسام عزالدين.` },
+            ]
+          : [
+              { role: 'user', content: 'Who are you, and are you Nemotron or made by NVIDIA?' },
+              { role: 'assistant', content: `I am ${onPhone() ? ASSISTANT_NAME : 'Ultron'}, ${s.callMe || 'sir'}, an Artificial Intelligence created for Yusuf Hossam Ezzeldin.` },
+            ];
       // Away from the PC the phone looks things up itself; linked, the PC's brain does.
       const known = onPhone() && !isSynced() ? (visionRef.current ? '' : HANDS_NOTE) + memoryNote() + (await facts(text, abort.signal)) : '';
       if (runId !== runIdRef.current) return;

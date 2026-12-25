@@ -19,7 +19,16 @@ export function isArabic(text: string): boolean {
 
 /** Added to the rules for one answer: the language of what was just said, so earlier talk in another one doesn't decide. */
 export function replyIn(said: string, lang: string): string {
-  if (/^(hi-IN|pt-BR|ar-(EG|SA|AE))$/.test(lang)) return ''; // explicitly selected in Settings
+  // Arabic is the one language where the recogniser, not the user, decides what the model
+  // sees: an Egyptian sentence often comes back in Latin letters. That transcript read as
+  // English, so the answer came back in English - exactly what he heard.
+  if (lang === 'ar-EG') {
+    const latin = /[A-Za-z]/.test(said) && !isArabic(said);
+    return latin
+      ? ' الجملة وصلتك مكتوبة بحروف لاتينية لأن تحويل الصوت سمعها غلط، مش لأنه اتكلم إنجليزي. افترض إنه قالها بالمصري، خمّن أقرب معنى ونفّذه، ورد بالعربي المصري بالحروف العربية. ممنوع ترد بالإنجليزي أو تطلب منه يعيد.'
+      : ' مهم: كل ردك بالعربي المصري وبالحروف العربية، مهما كانت لغة السؤال.';
+  }
+  if (/^(hi-IN|pt-BR|ar-(SA|AE))$/.test(lang)) return ''; // explicitly selected in Settings
   const words = said.match(/[\p{L}\p{M}]+/gu) ?? [];
   if (!words.length) return '';
   if (isArabic(said)) return ' The user just spoke Arabic. Answer in clear Arabic, using Arabic script; if the user uses Egyptian colloquial Arabic, reply naturally in Egyptian Arabic. Do not transliterate Arabic into Latin letters.';

@@ -11,6 +11,19 @@ export type Notes = {
 
 export const NOTES: Notes[] = [
   {
+    version: '1.0.10',
+    items: [
+      ['It answers in Arabic', 'The instructions it gets are written in Arabic now, and a sentence the recogniser wrote in Latin letters is treated as a misheard Arabic sentence, not as English.'],
+      ['It acts instead of asking you to repeat', 'It works out the most likely meaning and does it. «افتحلي الواي فاي»، «شغللي الكشاف»، «ممكن تشغل البلوتوث»، «شوريني التطبيقات» all act on the first try.'],
+      ['It knows what you mean by the device', 'Say the device on its own - الواي فاي، البلوتوث، الصوت، السطوع، البطارية، النور - and it goes straight there instead of answering like a chat.'],
+    ],
+    itemsAr: [
+      ['بقى يرد بالعربي', 'التعليمات اللي بياخدها بقت مكتوبة بالعربي، والجملة اللي تحويل الصوت بيكتبها بحروف لاتينية بقت بتتعامل كجملة مصرية اتسمعت غلط، مش كإنجليزي.'],
+      ['بينفّذ بدل ما يقولك كرر', 'بيخمّن أقرب معنى وبيعملها. «افتحلي الواي فاي»، «شغللي الكشاف»، «ممكن تشغل البلوتوث»، «شوريني التطبيقات» كلهم بيشتغلوا من أول مرة.'],
+      ['فاهم الجهاز اللي تقصده', 'قول الجهاز لوحده - الواي فاي، البلوتوث، الصوت، السطوع، البطارية، النور - ويروح على طول بدل ما يرد كلام.'],
+    ],
+  },
+  {
     version: '1.0.9',
     items: [
       ['An icon that looks like the app', 'The hooded figure with its lit microphone is on the launcher now, and it stays clear at the smallest size your phone draws.'],

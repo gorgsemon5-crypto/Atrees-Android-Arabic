@@ -7,6 +7,11 @@ import { nextClock, parseCommand, runCommand } from './commands';
 const NOW = new Date(2026, 2, 1, 15, 0); // 1 March 2026, 3 pm
 const said = (s: string, linked = false) => parseCommand(s, linked, NOW);
 
+it.each(['ليه الكشاف مش شغال', 'ازاي افتح البلوتوث', 'ايه احسن تطبيق للصور'])('a question is not a switch: %s', (s) => {
+  // A question about a device wants an answer, not its settings panel.
+  expect(said(s)).toBeNull();
+});
+
 it.each([
   ['Open WhatsApp.', { action: 'open', text: 'WhatsApp' }],
   ['hey Ultron, can you open the camera app please', { action: 'open', text: 'camera' }],
@@ -21,6 +26,14 @@ it.each([
   ['وريني السطوع', { action: 'settings', text: 'display' }],
   ['يا عتريس افتحلي الصوت', { action: 'settings', text: 'sound' }],
   ['لو سمحت افتح البطارية', { action: 'settings', text: 'battery' }],
+  // Phrasings no rule has ever seen: verb and device anywhere in the sentence.
+  ['افتح النت', { action: 'settings', text: 'wifi' }],
+  ['شغل النور', { action: 'torch', number: 1 }],
+  ['شوريني التطبيقات', { action: 'settings', text: 'apps' }],
+  ['وريني السطوع شوية', { action: 'settings', text: 'display' }],
+  ['شغل اغنية', { action: 'play' }],
+  // A reminder with no task attached is still a reminder: «فكرني الساعة ٩».
+  ['فكرني الساعة 9', { action: 'remindat', hour: 21, minute: 0, text: 'تذكير' }],
   ['عتريس افتح إعدادات الواي فاي', { action: 'settings', text: 'wifi' }],
   ['open माय जियो', { action: 'open', text: 'माय जियो' }],
   ['open settings', { action: 'settings', text: 'main' }],

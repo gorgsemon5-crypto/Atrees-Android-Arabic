@@ -16,7 +16,13 @@ describe('replyIn', () => {
   it('leaves a language chosen in Settings alone', () => {
     expect(replyIn('What is the weather?', 'hi-IN')).toBe('');
     expect(replyIn('What is the weather?', 'pt-BR')).toBe('');
-    expect(replyIn('ما حالة الطقس؟', 'ar-EG')).toBe('');
+  });
+  it('carries the Arabic rule on every turn, and reads a Latin transcript as misheard Arabic', () => {
+    expect(replyIn('ما حالة الطقس؟', 'ar-EG')).toMatch(/بالعربي المصري/);
+    // An Egyptian sentence the recogniser wrote in Latin letters is not an English sentence:
+    // it used to come back answered in English.
+    expect(replyIn('ma halet el gaw?', 'ar-EG')).toMatch(/حروف لاتينية/);
+    expect(replyIn('ma halet el gaw?', 'ar-EG')).toMatch(/ممنوع ترد بالإنجليزي/);
   });
   it('answers Arabic in Arabic even when the saved preference is English', () => {
     expect(replyIn('ممكن تقول لي حالة الجو؟', 'en-IN')).toMatch(/answer in clear Arabic/i);
