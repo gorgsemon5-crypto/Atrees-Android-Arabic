@@ -4,6 +4,10 @@ import { VoiceLines } from './UltronTour';
 
 const LINES = ['Ultron, what is the weather?', 'Ultron, open my email.', 'Ultron, set a timer.'];
 
+// The voice step reads in Arabic by default like the rest of the app; this test
+// keeps checking the English wording it knows.
+vi.stubGlobal('localStorage', { getItem: (k: string) => (k === 'atrees.pc.lang' ? 'en' : null) });
+
 const show = (props: Partial<Parameters<typeof VoiceLines>[0]> = {}) =>
   renderToStaticMarkup(
     <VoiceLines lines={LINES} loadErr="" clips={[null, null, null]} rec={null} secs={0} onRecord={vi.fn()} {...props} />,
