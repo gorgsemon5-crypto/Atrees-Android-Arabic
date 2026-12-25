@@ -159,3 +159,17 @@ export function prayerAnswer(said: string, now = new Date()): string | null {
   }
   return `الصلاة الجاية${where} ${when}.${hijriDate ? ` النهاردة ${hijriDate} هجريًا.` : ''}`;
 }
+
+/** One short line for the phone's own screen: the next prayer, and today's hijri date. */
+export function prayerLine(now = new Date(), city = HOME_CITY): string {
+  const [lat, lon] = cityCoords(city);
+  const tz = -now.getTimezoneOffset() / 60;
+  const t = timesFor(now, lat, lon, tz);
+  const nowHours = now.getHours() + now.getMinutes() / 60;
+  const next = NAMES.map(([key, name]) => ({ name, at: t[key] })).find((x) => x.at > nowHours);
+  const hijriDate = hijri(now);
+  // «العشاء 6:24 · ١٦ رجب ١٤٤٨»: the «هـ» is implied, the year is not.
+  const short = hijriDate ? hijriDate.replace(/\s*هـ$/, '').trim() : '';
+  const prayer = next ? `${next.name} ${clock(next.at)}` : `الفجر ${clock(t.fajr)}`;
+  return short ? `${prayer} · ${short}` : prayer;
+}

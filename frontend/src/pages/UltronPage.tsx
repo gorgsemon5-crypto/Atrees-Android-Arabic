@@ -19,7 +19,7 @@ import { UltronTour, VOICE } from '../components/UltronTour';
 import { PhoneHud, useBack, type Sheet } from '../components/PhoneHud';
 import { notesSeen, unseenNotes, type Notes } from '../lib/releaseNotes';
 import { weatherAnswer } from '../lib/weather';
-import { prayerAnswer } from '../lib/prayer';
+import { prayerAnswer, prayerLine } from '../lib/prayer';
 import { PhoneSettings, pageBefore, WhatsNew, type SettingsPage } from '../components/PhoneSettings';
 import { UpdateSheet, useUpdate } from '../components/PhoneUpdate';
 import { LinkQr, PhoneScan } from '../components/PhoneLink';
@@ -674,6 +674,14 @@ export function UltronPage() {
   // loaded behind the orb after that. The camera view has no look of its own.
   const [headReady, setHeadReady] = useState(false);
   const [orbRun, setOrbRun] = useState(0); // counts new starts after the graphics were lost
+  // The next prayer and the hijri date, on his own screen. Computed here, refreshed every
+  // minute: no service, no key, and it is right with the phone offline.
+  const [prayerNow, setPrayerNow] = useState(() => prayerLine());
+  useEffect(() => {
+    if (!onPhone()) return;
+    const id = setInterval(() => setPrayerNow(prayerLine()), 60_000);
+    return () => clearInterval(id);
+  }, []);
   const headKept = useRef(false);
   headKept.current = look === 'humanoid' || (onPhone() && headKept.current);
   const shown = onPhone() ? shownLook(look, headReady, vision) : look;
@@ -1943,6 +1951,7 @@ export function UltronPage() {
       {onPhone() ? (
         <PhoneHud
           arabic={settings.lang === 'ar-EG'}
+          line={settings.lang === 'ar-EG' ? prayerNow : undefined}
           phase={phase}
           linked={link === 'synced'}
           local={local}
