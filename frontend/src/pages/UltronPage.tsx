@@ -6,6 +6,7 @@ import { authHeaders, synthesizeSpeech, transcribeAudio } from '../lib/api';
 import { cameraCommand, checkLink, fetchHistory, hub, isSynced, listenOnce, loadLink, logTurn, lookSaid, askedLook, lookCommand, onPhone, saveLink, shownLook, speakNative, stopNative, type Cam, type PhoneLink } from '../lib/phone';
 import { drawSphere, fire, makeMesh } from '../lib/neuralSphere';
 import { isArabic, isHindi, replyIn } from '../lib/language';
+import { pcIsArabic } from '../lib/pcLanguage';
 import { isBargeIn, isPastEcho } from '../lib/echo';
 import { checkNoAudio, checkOwnerPcm, ignoredNote, isIgnoredNote, isOwnerBlob, type Verdict } from '../lib/voiceCheck';
 import { monthStats } from '../lib/supportStats';
@@ -1860,19 +1861,19 @@ export function UltronPage() {
             stats && link === 'synced' ? (
               <>
                 <div className="jv-meters">
-                  <Meter label="Processor" pct={stats.cpu} value={`${Math.round(stats.cpu)}%`} spark={cpuHist} />
-                  <Meter label="Memory" pct={(100 * stats.ram_used) / stats.ram_total} value={`${stats.ram_used} / ${stats.ram_total} GB`} />
-                  {stats.gpu && <Meter label="Graphics" pct={stats.gpu.util} value={`${Math.round(stats.gpu.util)}%`} />}
+                  <Meter label={pcIsArabic() ? 'المعالج' : 'Processor'} pct={stats.cpu} value={`${Math.round(stats.cpu)}%`} spark={cpuHist} />
+                  <Meter label={pcIsArabic() ? 'الذاكرة' : 'Memory'} pct={(100 * stats.ram_used) / stats.ram_total} value={`${stats.ram_used} / ${stats.ram_total} GB`} />
+                  {stats.gpu && <Meter label={pcIsArabic() ? 'كارت الشاشة' : 'Graphics'} pct={stats.gpu.util} value={`${Math.round(stats.gpu.util)}%`} />}
                 </div>
                 <dl>
-                  <dt>Brain</dt>
-                  <dd>{stats.model ? stats.model.split('/').pop() : 'Cloud'}</dd>
-                  <dt>Running for</dt>
+                  <dt>{pcIsArabic() ? 'المخ' : 'Brain'}</dt>
+                  <dd>{stats.model ? stats.model.split('/').pop() : (pcIsArabic() ? 'سحابة' : 'Cloud')}</dd>
+                  <dt>{pcIsArabic() ? 'شغال من' : 'Running for'}</dt>
                   <dd>{uptime(stats.uptime_s)}</dd>
                 </dl>
               </>
             ) : (
-              <p className="ph-empty">Link your PC in Settings to see how it’s doing.</p>
+              <p className="ph-empty">{pcIsArabic() ? 'اربط الكمبيوتر بتاعك من الإعدادات عشان تشوف حالته.' : 'Link your PC in Settings to see how it’s doing.'}</p>
             )
           }
         />
@@ -1922,10 +1923,10 @@ export function UltronPage() {
       </header>
 
       <main className="jv-stage">
-        <aside className={`jv-panel jv-log ${folded.log ? 'jv-folded' : ''}`} aria-label="Transcript">
+        <aside className={`jv-panel jv-log ${folded.log ? 'jv-folded' : ''}`} aria-label={pcIsArabic() ? 'المحادثة' : 'Transcript'}>
           <button className="jv-fold" onClick={() => fold('log')} aria-expanded={!folded.log}>
-            <h2>Transcript</h2>
-            {folded.log && <span className="jv-sum">{[...log].reverse().find((l) => l.role !== 'system' && l.text)?.text ?? 'No messages yet'}</span>}
+            <h2>{pcIsArabic() ? 'المحادثة' : 'Transcript'}</h2>
+            {folded.log && <span className="jv-sum">{[...log].reverse().find((l) => l.role !== 'system' && l.text)?.text ?? (pcIsArabic() ? 'مفيش رسايل لسه' : 'No messages yet')}</span>}
             <ChevronDown className="jv-chev" size={16} aria-hidden />
           </button>
           <div className="jv-body" inert={folded.log}>
@@ -1989,9 +1990,9 @@ export function UltronPage() {
         </div>
 
         <div className="jv-right">
-        <aside className={`jv-panel jv-sys ${folded.sys ? 'jv-folded' : ''}`} aria-label="System status">
+        <aside className={`jv-panel jv-sys ${folded.sys ? 'jv-folded' : ''}`} aria-label={pcIsArabic() ? 'حالة الجهاز' : 'System status'}>
           <button className="jv-fold" onClick={() => fold('sys')} aria-expanded={!folded.sys}>
-            <h2>System</h2>
+            <h2>{pcIsArabic() ? 'الجهاز' : 'System'}</h2>
             {folded.sys && stats && (
               <span className="jv-sum jv-sum-meters">
                 <Meter mini label="CPU" pct={stats.cpu} />
@@ -2013,7 +2014,7 @@ export function UltronPage() {
           )}
           {stats?.health && (
             <div className="jv-health">
-              <Ring pct={stats.health.score} label="health" />
+              <Ring pct={stats.health.score} label={pcIsArabic() ? 'الحالة' : 'health'} />
               <div className="jv-meters">
                 {stats.health.items.map((i) => (
                   <div key={i.name} title={i.detail}><Meter label={i.name} pct={i.score} value={`${i.score}%`} warn="low" /></div>
@@ -2022,17 +2023,21 @@ export function UltronPage() {
             </div>
           )}
           <dl>
-            <dt>Model</dt>
+            <dt>{pcIsArabic() ? 'الموديل' : 'Model'}</dt>
             <dd title={stats?.model}>{stats?.model ? stats.model.split('/').pop() : settings.model === 'ultron-free' ? 'Cloud · auto-fallback' : 'Local only'}</dd>
-            {stats?.gpu && <><dt>Graphics</dt><dd>{stats.gpu.name}</dd></>}
-            <dt>Speed</dt>
-            <dd>{!stats ? 'connecting…' : stats.reply_ms ? `${(stats.reply_ms / 1000).toFixed(1)} s to first word` : 'no reply yet'}</dd>
-            <dt>Ears</dt>
+            {stats?.gpu && <><dt>{pcIsArabic() ? 'كارت الشاشة' : 'Graphics'}</dt><dd>{stats.gpu.name}</dd></>}
+            <dt>{pcIsArabic() ? 'السرعة' : 'Speed'}</dt>
+            <dd>{!stats
+              ? (pcIsArabic() ? 'بنوصل…' : 'connecting…')
+              : stats.reply_ms
+                ? (pcIsArabic() ? `${(stats.reply_ms / 1000).toFixed(1)} ثانية لأول كلمة` : `${(stats.reply_ms / 1000).toFixed(1)} s to first word`)
+                : (pcIsArabic() ? 'مفيش رد لسه' : 'no reply yet')}</dd>
+            <dt>{pcIsArabic() ? 'السمع' : 'Ears'}</dt>
             <dd>{settings.ears === 'browser' ? `Browser · ${settings.lang}` : 'Whisper · local'}</dd>
-            <dt>Voice</dt>
+            <dt>{pcIsArabic() ? 'الصوت' : 'Voice'}</dt>
             <dd>{settings.engine === 'ultron' ? 'Ultron' : settings.engine === 'browser' ? pickBrowserVoice(settings.browserVoice)?.name.replace(/^Microsoft /, '') || 'Browser' : `Kokoro · ${settings.kokoroVoice}`}</dd>
-            <dt>Uptime</dt>
-            <dd>{stats ? uptime(stats.uptime_s) : 'connecting…'}</dd>
+            <dt>{pcIsArabic() ? 'شغال بقاله' : 'Uptime'}</dt>
+            <dd>{stats ? uptime(stats.uptime_s) : (pcIsArabic() ? 'بنوصل…' : 'connecting…')}</dd>
           </dl>
           </div>
           </div>
