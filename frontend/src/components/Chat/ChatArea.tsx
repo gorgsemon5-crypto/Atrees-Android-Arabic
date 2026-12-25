@@ -8,15 +8,19 @@ import { shouldAutoplayFinishedReply, useTtsStore } from '../../lib/tts';
 import { stripThinkTags } from '../../lib/message-text';
 import { Sparkles, PanelRightOpen, PanelRightClose, Database, MessageSquare, X } from 'lucide-react';
 import { listConnectors } from '../../lib/connectors-api';
+import { pcIsArabic } from '../../lib/pcLanguage';
 
-function getGreeting(): string {
+function getGreeting(ar = false): string {
   const hour = new Date().getHours();
+  if (ar) return hour < 12 ? 'صباح الخير' : hour < 18 ? 'مساء الخير' : 'مساء الخير';
   if (hour < 12) return 'Good morning';
   if (hour < 18) return 'Good afternoon';
   return 'Good evening';
 }
 
 export function ChatArea() {
+  const ar = pcIsArabic();
+  const L = (en: string, arabic: string) => (ar ? arabic : en);
   const activeId = useAppStore((s) => s.activeId);
   const messages = useAppStore((s) => s.messages);
   const streamState = useAppStore((s) => s.streamState);
@@ -140,7 +144,9 @@ export function ChatArea() {
           onClick={toggleSystemPanel}
           className="p-1.5 rounded-md transition-colors cursor-pointer"
           style={{ color: 'var(--color-text-tertiary)' }}
-          title={`${systemPanelOpen ? 'Hide' : 'Show'} system panel (${navigator.platform.includes('Mac') ? '⌘' : 'Ctrl'}+I)`}
+          title={ar
+            ? `${systemPanelOpen ? 'خبّي' : 'شوف'} لوحة النظام (${navigator.platform.includes('Mac') ? '⌘' : 'Ctrl'}+I)`
+            : `${systemPanelOpen ? 'Hide' : 'Show'} system panel (${navigator.platform.includes('Mac') ? '⌘' : 'Ctrl'}+I)`}
         >
           <PanelIcon size={16} />
         </button>
@@ -189,10 +195,11 @@ export function ChatArea() {
               <Sparkles size={24} />
             </div>
             <h2 className="text-xl font-semibold mb-2" style={{ color: 'var(--color-text)' }}>
-              {getGreeting()}
+              {getGreeting(ar)}
             </h2>
             <p className="text-sm text-center max-w-sm mb-6" style={{ color: 'var(--color-text-secondary)' }}>
-              Ask anything. Your AI runs locally — private, fast, and always available.
+              {L('Ask anything. Your AI runs locally — private, fast, and always available.',
+                 'اسأل أي حاجة. الذكاء الاصطناعي شغال على جهازك، خصوصي وسريع وجاهز دايمًا.')}
             </p>
 
             {/* Quick action hints */}
@@ -209,7 +216,7 @@ export function ChatArea() {
                 onMouseLeave={(e) => (e.currentTarget.style.borderColor = 'var(--color-border)')}
               >
                 <Database size={14} style={{ color: 'var(--color-accent)' }} />
-                Connect Data Sources
+                {L('Connect Data Sources', 'اربط مصادر البيانات')}
               </button>
               <button
                 onClick={() => { navigate('/data-sources'); setTimeout(() => window.dispatchEvent(new CustomEvent('switch-tab', { detail: 'messaging' })), 100); }}
@@ -223,7 +230,7 @@ export function ChatArea() {
                 onMouseLeave={(e) => (e.currentTarget.style.borderColor = 'var(--color-border)')}
               >
                 <MessageSquare size={14} style={{ color: 'var(--color-accent)' }} />
-                Set Up Messaging Channels
+                {L('Set Up Messaging Channels', 'ظبّط قنوات الرسائل')}
               </button>
             </div>
           </div>
