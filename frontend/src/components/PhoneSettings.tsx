@@ -543,7 +543,7 @@ function TermuxSetup({ arabic }: { arabic: boolean }) {
     <>
       <Card>
         <Row name={L('Termux is installed', 'Termux متثبت')} now={status?.installed ? L('Yes', 'أيوه') : L('Not yet. It is free on F-Droid', 'لسه. مجاني على F-Droid')} onClick={() => void openTermux()} />
-        <Row name={L('Atrees is allowed to hand it commands', 'عتريس مسموح له يبعتله أوامر')} now={status?.allowed ? L('Allowed', 'مسموح') : L('One line inside Termux', 'سطر واحد جوه Termux')} />
+        <Fact name={L('Atrees is allowed to hand it commands', 'عتريس مسموح له يبعتله أوامر')} now={status?.allowed ? L('Allowed', 'مسموح') : L('One line inside Termux', 'سطر واحد جوه Termux')} />
       </Card>
       <Card>
         <div className="ps-row">
