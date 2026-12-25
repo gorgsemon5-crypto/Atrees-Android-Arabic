@@ -57,6 +57,12 @@ android {
             }
         }
         getByName("release") {
+            // Same key as the debug build: a release APK signed with it installs over the
+            // one already on his phone instead of demanding an uninstall first.
+            if (hasAtreesKeystore) signingConfig = signingConfigs.getByName("atrees")
+            // The phone talks to his PC over the local network as well as Tailscale, so the
+            // release build allows the same traffic the debug build does.
+            manifestPlaceholders["usesCleartextTraffic"] = "true"
             optimization {
                enable = true
             }

@@ -146,6 +146,28 @@ jobs:
           set -o pipefail
           { echo "== tauri android build"; ../frontend/node_modules/.bin/tauri android build --apk --debug --target aarch64 --split-per-abi; } 2>&1 | tee -a /tmp/apk-build.log
 
+      # A release build, only when a commit asks for one with [release-apk] in its
+      # message. It is stripped and a third of the size, but it is a different build
+      # type: it goes out as its own artifact for him to try, never as his download.
+      - name: Build a release APK too
+        if: contains(github.event.head_commit.message, '[release-apk]')
+        continue-on-error: true
+        working-directory: android
+        shell: bash
+        run: |
+          set -o pipefail
+          { echo "== tauri android build (release)"; ../frontend/node_modules/.bin/tauri android build --apk --target aarch64 --split-per-abi; } 2>&1 | tee -a /tmp/apk-build.log
+
+      - name: Upload the release APK
+        if: contains(github.event.head_commit.message, '[release-apk]')
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: atrees-release-apk
+          path: android/src-tauri/gen/android/app/build/outputs/apk/**/release/*.apk
+          if-no-files-found: warn
+          retention-days: 30
+
       # What Android will actually see when it installs this file: the version name
       # and the version code that decides whether it replaces the one already there.
       - name: What Android sees in the APK
@@ -155,9 +177,9 @@ jobs:
           {
             export ANDROID_SDK_ROOT="${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}"
             AAPT=$(ls -d "$ANDROID_SDK_ROOT"/build-tools/*/aapt2 2>/dev/null | sort -V | tail -1)
-            APK=$(find android/src-tauri/gen/android/app/build/outputs/apk -name '*aarch64*.apk' | head -1)
-            [ -n "$APK" ] || APK=$(find android/src-tauri/gen/android/app/build/outputs/apk -name '*arm64*.apk' | head -1)
-            [ -n "$APK" ] || APK=$(find android/src-tauri/gen/android/app/build/outputs/apk -name '*.apk' | head -1)
+            APK=$(find android/src-tauri/gen/android/app/build/outputs/apk -path '*/debug/*' -name '*aarch64*.apk' | head -1)
+            [ -n "$APK" ] || APK=$(find android/src-tauri/gen/android/app/build/outputs/apk -path '*/debug/*' -name '*arm64*.apk' | head -1)
+            [ -n "$APK" ] || APK=$(find android/src-tauri/gen/android/app/build/outputs/apk -path '*/debug/*' -name '*.apk' | head -1)
             echo "== apk badging $APK"
             ls -l "$APK"
             if [ -x "$AAPT" ]; then
@@ -171,7 +193,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: atrees-debug-apk
-          path: android/src-tauri/gen/android/app/build/outputs/apk/**/*.apk
+          path: android/src-tauri/gen/android/app/build/outputs/apk/**/debug/*.apk
           if-no-files-found: error
           retention-days: 30
 
@@ -193,9 +215,11 @@ jobs:
             find android/src-tauri/gen/android/app/build/outputs/apk -name '*.apk' -print || true
             # The 64-bit ARM one, and only it: a universal build is three times the download
             # for architectures his phone does not have.
-            APK=$(find android/src-tauri/gen/android/app/build/outputs/apk -name '*aarch64*.apk' | head -1)
-            [ -n "$APK" ] || APK=$(find android/src-tauri/gen/android/app/build/outputs/apk -name '*arm64*.apk' | head -1)
-            [ -n "$APK" ] || APK=$(find android/src-tauri/gen/android/app/build/outputs/apk -name '*.apk' | head -1)
+            # Only ever the debug build: a release APK built in the same run must never
+            # become the file his phone downloads until he has tried it himself.
+            APK=$(find android/src-tauri/gen/android/app/build/outputs/apk -path '*/debug/*' -name '*aarch64*.apk' | head -1)
+            [ -n "$APK" ] || APK=$(find android/src-tauri/gen/android/app/build/outputs/apk -path '*/debug/*' -name '*arm64*.apk' | head -1)
+            [ -n "$APK" ] || APK=$(find android/src-tauri/gen/android/app/build/outputs/apk -path '*/debug/*' -name '*.apk' | head -1)
             [ -n "$APK" ] || { echo "no apk found"; exit 1; }
             ls -l "$APK"
             sha256sum "$APK"
