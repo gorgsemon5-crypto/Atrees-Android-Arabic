@@ -11,6 +11,17 @@ export type Notes = {
 
 export const NOTES: Notes[] = [
   {
+    version: '1.0.44',
+    items: [
+      ['Two more things that need no key', '\u00ab\u0631\u0648\u062d \u0639\u0644\u0649 \u0627\u0644\u0645\u062d\u0637\u0629\u00bb / \u00ab\u0648\u062f\u064a\u0646\u064a \u0639\u0644\u0649 \u0627\u0644\u0645\u0648\u0644\u00bb opens the map on the place. \u00ab\u0627\u0628\u0639\u062a \u0631\u0633\u0627\u0644\u0629 \u0644\u0623\u062d\u0645\u062f \u0639\u0644\u0649 \u0627\u0644\u0648\u0627\u062a\u0633\u0627\u0628\u00bb opens his chat, ready to type - nothing is written or sent for you.'],
+      ['And they say the truth when they cannot', 'No WhatsApp, no number saved, two contacts with the same name: each one says which, in Arabic.'],
+    ],
+    itemsAr: [
+      ['حاجتين جداد من غير مفتاح', '«روح على المحطة» و«وديني على المول» بيفتحوا الخريطة على المكان. و«ابعت رسالة لأحمد على الواتساب» بيفتح محادثته جاهزة للكتابة - مفيش حاجة بتتكتب أو بتتبعت بدونك.'],
+      ['وبتقول الحقيقة لما ماتقدرش', 'مفيش واتساب، ولا رقم محفوظ، ولا اتنين بنفس الاسم: كل واحدة بتقول السبب بالعربي.'],
+    ],
+  },
+  {
     version: '1.0.43',
     items: [
       ['The model\u2019s screen tells you the truth about it', 'It says whether the file is on the phone and how big it is, whether it failed the last time and why, and has a \u00ab\u062c\u0631\u0651\u0628\u0647 \u062f\u0644\u0648\u0642\u062a\u00bb button that asks it one small thing - so a model that is downloaded but cannot run on this phone says so instead of looking ready.'],

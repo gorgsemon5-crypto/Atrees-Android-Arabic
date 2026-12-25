@@ -107,6 +107,10 @@ const RULES: Rule[] = [
   // and no key - «ابحث عن قناة في اليوتيوب» used to be sent to an AI that was not there.
   ['search (?:for )?(.{1,60}?) (?:on|in) (youtube|google|play store)', (m) => ({ action: 'search', text: m[1].trim(), site: m[2].toLowerCase().replace('play store', 'play') })],
   ['search (?:for )?(?!my site)(.{1,60})', (m) => ({ action: 'search', text: m[1].trim(), site: 'google' })],
+  // Where to go: the map opens on the place itself.
+  ['(?:navigate|directions|take me|drive me) to (.{2,80})', (m) => ({ action: 'navigate', text: m[1].trim() })],
+  // A chat with a contact, opened ready to type: nothing is sent behind his back.
+  ['(?:send (?:a )?message|message|text) (?:to )?(.{2,40}?) on whatsapp', (m) => ({ action: 'whatsapp', text: m[1].trim() })],
   // Last, and only when the phone really has such an app: "open the door" goes to the AI.
   [`(?:open|launch|start) (?:the |my )?${NAME}`, (m) => ({ action: 'open', text: m[1].trim() })],
 ];
@@ -216,6 +220,12 @@ function normalizeArabicBody(input: string): string {
   s = s.replace(/^(?:ابحث|ابحثلي|دور|دورلي|فتش|فتشلي|شوفلي) (?:عن |على )?(.{1,60}?) (?:في|على|جوه) (?:ال)?(يوتيوب|جوجل|جوجل بلاي|بلاي ستور|متجر بلاي|المتجر)$/u, (_m, q: string, w: string) => `search ${q} on ${site(w)}`);
   s = s.replace(/^(?:ابحث|ابحثلي|دور|دورلي|فتش|فتشلي) (?:في|على|جوه) (?:ال)?(يوتيوب|جوجل|جوجل بلاي|بلاي ستور|متجر بلاي|المتجر) (?:عن|على) (.{1,60})$/u, (_m, w: string, q: string) => `search ${q} on ${site(w)}`);
   s = s.replace(/^(?:ابحث|ابحثلي|دور|دورلي|فتش|فتشلي) (?:عن|على) (.{1,60})$/u, (_m, q: string) => `search ${q}`);
+  // «روح على المحطة»، «وديني على المول»: الخريطة تفتح على المكان نفسه، من غير ذكاء اصطناعي.
+  // «روح على اليوتيوب» فتح تطبيق مش خريطة: الخريطة للأماكن اللي بتتقال معاها «لـ» أو بفعل زي «وديني».
+  s = s.replace(/^(?:وديني|ودّيني|خدني|خدّني|وصلني|الطريق|المسار|روح (?:لـ|ل)) (?:لـ|ل|على|إلى|الى) (.{2,60})$/u, 'navigate to $1');
+  // «ابعت رسالة لأحمد على الواتساب»: المحادثة تفتح جاهزة، وهو اللي يبعت.
+  s = s.replace(/^(?:ابعت|بعت|ارسل|أرسل|راسل) (?:رسالة |رساله )?(?:لـ|ل|على) (.{2,40}?) (?:على|في|عبر) (?:ال)?واتس(?:اب|أب)?$/u, 'message $1 on whatsapp');
+  s = s.replace(/^(?:كلم|راسل) (.{2,40}) (?:على|في) (?:ال)?واتس(?:اب|أب)?$/u, 'message $1 on whatsapp');
   // «اقفل التطبيق يوتيوب»، «اقفل يوتيوب». Not the torch and not the sound: those are their own commands.
   s = s.replace(/^(?:اقفل|قفل|غلق|سكّر|سكر) (?:التطبيق |تطبيق )?(?!(?:الكشاف|النور|الصوت|الشاشة|الواي فاي|البلوتوث|النت)\b)(.{2,40})$/u, 'close app $1');
   s = s.replace(/^(?:اتصل|كلم|رن) (?:على )?(\+?[\d\s()-]{3,20})$/u, 'call $1');
@@ -266,6 +276,12 @@ export function localizeCommandReply(text: string, lang: string): string {
     [/^Playing (.+)\.$/i, (m) => `بشغّل ${m[1]}.`],
     [/^Pick the app that should play (.+)\.$/i, (m) => `اختار التطبيق اللي يشغّل ${m[1]}.`],
     [/^Here is (.+) on YouTube\.$/i, (m) => `دي ${m[1]} على يوتيوب.`],
+    [/^Opening the map on (.+)\.$/i, (m) => `بفتح الخريطة على ${m[1]}.`],
+    [/^Opening Google Maps on (.+)\.$/i, (m) => `بفتح خرايط جوجل على ${m[1]}.`],
+    [/^I opened (.+) on WhatsApp - type it and send\.$/i, (m) => `فتحتلك محادثة ${m[1]} على الواتساب، اكتب اللي عايزه وابعت.`],
+    [/^I couldn't open WhatsApp\.$/i, () => 'مقدرتش أفتح الواتساب.'],
+    [/^The number saved for (.+) does not look like a phone number\.$/i, (m) => `رقم ${m[1]} مش صالح للواتساب.`],
+    [/^WhatsApp is not installed on this phone\.$/i, () => 'الواتساب مش متثبت على الموبايل.'],
     [/^Searching youtube for (.+)\.$/i, (m) => `بفتح يوتيوب على البحث عن ${m[1]}.`],
     [/^Searching play for (.+)\.$/i, (m) => `بفتح متجر بلاي على البحث عن ${m[1]}.`],
     [/^Searching google for (.+)\.$/i, (m) => `بفتح جوجل على البحث عن ${m[1]}.`],

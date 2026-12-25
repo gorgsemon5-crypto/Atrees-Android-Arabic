@@ -63,6 +63,8 @@ class CommandPlugin(private val activity: Activity) : Plugin(activity) {
     private val work = Executors.newSingleThreadExecutor()
     /** The name waiting for the contacts permission, so the answer goes back to the same question. */
     private var asking: String? = null
+    /** That question was for a WhatsApp chat, not a phone call. */
+    private var askingWhatsapp = false
     /** A permission question is on screen: the callback answers it, not this call. */
     private var waiting = false
     private val audio get() = activity.getSystemService(Context.AUDIO_SERVICE) as AudioManager
@@ -169,6 +171,8 @@ class CommandPlugin(private val activity: Activity) : Plugin(activity) {
         } else contactCall(a.text, invoke)
         "playthis" -> play(a.text.take(100))
         "search" -> search(a.site, a.text.take(100))
+        "navigate" -> navigate(a.text.take(120))
+        "whatsapp" -> whatsapp(a.text.take(60), invoke)
         else -> null
     }
 
@@ -181,6 +185,7 @@ class CommandPlugin(private val activity: Activity) : Plugin(activity) {
         if (wanted.length < 2) return null
         if (getPermissionState("contacts") != PermissionState.GRANTED) {
             asking = wanted
+            askingWhatsapp = false
             waiting = true
             requestPermissionForAlias("contacts", invoke, "contactsAnswered")
             return null
@@ -197,8 +202,96 @@ class CommandPlugin(private val activity: Activity) : Plugin(activity) {
             val no = if (arabicUi()) "مش هقدر أجيب الرقم من غير إذن جهات الاتصال." else "I can't look a name up without your contacts permission."
             return invoke.resolve(JSObject().apply { put("said", no) })
         }
-        val said = if (name == null) null else findContact(name)
+        val said = if (name == null) null else if (askingWhatsapp) openWhatsapp(name) else findContact(name)
+        askingWhatsapp = false
         invoke.resolve(JSObject().apply { if (said != null) put("said", said) })
+    }
+
+    /**
+     * \u00ab\u0631\u0648\u062d \u0639\u0644\u0649 \u0627\u0644\u0645\u062d\u0637\u0629\u00bb: the map opens on the place itself, so this needs no model and no key.
+     */
+    private fun navigate(place: String): String? {
+        val q = place.trim()
+        if (q.isEmpty()) return null
+        val ar = arabicUi()
+        return try {
+            go(Intent(Intent.ACTION_VIEW, Uri.parse("geo:0,0?q=" + Uri.encode(q))))
+            if (ar) "\u0628\u0641\u062a\u062d \u0627\u0644\u062e\u0631\u064a\u0637\u0629 \u0639\u0644\u0649 $q." else "Opening the map on $q."
+        } catch (_: ActivityNotFoundException) {
+            go(Intent(Intent.ACTION_VIEW, Uri.parse("https://www.google.com/maps/search/?api=1&query=" + Uri.encode(q))))
+            if (ar) "\u0628\u0641\u062a\u062d \u062e\u0631\u0627\u064a\u0637 \u062c\u0648\u062c\u0644 \u0639\u0644\u0649 $q." else "Opening Google Maps on $q."
+        }
+    }
+
+    /**
+     * \u00ab\u0627\u0628\u0639\u062a \u0631\u0633\u0627\u0644\u0629 \u0644\u0623\u062d\u0645\u062f \u0639\u0644\u0649 \u0627\u0644\u0648\u0627\u062a\u0633\u0627\u0628\u00bb: his chat opens, ready to type. Nothing is written or sent for him.
+     */
+    private fun whatsapp(name: String, invoke: Invoke): String? {
+        val wanted = name.trim()
+        if (wanted.length < 2) return null
+        if (getPermissionState("contacts") != PermissionState.GRANTED) {
+            asking = wanted
+            askingWhatsapp = true
+            waiting = true
+            requestPermissionForAlias("contacts", invoke, "contactsAnswered")
+            return null
+        }
+        return openWhatsapp(wanted)
+    }
+
+    private fun openWhatsapp(name: String): String {
+        val ar = arabicUi()
+        val found = matches(name)
+        when {
+            found.isEmpty() -> return if (ar) "\u0645\u0641\u064a\u0634 \u062d\u062f \u0627\u0633\u0645\u0647 \u00ab$name\u00bb \u0641\u064a \u062c\u0647\u0627\u062a \u0627\u0644\u0627\u062a\u0635\u0627\u0644." else "Nobody called $name is in your contacts."
+            found.size > 1 -> {
+                val names = found.map { it.first }.distinct().take(3)
+                return if (ar) "\u0641\u064a\u0647 \u0623\u0643\u062a\u0631 \u0645\u0646 \u0648\u0627\u062d\u062f: ${names.joinToString("\u060c ")}. \u0642\u0648\u0644 \u0627\u0644\u0627\u0633\u0645 \u0643\u0627\u0645\u0644."
+                else "More than one: ${names.joinToString(", ")}. Say the full name."
+            }
+        }
+        val (who, number) = found.first()
+        // wa.me wants the number with its country code. A contact saved the local way ("0101...")
+        // would open nothing, so the phone's own converter is asked first, and its answer wins.
+        val iso = try {
+            val tm = activity.getSystemService(Context.TELEPHONY_SERVICE) as? android.telephony.TelephonyManager
+            (tm?.simCountryIso?.ifEmpty { null } ?: tm?.networkCountryIso?.ifEmpty { null }
+                ?: activity.resources.configuration.locales.get(0).country).uppercase(Locale.ROOT)
+        } catch (_: Exception) {
+            "EG"
+        }
+        val e164 = try { android.telephony.PhoneNumberUtils.formatNumberToE164(number, iso) } catch (_: Exception) { null }
+        val digits = (e164 ?: number).filter { it.isDigit() }
+        if (digits.length < 7) return if (ar) "\u0631\u0642\u0645 $who \u0645\u0634 \u0635\u0627\u0644\u062d \u0644\u0644\u0648\u0627\u062a\u0633\u0627\u0628." else "The number saved for $who does not look like a phone number."
+        if (activity.packageManager.getLaunchIntentForPackage("com.whatsapp") == null)
+            return if (ar) "\u0627\u0644\u0648\u0627\u062a\u0633\u0627\u0628 \u0645\u0634 \u0645\u062a\u062b\u0628\u062a \u0639\u0644\u0649 \u0627\u0644\u0645\u0648\u0628\u0627\u064a\u0644." else "WhatsApp is not installed on this phone."
+        return try {
+            go(Intent(Intent.ACTION_VIEW, Uri.parse("https://wa.me/$digits")).setPackage("com.whatsapp"))
+            if (ar) "\u0641\u062a\u062d\u062a\u0644\u0643 \u0645\u062d\u0627\u062f\u062b\u0629 $who \u0639\u0644\u0649 \u0627\u0644\u0648\u0627\u062a\u0633\u0627\u0628\u060c \u0627\u0643\u062a\u0628 \u0627\u0644\u0644\u064a \u0639\u0627\u064a\u0632\u0647 \u0648\u0627\u0628\u0639\u062a." else "I opened $who on WhatsApp - type it and send."
+        } catch (_: ActivityNotFoundException) {
+            if (ar) "\u0645\u0642\u062f\u0631\u062a\u0634 \u0623\u0641\u062a\u062d \u0627\u0644\u0648\u0627\u062a\u0633\u0627\u0628." else "I couldn't open WhatsApp."
+        }
+    }
+
+    /** Every contact whose name is that one, with the number saved for them. */
+    private fun matches(name: String): List<Pair<String, String>> {
+        val uri = ContactsContract.CommonDataKinds.Phone.CONTENT_URI
+        val cols = arrayOf(ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME, ContactsContract.CommonDataKinds.Phone.NUMBER)
+        val hits = LinkedHashMap<String, String>()
+        try {
+            activity.contentResolver.query(uri, cols, null, null, "${ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME} ASC")?.use { c ->
+                val nameAt = c.getColumnIndexOrThrow(cols[0])
+                val numberAt = c.getColumnIndexOrThrow(cols[1])
+                while (c.moveToNext() && hits.size < 25) {
+                    val who = c.getString(nameAt)?.trim() ?: continue
+                    val number = c.getString(numberAt)?.trim() ?: continue
+                    if (same(who, name) && !hits.containsKey(who)) hits[who] = number
+                }
+            }
+        } catch (_: SecurityException) {
+            return emptyList()
+        }
+        return hits.map { it.key to it.value }
     }
 
     /** One match dials. Two say who they are. None says so. */
