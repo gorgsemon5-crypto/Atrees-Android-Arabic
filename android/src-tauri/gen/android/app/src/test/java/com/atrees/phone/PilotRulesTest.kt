@@ -103,11 +103,26 @@ class PilotRulesTest {
     }
 
     @Test fun aPlainFirstAppNeedsNoAi() {
-        val apps = listOf("Instagram", "YouTube", "YouTube Music", "Camera", "Settings")
-        fun app(said: String) = PilotRules.firstApp(said, apps)
+        val apps = listOf(
+            AppNames.Hit("Instagram", "com.instagram.android"),
+            AppNames.Hit("YouTube", "com.google.android.youtube"),
+            AppNames.Hit("YouTube Music", "com.google.android.apps.youtube.music"),
+            AppNames.Hit("Camera", "camera"),
+            AppNames.Hit("Settings", "settings"),
+            AppNames.Hit("Termux", "com.termux"),
+        )
+        fun app(said: String) = PilotRules.firstApp(said, apps)?.label
         for (said in listOf("Open Instagram and open reels", "open instagram", "Please open Instagram, then go to reels", "launch Instagram app and like a post", "Instagram kholo aur reels dikhao", "Instagram खोलो")) assertEquals(said, "Instagram", app(said))
         assertEquals("YouTube Music", app("open YouTube Music and play a song"))
         for (said in listOf("open camera settings", "open the door", "like the post in Instagram", "open Instagrammer", "scroll down", "")) assertNull(said, app(said))
+        // The same request in the words he uses: the app opens with no AI, exactly as in English.
+        assertEquals("YouTube", app("افتح لي اليوتيوب"))
+        assertEquals("YouTube", app("يا عتريس افتح يوتيوب"))
+        assertEquals("YouTube", app("شغل اليوتيوب الإنجليزي"))
+        assertEquals("Termux", app("افتح تيرمكس"))
+        assertEquals("Instagram", app("افتح انستجرام"))
+        assertEquals("Camera", app("افتح الكاميرا"))
+        assertNull(app("افتح أى حاجة"))
     }
 
     @Test fun aSlowAiStillCounts() {
@@ -115,9 +130,13 @@ class PilotRulesTest {
     }
 
     @Test fun saysWhyNoAiAnswered() {
-        assertTrue("limit" in PilotRules.silent(429))
-        assertTrue("key" in PilotRules.silent(401))
-        assertTrue("Try again" in PilotRules.silent(503))
+        // Arabic, and each cause is its own sentence: the one he saw blamed the AIs for
+        // everything, including a phone with no key at all.
+        assertTrue("خلص" in PilotRules.silent(429))
+        assertTrue("مفتاح" in PilotRules.silent(401))
+        assertTrue("تاني" in PilotRules.silent(503))
+        assertTrue("مفتاح" in PilotRules.silent(PilotRules.NO_KEY))
+        assertTrue("النت" in PilotRules.silent(PilotRules.NO_NET))
     }
 
     @Test fun aResultMustBeOnTheScreen() {

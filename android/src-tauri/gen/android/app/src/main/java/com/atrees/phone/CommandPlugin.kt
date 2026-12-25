@@ -204,19 +204,22 @@ class CommandPlugin(private val activity: Activity) : Plugin(activity) {
 
     private fun torch(on: Boolean): String {
         val cameras = activity.getSystemService(Context.CAMERA_SERVICE) as CameraManager
-        val none = "This phone has no flashlight."
+        val ar = arabicUi()
+        val none = if (ar) "الموبايل ده مفيهوش كشاف." else "This phone has no flashlight."
         return try {
             val id = cameras.cameraIdList.firstOrNull { cameras.getCameraCharacteristics(it).get(CameraCharacteristics.FLASH_INFO_AVAILABLE) == true } ?: return none
             cameras.setTorchMode(id, on)
-            if (on) "Flashlight on." else "Flashlight off."
+            if (ar) (if (on) "الكشاف نور." else "الكشاف اتقفل.") else if (on) "Flashlight on." else "Flashlight off."
         } catch (_: Exception) {
-            "The camera is busy, so I can't switch the flashlight."
+            if (ar) "الكاميرا مشغولة، مش قادر أفتح الكشاف." else "The camera is busy, so I can't switch the flashlight."
         }
     }
 
     private fun battery(): String {
         val b = activity.getSystemService(Context.BATTERY_SERVICE) as BatteryManager
-        return "Your battery is at ${b.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)} percent${if (b.isCharging) ", and charging" else ""}."
+        val left = b.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)
+        return if (arabicUi()) "البطارية ${left} في المية${if (b.isCharging) "، وبتتشحن" else ""}."
+        else "Your battery is at $left percent${if (b.isCharging) ", and charging" else ""}."
     }
 
     /** Your music app plays it; without one that takes a search, YouTube shows it. */

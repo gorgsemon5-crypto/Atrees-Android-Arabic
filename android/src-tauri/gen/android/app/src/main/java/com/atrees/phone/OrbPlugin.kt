@@ -56,17 +56,29 @@ class OrbPlugin(private val activity: android.app.Activity) : Plugin(activity) {
     @Command
     fun ask(invoke: Invoke) {
         askNotifications()
+        var opened = false
         if (!allowed()) {
-            try {
-                activity.startActivity(
-                    Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:${activity.packageName}"))
-                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-                )
-            } catch (_: Exception) {
+            // Some phones have no per-app "appear on top" page, or hide it behind a different
+            // intent: the whole list, then the app's own page, are tried before giving up.
+            val tries = listOf(
+                Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:${activity.packageName}")),
+                Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION),
+                Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${activity.packageName}")),
+            )
+            for (intent in tries) {
+                val ok = runCatching {
+                    activity.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                    true
+                }.getOrDefault(false)
+                if (ok) {
+                    opened = true
+                    break
+                }
             }
         }
         val o = JSObject()
         o.put("canDraw", allowed())
+        o.put("opened", opened)
         invoke.resolve(o)
     }
 

@@ -11,6 +11,19 @@ export type Notes = {
 
 export const NOTES: Notes[] = [
   {
+    version: '1.0.20',
+    items: [
+      ['Arabic commands work the same as English ones', 'In Pilot, «افتح لي اليوتيوب» and «شغل تيرمكس» now take the same local road as "open youtube": the app opens with no AI in the middle, matched against the names actually installed on the phone.'],
+      ['The floating orb page responds', 'Every call that page makes was being refused by the app itself, so every tap did nothing. The orb, the Termux bridge, the site check and the command runner are all allowed again, and every tap now answers in Arabic instead of staying silent.'],
+      ['A failure says what actually went wrong', 'No key at all, no network, the provider refusing the key, the free limit used up, or the provider erroring: each one is its own Arabic sentence that says what to do next, instead of one English line that blamed the AIs for everything.'],
+    ],
+    itemsAr: [
+      ['الأوامر العربي بقت زي الإنجليزي', 'في البايلوت، «افتح لي اليوتيوب» و«شغل تيرمكس» بقوا ماشيين في نفس الطريق المحلي بتاع "open youtube": التطبيق بيفتح من غير أي ذكاء اصطناعي في النص، والاسم بيتطابق مع التطبيقات المتثبتة فعلاً على الموبايل.'],
+      ['صفحة الكورة العائمة بقت بتستجيب', 'كل نداء كانت الصفحة دي بتعمله كان مرفوض من التطبيق نفسه، فضغط أي حاجة كان بيطلع ولا كأنه حصل. الكورة وجسر Termux وفحص الموقع ومنفّذ الأوامر كلهم مسموحين تاني، وكل ضغطة بقت بترد بالعربي بدل ما تسكت.'],
+      ['والفشل بيقول السبب الحقيقي', 'مفيش مفتاح خالص، ولا النت واصل، ولا المزود رافض المفتاح، ولا الحد المجاني خلص، ولا المزود رد بخطأ: كل واحدة بقت جملة عربي لوحدها بتقولك تعمل إيه، بدل سطر إنجليزي واحد يلوم الـAI على كل حاجة.'],
+    ],
+  },
+  {
     version: '1.0.19',
     items: [
       ['A man does the talking, everywhere', 'The automatic voice is a man\'s on every path. The Egyptian neural voice speaks as Shakir, and when the phone\'s own voice has to speak instead it picks a man\'s Arabic voice. If the phone has no Arabic man\'s voice at all, it says so once in Arabic and speaks lower instead of quietly sounding like a woman.'],

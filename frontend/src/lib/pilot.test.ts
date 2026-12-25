@@ -25,11 +25,15 @@ it('hands the request and only cloud AIs to the phone', async () => {
   expect(native.calls[0]).toMatchObject(['plugin:ultronpilot|fly', { request: 'set an alarm' }]);
 });
 
-it('says what is missing', async () => {
+it('says what is missing, in Arabic', async () => {
   native.calls.length = 0;
-  expect(await fly('x', { ...link, nvidia: '' }, new AbortController().signal)).toContain('AI key');
-  expect(native.calls).toEqual([]);
   native.fail = true;
-  // The whole Pilot path is Arabic now: the test was still waiting for the English sentence.
+  // Accessibility off is the phone's own answer, and it comes back in Arabic.
   expect(await fly('x', link, new AbortController().signal)).toContain('مقفول');
+  native.fail = false;
+  native.calls.length = 0;
+  // No key at all still reaches the phone: opening the app he named needs no AI, and the
+  // phone decides what to say about the rest.
+  expect(await fly('x', { ...link, nvidia: '' }, new AbortController().signal)).toBe('Alarm set.');
+  expect(native.calls[0][0]).toBe('plugin:ultronpilot|fly');
 });

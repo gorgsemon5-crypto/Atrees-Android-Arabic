@@ -35,13 +35,18 @@ export const orbStatus = (): Promise<OrbStatus> =>
     ? invoke<OrbStatus>('plugin:atreesorb|status').catch(() => ({ canDraw: false, running: false, state: 'idle' }))
     : Promise.resolve({ canDraw: false, running: false, state: 'idle' });
 
-/** Opens the screen where he allows عتريس to appear over other apps. */
-export const askOrb = (): Promise<boolean> =>
+/**
+ * Opens the screen where he allows عتريس to appear over other apps.
+ * `opened` says whether Android actually showed that screen, so the page can tell him what to
+ * do instead of leaving a tap with no answer at all.
+ */
+export type OrbAnswer = { canDraw: boolean; opened: boolean };
+export const askOrb = (): Promise<OrbAnswer> =>
   phone()
-    ? invoke<{ canDraw: boolean }>('plugin:atreesorb|ask')
-        .then((r) => r.canDraw)
-        .catch(() => false)
-    : Promise.resolve(false);
+    ? invoke<{ canDraw: boolean; opened?: boolean }>('plugin:atreesorb|ask')
+        .then((r) => ({ canDraw: r.canDraw, opened: r.opened !== false }))
+        .catch(() => ({ canDraw: false, opened: false }))
+    : Promise.resolve({ canDraw: false, opened: false });
 
 /** Shows the orb. Resolves to whether it is actually on screen. */
 export const showOrb = (): Promise<boolean> =>

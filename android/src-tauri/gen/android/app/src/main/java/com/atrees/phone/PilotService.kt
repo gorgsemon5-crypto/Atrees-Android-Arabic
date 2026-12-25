@@ -103,10 +103,21 @@ class PilotService : AccessibilityService() {
         var same = 0
         var doubted = false
         // The app named first needs no AI to find it, and a slow one makes you wait.
-        PilotRules.firstApp(request, apps().map { it.first })?.let { app ->
-            show("بفتح $app", listOf("إيقاف"))
-            did.add("open \"$app\" -> ${open(app, "")}")
+        // Arabic names are matched the way the command path matches them, so «افتح يوتيوب»
+        // takes the same road as "open youtube" instead of asking an AI.
+        var opened = ""
+        val installed = apps().map { AppNames.Hit(it.first, it.second) }
+        PilotRules.firstApp(request, installed)?.let { hit ->
+            show("بفتح ${hit.label}", listOf("إيقاف"))
+            did.add("open \"${hit.label}\" -> ${open(hit.label, "")}")
+            opened = hit.label
             settle()
+        }
+        // No AI configured at all: say so in Arabic and name what still works, instead of
+        // blaming the AIs for a key he never put in.
+        if (routes.isEmpty()) {
+            return if (opened.isEmpty()) PilotRules.silent(PilotRules.NO_KEY)
+            else "فتحت $opened. باقي الطلب محتاج مفتاح ذكاء اصطناعي: الإعدادات ← الذكاء الاصطناعي والمفاتيح."
         }
         repeat(ROUNDS) {
             show("بشوف الشاشة", listOf("إيقاف"))
@@ -377,6 +388,7 @@ class PilotService : AccessibilityService() {
                 if (plain.isNotEmpty() && plain != "null") return@quickest plain
             } catch (_: Exception) {
                 // this one is busy or away: the next one answers
+                if (refused == 0) refused = PilotRules.NO_NET
             } finally {
                 c?.let { calls.remove(it); it.disconnect() }
             }

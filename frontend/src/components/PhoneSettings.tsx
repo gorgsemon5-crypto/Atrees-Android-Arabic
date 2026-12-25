@@ -486,20 +486,32 @@ function OrbSettings({ arabic }: { arabic: boolean }) {
     document.addEventListener('visibilitychange', back);
     return () => document.removeEventListener('visibilitychange', back);
   }, []);
+  // Every tap answers: a line under the card says what happened, so a refused call or a phone
+  // with no "appear on top" page is never a dead tap.
+  const [note, setNote] = useState('');
   const ask = async () => {
-    const ok = await askOrb();
+    // Wanted before asking, so coming back from Android having allowed it turns the orb on
+    // by itself instead of leaving the switch off.
+    wantOrb(true);
+    setNote(L('Opening Android’s settings…', 'بفتح إعدادات أندرويد…'));
+    const answer = await askOrb();
     setStatus(await orbStatus());
-    if (ok) {
-      wantOrb(true);
+    if (answer.canDraw) {
       setOn(true);
-      await showOrb();
+      const shown = await showOrb();
+      setNote(shown ? '' : L('Android said yes, but would not show it. Try the switch again.', 'أندرويد وافق بس مش راضي يوريها. جرب المفتاح تاني.'));
+      return;
     }
+    setNote(answer.opened
+      ? L('Allow it on that screen, then come back: the orb turns on by itself.', 'اسمح لها في الشاشة دي وارجع: الكورة بتشتغل لوحدها.')
+      : L('Android would not open that screen. Open it yourself: Settings, Apps, Atrees, Appear on top.', 'أندرويد مفتحش الصفحة. افتحها انت: الإعدادات ← التطبيقات ← عتريس ← الظهور فوق التطبيقات.'));
   };
   const flip = async (want: boolean) => {
     if (!want) {
       wantOrb(false);
       setOn(false);
       await hideOrb();
+      setNote('');
       return;
     }
     if (!status?.canDraw) {
@@ -508,7 +520,8 @@ function OrbSettings({ arabic }: { arabic: boolean }) {
     }
     wantOrb(true);
     setOn(true);
-    await showOrb();
+    const shown = await showOrb();
+    setNote(shown ? '' : L('Android refused to show it. Allow it over other apps first.', 'أندرويد رفض يوريها. اسمح لها تظهر فوق التطبيقات الأول.'));
   };
   return (
     <>
@@ -526,6 +539,7 @@ function OrbSettings({ arabic }: { arabic: boolean }) {
           <Row name={L('Allow it over other apps', 'اسمحلها تظهر فوق التطبيقات')} now={L('Android owns this switch. Tap to open it', 'أندرويد هو اللي بيمسك المفتاح ده. دوس تفتحه')} onClick={() => void ask()} />
         </Card>
       )}
+      {note && <p className="jv-hint" role="status">{note}</p>}
       <p className="jv-hint">{L(
         'It only moves when you talk to it. It does not listen in the background, and it hides itself after a few quiet minutes.',
         'الكورة بتتحرك بس لما تكلمها. مش بتسمع في الخلفية، وبتختفي لوحدها بعد كام دقيقة هادية.',

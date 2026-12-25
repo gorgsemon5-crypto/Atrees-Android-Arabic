@@ -32,19 +32,61 @@ object PilotRules {
 
     private val OPEN = Regex("""^\W*(?:please |can you |could you )?(?:open|launch|start)(?: up)?(?: the| my)? (.+)$""", RegexOption.IGNORE_CASE)
     private val OPEN_HI = Regex("""^\W*(.+?)(?: app)? (?:kholo|khol do|kholiye|open karo|open kar do|खोलो|खोल दो|खोलिए)(.*)$""", RegexOption.IGNORE_CASE)
+    /**
+     * The same request in the words he actually uses: «افتح لي اليوتيوب»، «شغل تيرمكس»،
+     * «يا عتريس افتح التطبيق». Without this the Arabic request went to an AI while the English
+     * one was answered here, so the same command worked in one language and not the other.
+     */
+    private val OPEN_AR = Regex(
+        """^\W*(?:يا\s*عتريس\s+)?(?:من\s+فضلك\s+|بعد\s+إذنك\s+)?(?:ممكن\s+)?(?:افتحلي|افتح\s+لي|افتح|شغللي|شغّل\s+لي|شغل\s+لي|شغّل|شغل|ابدأ|ابدا|هاتلي|هات|ادخل|روح\s+على|روح)\s+(?:لي\s+|لى\s+|على\s+)?(?:تطبيق\s+|برنامج\s+)?(.+)$""",
+    )
     private val NEXT = Regex("""^(?: app)?(?:\W*$|,? (?:and|then|aur|phir|और|फिर) |, )""", RegexOption.IGNORE_CASE)
+    /** Where the name of the app ends and the rest of the request begins. */
+    private val NEXT_SPLIT = Regex("""(?:\s*[،,]\s*|\s+(?:وبعدين|بعدين|ثم|و)\s+|\s+(?:and then|then|and)\s+)""", RegexOption.IGNORE_CASE)
+    private val ARABIC = Regex("[\\u0600-\\u06FF]")
 
-    /** "Open Instagram and ...": the app of [apps] to open before any AI is asked, or null when it isn't that plain. */
-    fun firstApp(request: String, apps: List<String>): String? {
-        val said = OPEN.find(request.trim())?.groupValues?.get(1) ?: OPEN_HI.find(request.trim())?.let { it.groupValues[1] + it.groupValues[2] } ?: return null
-        return apps.filter { said.startsWith(it, ignoreCase = true) && NEXT.containsMatchIn(said.substring(it.length)) }.maxByOrNull { it.length }
+    /** The app name inside an open request, in English, Hindi or Arabic, or null when it isn't one. */
+    fun openName(request: String): String? {
+        val t = request.trim()
+        OPEN.find(t)?.let { return it.groupValues[1].trim() }
+        OPEN_HI.find(t)?.let { return (it.groupValues[1] + it.groupValues[2]).trim() }
+        OPEN_AR.find(t)?.let { return it.groupValues[1].trim() }
+        return null
     }
 
-    /** Why no AI answered, from the last code one of them sent. */
-    fun silent(code: Int): String = when (code) {
-        429, 402 -> "My AI's limit is used up for now. Try again later, or add another free key in Settings, AI and keys."
-        401, 403 -> "My AI key wasn't accepted. Please check it in Settings, AI and keys."
-        else -> "None of my AIs answered. Try again in a moment."
+    /**
+     * "Open Instagram and ...": the app to open before any AI is asked, or null when it isn't
+     * that plain. Arabic names are matched the way the command path matches them, so
+     * «اليوتيوب» and «تيرمكس» find the Latin labels they belong to.
+     */
+    fun firstApp(request: String, apps: List<AppNames.Hit>): AppNames.Hit? {
+        val said = openName(request) ?: return null
+        apps.filter { said.startsWith(it.label, ignoreCase = true) && NEXT.containsMatchIn(said.substring(it.label.length)) }
+            .maxByOrNull { it.label.length }?.let { return it }
+        val name = said.split(NEXT_SPLIT).firstOrNull()?.trim().orEmpty()
+        if (name.isEmpty()) return null
+        AppNames.find(name, apps)?.let { return it }
+        // «اليوتيوب الإنجليزي»: the app, then a word about it. Only for Arabic, where the name
+        // carries its ال and a describing word after it.
+        if (!ARABIC.containsMatchIn(name)) return null
+        val first = name.split(Regex("\\s+")).firstOrNull()?.trim().orEmpty()
+        return if (first.isNotEmpty() && first != name) AppNames.find(first, apps) else null
+    }
+
+    /** No provider configured at all, as opposed to one that failed. */
+    const val NO_KEY = -2
+    /** Every provider was unreachable: the network, not the key. */
+    const val NO_NET = -1
+
+    /** Why no AI answered, in Arabic, naming the cause he can act on. */
+    fun silent(code: Int): String = when {
+        code == NO_KEY -> "مفيش مفتاح ذكاء اصطناعي متسجل، والخطوة دي محتاجة واحد. حط مفتاح مجاني من الإعدادات ← الذكاء الاصطناعي والمفاتيح. الأوامر اللي زي «افتح يوتيوب» مبتاخدش مفتاح وبتشتغل من غيره."
+        code == NO_NET -> "النت مش واصل لأي مزود ذكاء اصطناعي. اتأكد من الاتصال وجرب تاني."
+        code == 429 || code == 402 -> "المزود المجاني خلص حدّه (أو الكوتة اليومية). جرب بعد شوية، أو ضيف مفتاح مجاني تاني من الإعدادات ← الذكاء الاصطناعي والمفاتيح."
+        code == 401 || code == 403 -> "المفتاح مش مقبول عند المزود. اتأكد منه في الإعدادات ← الذكاء الاصطناعي والمفاتيح."
+        code == 404 -> "عنوان المزود مش موجود. جرب مزود تاني من الإعدادات ← الذكاء الاصطناعي والمفاتيح."
+        code > 0 -> "المزود رد بخطأ $code ومقالش حاجة. جرب تاني، أو جرب مزود تاني من الإعدادات."
+        else -> "مفيش مزود رد. جرب تاني بعد لحظة."
     }
 
     private val RESULT = Regex("""(?:=|\b(?:is|equals|shows?))\s*(-?\d[\d,.]*)""", RegexOption.IGNORE_CASE)

@@ -1,7 +1,18 @@
 {
   "$schema": "../gen/schemas/mobile-schema.json",
   "identifier": "default",
-  "description": "The Ultron HUD: core APIs and the phone own plugins",
+  "description": "The Atrees HUD: core APIs and the phone's own plugins. Every plugin the page calls must be listed here by its registered name, or the call is refused and nothing happens on the phone - which is what the floating orb and the Termux bridge were doing after the rename.",
   "windows": ["main"],
-  "permissions": ["core:default", "ultronvoice:default", "ultronbrain:default", "ultronpilot:default", "ultroncommand:default", "ultronupdate:default"]
+  "permissions": [
+    "core:default",
+    "ultronvoice:default",
+    "ultronbrain:default",
+    "ultronpilot:default",
+    "ultroncommand:default",
+    "ultronupdate:default",
+    "atreesorb:default",
+    "atreestermux:default",
+    "atreessite:default",
+    "atreesrunner:default"
+  ]
 }

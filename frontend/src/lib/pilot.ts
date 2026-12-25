@@ -16,14 +16,18 @@ export const pilotRoutes = (link: PhoneLink, pc = pcKeys()) =>
 
 /** Does the request; resolves to what Ultron says at the end. */
 export async function fly(request: string, link: PhoneLink, signal: AbortSignal): Promise<string> {
+  // No early return when there is no key: opening the app he named needs no AI at all, and
+  // the phone answers in Arabic about the rest. Stopping here made an Arabic command look
+  // like a failure even when the app could have been opened.
   const ways = pilotRoutes(link);
-  if (!ways.length) return 'Pilot needs an AI key. Add a free one in Settings.';
   const halt = () => void invoke('plugin:ultronpilot|halt').catch(() => undefined);
   signal.addEventListener('abort', halt);
   try {
     return (await invoke<{ said: string }>('plugin:ultronpilot|fly', { request, routes: ways })).said;
   } catch (e) {
-    return errorText(e) === 'off' ? 'الوصول مقفول في إعدادات أندرويد. افتح الإعدادات وشغّل «عتريس».' : 'مش عارف أبدأ. اتأكد من مفتاح الذكاء الاصطناعي في الإعدادات.';
+    return errorText(e) === 'off'
+      ? 'الوصول مقفول في إعدادات أندرويد. افتح الإعدادات وشغّل «عتريس».'
+      : 'مش قادر أشتغل جوه التطبيقات دلوقتي. اتأكد إن «عتريس» شغال في إعدادات الوصول، وجرب تاني.';
   } finally {
     signal.removeEventListener('abort', halt);
   }
