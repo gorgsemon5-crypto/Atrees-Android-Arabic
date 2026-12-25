@@ -1232,6 +1232,7 @@ export function UltronPage() {
       }
       // Phone without the PC: each of its brains in turn, until one answers.
       const reasons: string[] = [];
+      let cutOff = false;
       for (const route of alone) {
         setLocal(route.name === 'Gemma');
         try {
@@ -1245,10 +1246,17 @@ export function UltronPage() {
           reasons.push(s.lang === 'ar-EG' ? `${route.name} مردّش.` : `${route.name} had no answer.`);
         } catch (e) {
           if (runId !== runIdRef.current) return;
-          if (full) break; // never splice a reply from two models
+          if (full) {
+            cutOff = true; // a half answer is worse than a short one when nobody says it stopped
+            break; // never splice a reply from two models
+          }
           reasons.push(why(route.name, e, s.lang === 'ar-EG'));
         }
       }
+      if (cutOff)
+        setLog((l) => [...l, { role: 'system', text: s.lang === 'ar-EG'
+          ? 'الاتصال قطع والرد ناقص.'
+          : 'The connection dropped; the answer is cut short.' }]);
       if (image && reasons.length && !loadLink().google)
         reasons.push(s.lang === 'ar-EG'
           ? 'مفتاح Google المجاني بيساعد في الصور: الإعدادات، الذكاء الاصطناعي والمفاتيح.'
