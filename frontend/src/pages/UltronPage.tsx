@@ -777,6 +777,7 @@ export function UltronPage() {
     let final = '';
     let interim = '';
     let failed = false;
+    let triedBase = false; // the phone may know Arabic without knowing ar-EG
     let retryMs = 0;
     let timer: number | undefined;
     let uttFrom = -1; // where this sentence starts in the mic ring buffer
@@ -844,6 +845,18 @@ export function UltronPage() {
       }
       if (e.error === 'network' && ++netErrRef.current < 3) {
         retryMs = 1000; // internet blip: retry the browser recognizer first
+        return;
+      }
+      // A phone with an Arabic recognizer but no Egyptian one reports the whole language
+      // as unsupported. Ask again for plain Arabic before giving up on the microphone.
+      if (e.error === 'language-not-supported' && !triedBase && settingsRef.current.lang.includes('-')) {
+        triedBase = true;
+        r.lang = settingsRef.current.lang.split('-')[0];
+        try {
+          r.start();
+        } catch {
+          /* it will fall through to the branch below on the next error */
+        }
         return;
       }
       if (['not-allowed', 'service-not-allowed', 'network', 'language-not-supported'].includes(e.error)) {
