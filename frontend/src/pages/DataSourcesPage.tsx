@@ -1,6 +1,7 @@
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { motion } from 'motion/react';
 import { useAppStore } from '../lib/store';
+import { pcIsArabic } from '../lib/pcLanguage';
 import {
   fetchManagedAgents,
   fetchAgentChannels,
@@ -2332,10 +2333,11 @@ export function DataSourcesPage() {
     }
   }, [activeTab, firstAgent, creatingAgent, ensureAgent]);
 
+  const L = (en: string, arabic: string) => (pcIsArabic() ? arabic : en);
   const tabs = [
-    { id: 'sources' as const, label: 'Data Sources', icon: Database },
-    { id: 'messaging' as const, label: 'Messaging Channels', icon: MessageSquare },
-    { id: 'memory' as const, label: 'Memory', icon: Brain },
+    { id: 'sources' as const, label: L('Data Sources', 'مصادر البيانات'), icon: Database },
+    { id: 'messaging' as const, label: L('Messaging Channels', 'قنوات الرسائل'), icon: MessageSquare },
+    { id: 'memory' as const, label: L('Memory', 'الذاكرة'), icon: Brain },
   ];
 
   return (
@@ -2343,10 +2345,11 @@ export function DataSourcesPage() {
       <div className="max-w-5xl mx-auto">
       <header className="mb-6">
         <h1 className="text-lg font-semibold" style={{ color: 'var(--color-text)' }}>
-          Data Sources, Channels &amp; Memory
+          {L('Data Sources, Channels & Memory', 'مصادر البيانات والقنوات والذاكرة')}
         </h1>
         <p className="text-sm mt-2 max-w-2xl" style={{ color: 'var(--color-text-secondary)' }}>
-          Connect personal data so the assistant can search across everything, and set up messaging channels to chat from your phone.
+          {L('Connect personal data so the assistant can search across everything, and set up messaging channels to chat from your phone.',
+               'اربط بياناتك عشان المساعد يدوّر في كل حاجة، وظبّط قنوات الرسائل عشان تتكلم معاه من الموبايل.')}
         </p>
       </header>
 
@@ -2388,7 +2391,7 @@ export function DataSourcesPage() {
           ) : creatingAgent ? (
             <div className="flex items-center gap-3 p-4 text-sm" style={{ color: 'var(--color-text-secondary)' }}>
               <Loader2 size={16} className="animate-spin" style={{ color: 'var(--color-accent)' }} />
-              Setting up your assistant...
+              {L('Setting up your assistant...', 'بنظبّط المساعد بتاعك...')}
             </div>
           ) : null
         )}
