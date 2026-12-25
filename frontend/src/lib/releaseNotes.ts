@@ -11,6 +11,21 @@ export type Notes = {
 
 export const NOTES: Notes[] = [
   {
+    version: '1.0.29',
+    items: [
+      ['Every wait now has a name', 'The numbers page says what you actually feel: how long after you stop talking until the first letter appears, how long until the first sound, and how long the whole reply took - each on its own line, with the unit written out.'],
+      ['It stops waiting for a brain that went quiet', 'A free AI that accepted the question and then said nothing held the answer for twenty seconds before the next one took over. Now it gets six seconds, then the next brain answers.'],
+      ['The camera no longer costs the turn', 'Before answering, the app waited up to ten seconds for a camera frame. It waits six hundred milliseconds now, and answers without the picture if the camera is slow.'],
+      ['It speaks sooner, and stops listening sooner', 'If no sentence has finished seven hundred milliseconds after the first words, the words so far are spoken instead of held back. And it decides you finished talking after half a second of silence instead of seven tenths.'],
+    ],
+    itemsAr: [
+      ['كل استنى بقى ليه اسم', 'صفحة الأرقام بقت تقول اللي إنت حاسسه بالظبط: بعد ما تسكت قد إيه لحد أول حرف يظهر، وقد إيه لحد أول صوت، والدورة كلها خدت قد إيه - كل واحدة في سطر لوحدها والوحدة مكتوبة.'],
+      ['بطل يستنى مخ سكت', 'أي ذكاء مجاني كان بياخد السؤال وبعدين يسكت، كان بيمسك الرد عشرين ثانية قبل ما اللي بعده يشتغل. بقى ست ثواني وبعدها المخ اللي بعده يرد.'],
+      ['الكاميرا بطلت تاخد وقت الدورة', 'قبل ما يرد كان بيستنى صورة من الكاميرا لحد عشر ثواني. بقى بيستنى ستمية مللي ثانية، ويرد من غير الصورة لو الكاميرا اتأخرت.'],
+      ['بيتكلم أسرع، وبيسكت عنك أسرع', 'لو مفيش جملة كاملة خلصت بعد سبعمية مللي ثانية من أول كلام، بيتكلم باللي موجود بدل ما يستنى. وبقى يعرف إنك خلصت كلامك بعد نص ثانية سكوت بدل سبعة من عشرة.'],
+    ],
+  },
+  {
     version: '1.0.27',
     items: [
       ['Your phone in numbers has its own page', 'It is a row of its own in About now, not a line inside the developer card. It opens to four lines with the unit written out: how long the app takes to open, how long after you stop talking until it answers, the frame rate, and how many frames were slow out of how many - in Arabic numerals like the rest of the app.'],
