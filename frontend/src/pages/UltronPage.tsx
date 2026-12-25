@@ -21,6 +21,7 @@ import { notesSeen, unseenNotes, type Notes } from '../lib/releaseNotes';
 import { weatherAnswer } from '../lib/weather';
 import { prayerAnswer, prayerLine } from '../lib/prayer';
 import { PhoneSettings, pageBefore, WhatsNew, type SettingsPage } from '../components/PhoneSettings';
+import { orbLevel, orbPhase, orbStatus, orbWanted, showOrb } from '../lib/orb';
 import { UpdateSheet, useUpdate } from '../components/PhoneUpdate';
 import { LinkQr, PhoneScan } from '../components/PhoneLink';
 import { PhoneSetup, type SetupStep } from '../components/PhoneSetup';
@@ -741,6 +742,13 @@ export function UltronPage() {
   const go = useCallback((p: Phase) => {
     phaseRef.current = p;
     setPhase(p);
+    orbPhase(p); // the orb over other apps, when he turned it on
+  }, []);
+
+  // He left the orb on: put it back without asking him again.
+  useEffect(() => {
+    if (!orbWanted()) return;
+    void orbStatus().then((s) => (s.canDraw ? showOrb() : undefined));
   }, []);
 
   const say = useCallback((line: Line) => setLog((l) => [...l.slice(-60), line]), []);
@@ -1753,6 +1761,7 @@ export function UltronPage() {
     let orbSince = 0;
     let lastT = 0;
     let lastPhase = '';
+    let lastLevelAt = 0;
     let raf = 0;
 
     const rms = (a: AnalyserNode | null) => {
@@ -1768,6 +1777,10 @@ export function UltronPage() {
       raf = requestAnimationFrame(frame);
       const p = phaseRef.current;
       const micLevel = rms(micAnalyserRef.current);
+      if (p === 'listening' && t - lastLevelAt > 90) {
+        lastLevelAt = t;
+        orbLevel(Math.min(1, micLevel * 9)); // the orb over other apps pulses with his voice
+      }
 
       if (p === 'listening' && recorderRef.current) {
         const v = vadRef.current;

@@ -428,6 +428,58 @@ class PilotService : AccessibilityService() {
         bar = null
     }
 
+    // ---------------------------------------------------------------- the orb
+    // Pilot already owns a window over other apps, so when Pilot is on the orb rides on it:
+    // no "appear on top" permission and no second foreground notification.
+    private var orbView: OrbView? = null
+    private var orbLp: WindowManager.LayoutParams? = null
+
+    fun orbShow() = main.post {
+        if (orbView != null) return@post
+        val d = resources.displayMetrics.density
+        val size = (64 * d).toInt()
+        val view = OrbView(this)
+        val p = WindowManager.LayoutParams(size, size, WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS, PixelFormat.TRANSLUCENT)
+        p.gravity = Gravity.TOP or Gravity.END
+        p.x = (12 * d).toInt()
+        p.y = (90 * d).toInt()
+        view.onTap = {
+            packageManager.getLaunchIntentForPackage(packageName)?.let {
+                it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
+                startActivity(it)
+            }
+        }
+        view.onLongPress = { orbHide() }
+        view.onDrag = { dx, dy ->
+            p.x = kotlin.math.max(0, (p.x - dx).toInt())
+            p.y = kotlin.math.max(0, (p.y + dy).toInt())
+            try { getSystemService(WindowManager::class.java).updateViewLayout(view, p) } catch (_: Exception) {}
+        }
+        try {
+            getSystemService(WindowManager::class.java).addView(view, p)
+            orbView = view
+            orbLp = p
+        } catch (_: Exception) {}
+    }
+
+    fun orbHide() = main.post {
+        orbView?.let { try { getSystemService(WindowManager::class.java).removeView(it) } catch (_: Exception) {} }
+        orbView = null
+        orbLp = null
+    }
+
+    fun orbState(s: String) = main.post {
+        orbView?.state = when (s) {
+            "listening" -> OrbView.State.LISTENING
+            "thinking" -> OrbView.State.THINKING
+            "speaking" -> OrbView.State.SPEAKING
+            else -> OrbView.State.IDLE
+        }
+    }
+
+    fun orbLevel(l: Float) = main.post { orbView?.level = l }
+
     companion object {
         const val ROUNDS = 25 // screens looked at per request
         private const val NO_APP = "no app called"

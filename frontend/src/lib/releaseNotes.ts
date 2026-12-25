@@ -11,6 +11,19 @@ export type Notes = {
 
 export const NOTES: Notes[] = [
   {
+    version: '1.0.13',
+    items: [
+      ['A small orb that stays with you', 'Turn it on in Settings and a 64dp red orb sits over your other apps: idle, listening, thinking and speaking, and it moves with your voice while you talk. Drag it where you like, tap it to come back to Atrees, hold it to close it. It hides itself after three quiet minutes.'],
+      ['It asks for nothing it does not need', 'With Pilot on, the orb draws on Pilot\'s own window, so it needs no permission at all. With Pilot off it uses Android\'s "appear on top" switch, which only you can turn on, and the small notification Android requires for it.'],
+      ['It never listens by itself', 'The orb is a face, not an ear. It only changes when you talk to it, and it starts nothing on its own.'],
+    ],
+    itemsAr: [
+      ['كورة صغيرة تفضل معاك', 'شغّلها من الإعدادات، وتلاقي كورة حمرا 64 على شاشتك فوق أي تطبيق: هادية، بتسمع، بتفكر، وبتتكلم - وبتتحرك مع صوتك وانت بتتكلم. اسحبها مكان ما تحب، دوس عليها ترجع لعتريس، وامسكها شوية تقفلها. وبتختفي لوحدها بعد تلات دقايق هادية.'],
+      ['مش بتطلب صلاحية زيادة', 'لو Pilot شغال، الكورة بترسم على نافذة Pilot نفسها، يعني مش محتاجة أي صلاحية. ولو Pilot مقفول، بتستخدم مفتاح «الظهور فوق التطبيقات» بتاع أندرويد، اللي انت بس اللي بتفتحه، والإشعار الصغير اللي أندرويد بيفرضه.'],
+      ['عمرها ما بتسمع لوحدها', 'الكورة وش، مش ودن. بتتغير بس لما تكلمها، ومبتعملش أي حاجة من نفسها.'],
+    ],
+  },
+  {
     version: '1.0.12',
     items: [
       ['It opens the apps you actually have', 'Say the Arabic name - واتساب، تيك توك، فيسبوك، انستجرام، تلجرام، يوتيوب، سناب، خرايط، كاميرا - and it opens it, even when the app is stored under a Latin name. One letter off still works.'],
