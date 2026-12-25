@@ -22,6 +22,10 @@ vi.mock('../lib/analytics', () => ({
 
 import { OptInModal } from './OptInModal';
 
+// The dialog reads in Arabic by default like the rest of the app; these tests
+// keep checking the English wording they know.
+vi.stubGlobal('localStorage', { getItem: (k: string) => (k === 'atrees.pc.lang' ? 'en' : null) });
+
 beforeEach(() => {
   mocks.joined = false;
   vi.clearAllMocks();
