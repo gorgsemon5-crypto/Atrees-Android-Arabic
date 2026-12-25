@@ -51,6 +51,28 @@ class NeuralOrbView(context: Context) : GLSurfaceView(context) {
         renderMode = RENDERMODE_CONTINUOUSLY
     }
 
+    /**
+     * A low-RAM phone cannot fill a wide screen with a multi-pass shader and keep up: the same
+     * orb is drawn into a smaller buffer and scaled up. On a glowing particle cloud that is
+     * invisible, and it is a quarter of the pixels to shade.
+     */
+    private val fillScale: Float by lazy {
+        val am = context.getSystemService(Context.ACTIVITY_SERVICE) as android.app.ActivityManager
+        if (am.isLowRamDevice) 0.55f else 0.8f
+    }
+
+    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
+        super.onSizeChanged(w, h, oldw, oldh)
+        if (w > 0 && h > 0) holder.setFixedSize((w * fillScale).toInt().coerceAtLeast(8), (h * fillScale).toInt().coerceAtLeast(8))
+    }
+
+    override fun onWindowVisibilityChanged(visibility: Int) {
+        super.onWindowVisibilityChanged(visibility)
+        // Another app in front, the screen locked, or the window hidden: draw nothing at all
+        // until it is back, instead of burning the battery behind something else.
+        renderMode = if (visibility == android.view.View.VISIBLE) RENDERMODE_CONTINUOUSLY else RENDERMODE_WHEN_DIRTY
+    }
+
     fun setPhase(phase: Phase) = queueEvent { renderer.phase = phase }
 
     /** His voice while he talks, 0..1. */
@@ -181,9 +203,16 @@ class NeuralOrbView(context: Context) : GLSurfaceView(context) {
             buildTargets()
         }
 
+        private var drawnAt = 0L
+
         override fun onDrawFrame(gl: GL10?) {
             if (!ready || size < 8) return
             val now = System.nanoTime()
+            // 30 frames a second while it only breathes or thinks, 60 while he is talking to it.
+            // Nothing on screen moves fast enough to need more, and this is the whole screen.
+            val minFrame = if (phase == Phase.IDLE || phase == Phase.THINKING) 32_000_000L else 15_000_000L
+            if (now - drawnAt < minFrame) return
+            drawnAt = now
             t = (now - t0) / 1e9f
             val dt = min(0.1f, max(0f, (now - lastFrame) / 1e9f))
             lastFrame = now

@@ -21,7 +21,7 @@ import { notesSeen, unseenNotes, type Notes } from '../lib/releaseNotes';
 import { weatherAnswer } from '../lib/weather';
 import { prayerAnswer, prayerLine } from '../lib/prayer';
 import { PhoneSettings, pageBefore, WhatsNew, type SettingsPage } from '../components/PhoneSettings';
-import { orbLevel, orbPhase, orbStatus, orbWanted, showOrb } from '../lib/orb';
+import { hideOrb, orbLevel, orbPhase, orbStatus, showOrb } from '../lib/orb';
 import { ASKING_AGAIN_AR, ASKING_AGAIN_EN, looksLikeRefusal } from '../lib/refusal';
 import { UpdateSheet, useUpdate } from '../components/PhoneUpdate';
 import { LinkQr, PhoneScan } from '../components/PhoneLink';
@@ -784,15 +784,28 @@ export function UltronPage() {
     return next;
   });
 
+  // The orb is the status: it comes up while there is work and goes away after it. There is
+  // nothing to switch on, so nothing in Settings switches it.
+  const orbTimer = useRef<number | null>(null);
   const go = useCallback((p: Phase) => {
     phaseRef.current = p;
     setPhase(p);
-    orbPhase(p); // the orb over other apps, when he turned it on
-  }, []);
-
-  // He left the orb on: put it back without asking him again.
-  useEffect(() => {
-    if (!orbWanted()) return;
+    orbPhase(p);
+    if (!onPhone()) return;
+    if (p === 'idle') {
+      if (!orbTimer.current) {
+        // a moment of quiet first, so a short pause between two sentences does not blink it
+        orbTimer.current = window.setTimeout(() => {
+          orbTimer.current = null;
+          void hideOrb();
+        }, 20000);
+      }
+      return;
+    }
+    if (orbTimer.current) {
+      clearTimeout(orbTimer.current);
+      orbTimer.current = null;
+    }
     void orbStatus().then((s) => (s.canDraw ? showOrb() : undefined));
   }, []);
 
@@ -2201,10 +2214,7 @@ export function UltronPage() {
             {/* remounted when the orb style changes: a canvas keeps its first context type */}
             <canvas key={`${settings.orb}${orbRun}`} ref={canvasRef} className="jv-canvas" />
           </button>
-          <div className="jv-status" role="status">
-            <span className="jv-dot" />
-            {statusText}
-          </div>
+
           <div className="jv-mode-pills">
             {!onPhone() && (
               <button

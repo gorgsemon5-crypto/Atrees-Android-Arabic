@@ -8,7 +8,6 @@ import type { Settings } from '../pages/UltronPage';
 import { OtherAi, PhoneLinkSettings } from './PhoneLink';
 import { GemmaStep, KeyStep, SETUP_CSS, useGemma } from './PhoneSetup';
 import { UpdateRow, type UpdateState } from './PhoneUpdate';
-import { askOrb, hideOrb, orbStatus, orbWanted, showOrb, wantOrb, type OrbStatus } from '../lib/orb';
 import { ALLOW_LINE, STORAGE_LINE, TEST_LINE, openTermux, openTermuxSettings, runInTermux, termuxStatus, type TermuxStatus } from '../lib/termux';
 
 /**
@@ -152,7 +151,8 @@ export function PhoneSettings(p: Props) {
               <Row icon={AudioLines} name={L('Voice and language', 'الصوت واللغة')} now={`${voiceName}, ${LANGS[s.lang]}`} onClick={() => go('voice')} />
               <Row icon={MessageSquareText} name={L('Conversation', 'طريقة الكلام')} now={ar ? `${s.replyStyle === 'short' ? 'ردود قصيرة' : 'ردود مفصلة'}${s.callMe ? `، بيناديك ${s.callMe}` : ''}` : `${s.replyStyle === 'short' ? 'Short' : 'Detailed'} replies${s.callMe ? `, calls you ${s.callMe}` : ''}`} onClick={() => go('talk')} />
               <Row icon={Palette} name={L('Look and theme', 'الشكل والألوان')} now={`${LOOKS.find(([l]) => l === lookOf(s))?.[1]}, ${s.accent === 'ultron' ? 'Atrees red' : p.accents[s.accent].label}`} onClick={() => go('look')} />
-              <Row icon={CircleDot} name={L('The floating orb', 'الكورة العائمة')} now={orbWanted() ? L('Over your other apps', 'فوق تطبيقاتك') : L('Off', 'مقفولة')} onClick={() => go('orb')} />
+
+
               <Row icon={Terminal} name={L('Termux', 'Termux')} now={L('Real work on the phone', 'شغل حقيقي على الموبايل')} onClick={() => go('termux')} />
             </Card>
             <Card>
@@ -282,7 +282,6 @@ export function PhoneSettings(p: Props) {
           </>
         )}
 
-        {page === 'orb' && <OrbSettings arabic={ar} />}
         {page === 'termux' && <TermuxSetup arabic={ar} />}
         {page === 'support' && <Support supporter={p.supporter} onKey={p.onKey} onSupport={p.onSupport} arabic={ar} />}
 
@@ -461,92 +460,6 @@ const CSS = `
 .jv-phone .ps .jv-swatches{flex-wrap:wrap;justify-content:flex-start;gap:12px}
 @media (prefers-reduced-motion:reduce){.jv-phone .jv-drawer.ps,.ps-page{animation:none}}
 `;
-
-/** The orb that stays over other apps: off until he turns it on, and Android owns the switch. */
-function OrbSettings({ arabic }: { arabic: boolean }) {
-  const L = (en: string, arabicText: string) => (arabic ? arabicText : en);
-  const [on, setOn] = useState(orbWanted());
-  const [status, setStatus] = useState<OrbStatus | null>(null);
-  useEffect(() => {
-    void orbStatus().then(setStatus);
-  }, [on]);
-  // Coming back from Android's "appear on top" screen: if he allowed it, the orb goes on by
-  // itself instead of leaving him to find the switch again.
-  useEffect(() => {
-    const back = () => {
-      if (document.visibilityState !== 'visible') return;
-      void orbStatus().then((st) => {
-        setStatus(st);
-        if (st.canDraw && orbWanted()) {
-          setOn(true);
-          void showOrb();
-        }
-      });
-    };
-    document.addEventListener('visibilitychange', back);
-    return () => document.removeEventListener('visibilitychange', back);
-  }, []);
-  // Every tap answers: a line under the card says what happened, so a refused call or a phone
-  // with no "appear on top" page is never a dead tap.
-  const [note, setNote] = useState('');
-  const ask = async () => {
-    // Wanted before asking, so coming back from Android having allowed it turns the orb on
-    // by itself instead of leaving the switch off.
-    wantOrb(true);
-    setNote(L('Opening Android’s settings…', 'بفتح إعدادات أندرويد…'));
-    const answer = await askOrb();
-    setStatus(await orbStatus());
-    if (answer.canDraw) {
-      setOn(true);
-      const shown = await showOrb();
-      setNote(shown ? '' : L('Android said yes, but would not show it. Try the switch again.', 'أندرويد وافق بس مش راضي يوريها. جرب المفتاح تاني.'));
-      return;
-    }
-    setNote(answer.opened
-      ? L('Allow it on that screen, then come back: the orb turns on by itself.', 'اسمح لها في الشاشة دي وارجع: الكورة بتشتغل لوحدها.')
-      : L('Android would not open that screen. Open it yourself: Settings, Apps, Atrees, Appear on top.', 'أندرويد مفتحش الصفحة. افتحها انت: الإعدادات ← التطبيقات ← عتريس ← الظهور فوق التطبيقات.'));
-  };
-  const flip = async (want: boolean) => {
-    if (!want) {
-      wantOrb(false);
-      setOn(false);
-      await hideOrb();
-      setNote('');
-      return;
-    }
-    if (!status?.canDraw) {
-      await ask();
-      return;
-    }
-    wantOrb(true);
-    setOn(true);
-    const shown = await showOrb();
-    setNote(shown ? '' : L('Android refused to show it. Allow it over other apps first.', 'أندرويد رفض يوريها. اسمح لها تظهر فوق التطبيقات الأول.'));
-  };
-  return (
-    <>
-      <Card>
-        <label className="ps-row">
-          <span>
-            <b>{L('Show the orb over other apps', 'ورّي الكورة فوق التطبيقات')}</b>
-            <small>{L('A small red orb stays on your screen while you use other apps. Tap it to open Atrees, hold it to close it.', 'كورة صغيرة حمرا تفضل على الشاشة وانت في أي تطبيق. دوس عليها تفتح عتريس، وامسكها شوية تقفلها.')}</small>
-          </span>
-          <input type="checkbox" checked={on && !!status?.canDraw} onChange={(e) => void flip(e.target.checked)} />
-        </label>
-      </Card>
-      {!status?.canDraw && (
-        <Card>
-          <Row name={L('Allow it over other apps', 'اسمحلها تظهر فوق التطبيقات')} now={L('Android owns this switch. Tap to open it', 'أندرويد هو اللي بيمسك المفتاح ده. دوس تفتحه')} onClick={() => void ask()} />
-        </Card>
-      )}
-      {note && <p className="jv-hint" role="status">{note}</p>}
-      <p className="jv-hint">{L(
-        'It only moves when you talk to it. It does not listen in the background, and it hides itself after a few quiet minutes.',
-        'الكورة بتتحرك بس لما تكلمها. مش بتسمع في الخلفية، وبتختفي لوحدها بعد كام دقيقة هادية.',
-      )}</p>
-    </>
-  );
-}
 
 /** Termux, step by step in his own dialect: install it, allow Atrees, try one command. */
 function TermuxSetup({ arabic }: { arabic: boolean }) {

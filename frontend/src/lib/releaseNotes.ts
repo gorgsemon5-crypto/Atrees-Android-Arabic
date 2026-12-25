@@ -11,6 +11,19 @@ export type Notes = {
 
 export const NOTES: Notes[] = [
   {
+    version: '1.0.24',
+    items: [
+      ['The orb is the status now', 'The strip that said «بيفكر» is gone. The orb itself comes up while Atrees is listening, thinking or speaking, in the app and over your other apps in Pilot, and goes away after twenty quiet seconds.'],
+      ['Nothing to switch on', 'The orb row in Settings is gone with it: there is no setting because there is nothing to set.'],
+      ['Lighter on the phone', 'The orb draws thirty frames a second while it only breathes or thinks instead of sixty, stops drawing completely when it is not on screen, and on a low-memory phone it is drawn into a smaller buffer and scaled up, which is invisible on a glowing cloud and a quarter of the work.'],
+    ],
+    itemsAr: [
+      ['الكورة بقت هي الحالة', 'الشريط اللي كان بيقول «بيفكر» اتشال. الكورة نفسها بتظهر وانت بتتكلم أو وهو بيفكر أو بيرد، جوه التطبيق وفوق تطبيقاتك في البايلوت، وبتختفي بعد عشرين ثانية هادية.'],
+      ['مفيش حاجة تتشغّل', 'وسطر الكورة في الإعدادات اتشال معاه: مفيش إعداد لأنه مفيش حاجة تتظبط.'],
+      ['وأخف على الموبايل', 'الكورة بترسم تلاتين فريم في الثانية وهي بتتنفس أو بتفكر بدل ستين، وبتوقف الرسم خالص لما متكونش على الشاشة، وعلى موبايل ذاكرته قليلة بتترسم في مساحة أصغر وتتكبر، وده مش باين على سحابة متوهجة وبيوفر تلات أرباع الشغل.'],
+    ],
+  },
+  {
     version: '1.0.23',
     items: [
       ['The app has its own face now', 'The hooded figure is gone from every size of the launcher icon, the round icon, the themed-icon layer, the favicon and the app logo. The mark is the red orb the app already shows: the same palette, on its near-black ground.'],
