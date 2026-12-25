@@ -1057,7 +1057,7 @@ export function UltronPage() {
         historyRef.current = [];
         replyRef.current = '';
         localStorage.setItem(FRESH_KEY, String(Date.now() / 1000));
-        say({ role: 'ultron', text: 'Fresh start.' });
+        say({ role: 'ultron', text: pcIsArabic() ? 'نبدأ من الأول.' : 'Fresh start.' });
         abortRef.current = null;
         return resume();
       }
@@ -1417,7 +1417,9 @@ export function UltronPage() {
       await handleHeard(text || '');
     } catch (e) {
       orbBeat('errorAt');
-      say({ role: 'system', text: `Didn't catch that: ${(e as Error).message}` });
+      say({ role: 'system', text: pcIsArabic()
+        ? `مسمعتش كويس: ${(e as Error).message}`
+        : `Didn't catch that: ${(e as Error).message}` });
       resume();
     }
   }, [go, handleHeard, orbBeat, resume, say, stopRecorder]);
@@ -1463,7 +1465,9 @@ export function UltronPage() {
       if (phaseRef.current === 'idle') resume();
     } catch (e) {
       orbBeat('errorAt');
-      say({ role: 'system', text: `Microphone unavailable: ${(e as Error).message}` });
+      say({ role: 'system', text: pcIsArabic()
+        ? `المايك مش شغال: ${(e as Error).message}. اتأكد إنك سمحت للتطبيق يستخدم المايك من إعدادات الأندرويد.`
+        : `Microphone unavailable: ${(e as Error).message}` });
     }
   }, [orbBeat, resume, say]);
 
