@@ -684,7 +684,7 @@ class NeuralOrbView(context: Context) : GLSurfaceView(context) {
         var rank = FloatArray(0)
         var bend = FloatArray(0)
         var dir = FloatArray(0)
-        val seedArr = FloatArray(nn)
+        val seed = FloatArray(nn)
         val jit = FloatArray(nn * 3)
         val sx = FloatArray(nn)
         val sy = FloatArray(nn)
@@ -732,7 +732,7 @@ class NeuralOrbView(context: Context) : GLSurfaceView(context) {
             rank = f { rnd.next() }
             bend = f { rnd.gauss() * 0.18f }
             dir = f { if (rnd.next() < 0.5f) 0f else 1f }
-            for (i in 0 until nn) seedArr[i] = rnd.next() * 6.2831855f
+            for (i in 0 until nn) seed[i] = rnd.next() * 6.2831855f
             for (i in 0 until nn * 3) jit[i] = rnd.gauss()
         }
     }
