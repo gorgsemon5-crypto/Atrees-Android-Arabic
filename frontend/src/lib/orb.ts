@@ -52,7 +52,7 @@ export const showOrb = (): Promise<boolean> =>
     : Promise.resolve(false);
 
 export const hideOrb = (): Promise<void> =>
-  phone() ? invoke('plugin:atreesorb|hide').catch(() => undefined) : Promise.resolve();
+  phone() ? invoke('plugin:atreesorb|hide').then(() => undefined, () => undefined) : Promise.resolve();
 
 /** What the orb shows while the app works. Silent if the orb is off or this is not the phone. */
 export const orbPhase = (phase: HudPhase): void => {
