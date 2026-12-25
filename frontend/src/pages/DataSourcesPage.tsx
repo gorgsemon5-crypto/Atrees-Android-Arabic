@@ -420,7 +420,7 @@ function UploadForm({ onDone }: { onDone?: () => void }) {
       <input
         value={title}
         onChange={(e) => setTitle(e.target.value)}
-        placeholder="Title (optional)"
+        placeholder={pcIsArabic() ? 'العنوان (اختياري)' : 'Title (optional)'}
         style={inputStyle}
       />
 
@@ -429,7 +429,7 @@ function UploadForm({ onDone }: { onDone?: () => void }) {
           <textarea
             value={content}
             onChange={(e) => setContent(e.target.value)}
-            placeholder="Paste your text here..."
+            placeholder={pcIsArabic() ? 'الصق النص بتاعك هنا…' : 'Paste your text here...'}
             rows={6}
             style={{
               ...inputStyle,
@@ -1438,7 +1438,7 @@ function SendBlueSection({
               border: '1px solid var(--color-border)',
               borderRadius: 4, cursor: 'pointer',
             }}
-          >Remove</button>
+          >{pcIsArabic() ? 'شيله' : 'Remove'}</button>
         </div>
         {health && (
           <div style={{
@@ -1446,7 +1446,9 @@ function SendBlueSection({
             padding: '8px 14px', fontSize: 11,
             color: 'var(--color-text-secondary)',
           }}>
-            Webhook: {health.webhook_registered ? 'registered' : 'not registered'}
+            {pcIsArabic() ? 'الويبهوك:' : 'Webhook:'} {health.webhook_registered
+              ? (pcIsArabic() ? 'متسجل' : 'registered')
+              : (pcIsArabic() ? 'مش متسجل' : 'not registered')}
             {health.phone_number && ` \u2022 ${health.phone_number}`}
           </div>
         )}
@@ -1494,9 +1496,9 @@ function SendBlueSection({
             Copy the "API Key" and "API Secret" from the credentials page and paste them below.
           </div>
           <input value={apiKey} onChange={(e) => setApiKey(e.target.value)}
-            placeholder="API Key" style={{ ...inputStyle, marginTop: 4 }} />
+            placeholder={pcIsArabic() ? 'مفتاح الـAPI' : 'API Key'} style={{ ...inputStyle, marginTop: 4 }} />
           <input value={apiSecret} onChange={(e) => setApiSecret(e.target.value)}
-            placeholder="API Secret" type="password" style={{ ...inputStyle, marginTop: 4 }} />
+            placeholder={pcIsArabic() ? 'سر الـAPI' : 'API Secret'} type="password" style={{ ...inputStyle, marginTop: 4 }} />
         </div>
       ),
       canAdvance: apiKey.trim() && apiSecret.trim(),
@@ -2253,7 +2255,7 @@ function MemorySection() {
           <textarea
             value={storeContent}
             onChange={(e) => setStoreContent(e.target.value)}
-            placeholder="Paste or type content here..."
+            placeholder={pcIsArabic() ? 'الصق أو اكتب المحتوى هنا…' : 'Paste or type content here...'}
             rows={4}
             className="w-full text-sm px-3 py-2 rounded-lg outline-none resize-y"
             style={{
