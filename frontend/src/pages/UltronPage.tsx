@@ -389,16 +389,26 @@ export function UltronPage() {
   useEffect(() => {
     if (!onPhone()) return;
     if (localStorage.getItem('ultron.voice.maleNoticed')) return;
-    void voiceReport().then((v) => {
-      if (!v.ready || v.male) return;
-      localStorage.setItem('ultron.voice.maleNoticed', '1');
-      setLog((l) => [...l, {
-        role: 'system',
-        text: v.arabic
-          ? 'مفيش صوت راجل عربي متثبت على الموبايل، فصوتي هيطلع أعمق شوية. عايز صوت راجل طبيعي؟ إعدادات الموبايل ← اللغة والإدخال ← تحويل النص إلى كلام ← إعدادات Google ← نزّل صوت عربي راجل واختاره.'
-          : 'مفيش أي صوت عربي متثبت على الموبايل. ثبّت صوت عربي من إعدادات تحويل النص إلى كلام، واختار صوت راجل، عشان أتكلم عربي بصوت راجل.',
-      }]);
-    }).catch(() => undefined);
+    let stopped = false;
+    // The phone's speech engine takes a moment to start; asking once at load can be too early,
+    // so it asks again for a few seconds rather than never saying it.
+    const ask = (n: number) => {
+      if (stopped) return;
+      void voiceReport().then((v) => {
+        if (stopped) return;
+        if (!v.ready && n < 20) return void setTimeout(() => ask(n + 1), 600);
+        if (v.male) return;
+        localStorage.setItem('ultron.voice.maleNoticed', '1');
+        setLog((l) => [...l, {
+          role: 'system',
+          text: v.arabic
+            ? 'مفيش صوت راجل عربي متثبت على الموبايل، فصوتي هيطلع أعمق شوية. عايز صوت راجل طبيعي؟ إعدادات الموبايل ← اللغة والإدخال ← تحويل النص إلى كلام ← إعدادات Google ← نزّل صوت عربي راجل واختاره.'
+            : 'مفيش أي صوت عربي متثبت على الموبايل. ثبّت صوت عربي من إعدادات تحويل النص إلى كلام، واختار صوت راجل، عشان أتكلم عربي بصوت راجل.',
+        }]);
+      }).catch(() => undefined);
+    };
+    ask(0);
+    return () => { stopped = true; };
   }, []);
 
   useEffect(() => {
