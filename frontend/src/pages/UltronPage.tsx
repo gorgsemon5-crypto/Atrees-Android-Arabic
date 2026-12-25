@@ -973,9 +973,16 @@ export function UltronPage() {
         (e) => {
           phoneEarsRef.current = false;
           go('idle');
-          setLog((l) => [...l, { role: 'system', text: settingsRef.current.lang === 'ar-EG'
-            ? `المايك مش شغال: ${(e as Error)?.message ?? e}`
-            : `Microphone: ${(e as Error)?.message ?? e}` }]);
+          const why = String((e as Error)?.message ?? e);
+          // The recogniser already tried the phone's own model and there is no Arabic pack
+          // on the device: say what to install instead of showing a plugin error code.
+          const noPack = /offline-speech-missing/.test(why);
+          const ar = settingsRef.current.lang === 'ar-EG';
+          setLog((l) => [...l, { role: 'system', text: noPack
+            ? (ar
+              ? 'مفيش نت، والموبايل مش لاقي حزمة عربي للسمع. نزّل العربية من إعدادات أندرويد ← الإدخال الصوتي (أو تحويل الصوت لنص) ← نزّل اللغات ← العربية، أو شغّل النت وجرّب تاني.'
+              : 'No network, and this phone has no Arabic pack for on-device speech. Install it in Android Settings → Voice input (speech-to-text) → Download languages → Arabic, or turn the network back on.')
+            : (ar ? `المايك مش شغال: ${why}` : `Microphone: ${why}`) }]);
         },
       );
       return;

@@ -11,6 +11,15 @@ export type Notes = {
 
 export const NOTES: Notes[] = [
   {
+    version: '1.0.11',
+    items: [
+      ['It hears you without internet', 'When the network is gone it now asks Android for on-device recognition instead of failing at once. If the phone has no Arabic pack, it tells you exactly where to install it.'],
+    ],
+    itemsAr: [
+      ['بيسمعك من غير نت', 'لو النت قطع، بقى يطلب من أندرويد إنه يسمع على الجهاز بدل ما يفشل على طول. ولو الموبايل مش فيه حزمة عربي، بيقولك تنزّلها منين بالظبط.'],
+    ],
+  },
+  {
     version: '1.0.10',
     items: [
       ['It answers in Arabic', 'The instructions it gets are written in Arabic now, and a sentence the recogniser wrote in Latin letters is treated as a misheard Arabic sentence, not as English.'],

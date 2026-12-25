@@ -67,7 +67,9 @@ class QrArgs {
 class VoicePlugin(private val activity: Activity) : Plugin(activity) {
     private var recognizer: SpeechRecognizer? = null
     private var pending: Invoke? = null // the listen call still waiting for a sentence
-    private var disconnects = 0 // error 11s in a row, without a sentence in between
+    private var disconnects = 0
+    /** The last attempt asked for on-device recognition: if it failed too, there is no pack. */
+    private var offlineTried = false
     private var tts: TextToSpeech? = null
     private var ttsReady = false
     private val chosen = ConcurrentHashMap<String, Voice>() // looked up once: a phone has hundreds of voices
@@ -137,13 +139,22 @@ class VoicePlugin(private val activity: Activity) : Plugin(activity) {
     private fun fail(invoke: Invoke, error: Int) {
         if (pending !== invoke) return
         pending = null
-        invoke.reject(if (error == SpeechRecognizer.ERROR_SERVER_DISCONNECTED) "Your phone's speech service isn't answering. Tap the core to try again." else "Speech recognizer error $error")
+        invoke.reject(
+            when {
+                // Both attempts failed with no network: the phone has no Arabic pack to fall
+                // back on. The app turns this code into one Arabic sentence that says so.
+                offlineTried && (error == SpeechRecognizer.ERROR_NETWORK || error == SpeechRecognizer.ERROR_NETWORK_TIMEOUT) -> "offline-speech-missing"
+                error == SpeechRecognizer.ERROR_SERVER_DISCONNECTED -> "Your phone's speech service isn't answering. Tap the core to try again."
+                else -> "Speech recognizer error $error"
+            },
+        )
     }
 
     // One recognizer, reused. Destroying and re-binding it for every sentence makes some
     // phones' recognition service drop the connection: error 11, ERROR_SERVER_DISCONNECTED.
-    private fun begin(invoke: Invoke, lang: String, fellBack: Boolean = false) {
+    private fun begin(invoke: Invoke, lang: String, fellBack: Boolean = false, offline: Boolean = false) {
         if (pending !== invoke) return // stopped or replaced while waiting to retry
+        offlineTried = offline
         val r = recognizer ?: SpeechRecognizer.createSpeechRecognizer(activity).also { recognizer = it }
         r.setRecognitionListener(object : RecognitionListener {
             override fun onResults(results: Bundle) {
@@ -166,6 +177,18 @@ class VoicePlugin(private val activity: Activity) : Plugin(activity) {
                             Handler(Looper.getMainLooper()).postDelayed({ begin(invoke, lang) }, 1_000L * disconnects)
                         } else {
                             disconnects = 0
+                            fail(invoke, error)
+                        }
+                    }
+                    // No network: the online model cannot answer, but the phone can still hear
+                    // him if it has an Arabic pack for on-device recognition. Ask it once that
+                    // way before telling him the microphone failed.
+                    SpeechRecognizer.ERROR_NETWORK, SpeechRecognizer.ERROR_NETWORK_TIMEOUT -> {
+                        if (!offline) {
+                            recognizer?.destroy()
+                            recognizer = null
+                            begin(invoke, lang, fellBack, true)
+                        } else {
                             fail(invoke, error)
                         }
                     }
@@ -202,7 +225,7 @@ class VoicePlugin(private val activity: Activity) : Plugin(activity) {
             putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_MINIMUM_LENGTH_MILLIS, 800L)
             // The online model hears an Egyptian accent far better than the offline one, and the
             // app already says so when there is no connection.
-            putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, false)
+            putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, offline)
             putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, activity.packageName)
             // Android 13 and newer: the words he actually uses, so they are not heard as something else.
             putStringArrayListExtra("android.speech.extra.BIASING_STRINGS", arrayListOf(
