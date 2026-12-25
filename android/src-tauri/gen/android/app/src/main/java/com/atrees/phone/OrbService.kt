@@ -63,7 +63,7 @@ class OrbService : Service() {
     }
 
     private lateinit var wm: WindowManager
-    private var orb: OrbView? = null
+    private var orb: NeuralOrbView? = null
     private var params: WindowManager.LayoutParams? = null
     private val main = Handler(Looper.getMainLooper())
     private val hideWhenIdle = Runnable { stopSelf() }
@@ -91,16 +91,18 @@ class OrbService : Service() {
             ACTION_STATE -> {
                 val s = intent.getStringExtra(EXTRA_STATE) ?: "idle"
                 currentState = s
-                orb?.state = when (s) {
-                    "listening" -> OrbView.State.LISTENING
-                    "thinking" -> OrbView.State.THINKING
-                    "speaking" -> OrbView.State.SPEAKING
-                    else -> OrbView.State.IDLE
-                }
+                orb?.setPhase(
+                    when (s) {
+                        "listening" -> NeuralOrbView.Phase.LISTENING
+                        "thinking" -> NeuralOrbView.Phase.THINKING
+                        "speaking" -> NeuralOrbView.Phase.SPEAKING
+                        else -> NeuralOrbView.Phase.IDLE
+                    },
+                )
                 touch()
             }
             ACTION_LEVEL -> {
-                orb?.level = intent.getFloatExtra(EXTRA_LEVEL, 0f)
+                orb?.setLevel(intent.getFloatExtra(EXTRA_LEVEL, 0f))
                 touch()
             }
         }
@@ -116,7 +118,7 @@ class OrbService : Service() {
     private fun show() {
         if (orb != null || !canDraw(this)) return
         val size = (64 * resources.displayMetrics.density).toInt()
-        val view = OrbView(this)
+        val view = NeuralOrbView(this)
         val lp = WindowManager.LayoutParams(
             size, size,
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
