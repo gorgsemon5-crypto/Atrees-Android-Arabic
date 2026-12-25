@@ -678,7 +678,7 @@ class NeuralOrbView(context: Context) : GLSurfaceView(context) {
     }
 
     /** The same web of 230 neurons the app builds, with the same seeded random stream. */
-    private class Web(seed: Int) {
+    private class Web(seedValue: Int) {
         val nn = 230
         val pos = FloatArray(nn * 3)
         var ne = 0
@@ -696,7 +696,7 @@ class NeuralOrbView(context: Context) : GLSurfaceView(context) {
         val flashN = FloatArray(nn)
 
         init {
-            val rnd = Rng(seed)
+            val rnd = Rng(seedValue)
             for (i in 0 until nn) {
                 val r = 0.25f + 0.72f * rnd.next().pow(0.6f)
                 val th = acos(rnd.next() * 2 - 1)
