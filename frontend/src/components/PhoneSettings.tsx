@@ -3,6 +3,7 @@ import { ArrowLeft, AudioLines, ChevronRight, CircleDot, CircleHelp, ExternalLin
 import { cloudNames, errorText, openKeyPage } from '../lib/brain';
 import type { PhoneLink } from '../lib/phone';
 import { NOTES, type Notes } from '../lib/releaseNotes';
+import { perfLine } from '../lib/perf';
 import type { License } from '../lib/license';
 import type { Settings } from '../pages/UltronPage';
 import { OtherAi, PhoneLinkSettings } from './PhoneLink';
@@ -291,6 +292,7 @@ export function PhoneSettings(p: Props) {
             <Card>
               <div className="ps-text">
                 <b>{L('Made by Youssef Hossam Ezzeldin', 'من تطوير يوسف حسام عزالدين')}</b>
+                <p>{L('This phone, measured', 'موبايلك بالأرقام')}: {perfLine(ar)}</p>
                 <p>{L('The Arabic edition of Atrees, built for Egyptian phones', 'النسخة العربية من عتريس، معمولة للموبايلات المصرية')}</p>
               </div>
             </Card>

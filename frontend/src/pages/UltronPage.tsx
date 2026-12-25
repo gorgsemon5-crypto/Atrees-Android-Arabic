@@ -22,6 +22,7 @@ import { weatherAnswer } from '../lib/weather';
 import { prayerAnswer, prayerLine } from '../lib/prayer';
 import { PhoneSettings, pageBefore, WhatsNew, type SettingsPage } from '../components/PhoneSettings';
 import { hideOrb, orbLevel, orbPhase, orbStatus, showOrb } from '../lib/orb';
+import { markAnswered, markFirstScreen, markHeard } from '../lib/perf';
 import { ASKING_AGAIN_AR, ASKING_AGAIN_EN, looksLikeRefusal } from '../lib/refusal';
 import { UpdateSheet, useUpdate } from '../components/PhoneUpdate';
 import { LinkQr, PhoneScan } from '../components/PhoneLink';
@@ -389,6 +390,11 @@ export function UltronPage() {
   // A phone's own Arabic voice is often a woman's. He asked for a man's voice everywhere, so
   // the phone lowers its own voice instead, and this says so once, with the way to install a
   // real Arabic man's voice, rather than letting him hear a woman and wonder why.
+  // The clock he actually waits on: from opening the app to the first screen he can use.
+  useEffect(() => {
+    markFirstScreen();
+  }, []);
+
   useEffect(() => {
     if (!onPhone()) return;
     if (localStorage.getItem('ultron.voice.maleNoticed')) return;
@@ -1095,6 +1101,7 @@ export function UltronPage() {
     (text: string, runId: number) =>
       new Promise<void>((resolve) => {
         if (runId !== runIdRef.current) return resolve();
+        markAnswered(); // the first sound of the answer
         const s = settingsRef.current;
         // Hindi needs a Hindi voice: an English one mangles it
         const hindi = isHindi(text);
@@ -1726,6 +1733,7 @@ export function UltronPage() {
   }, [interrupt, resume, startMic, stopMic]);
 
   const ask = (t: string) => {
+    markHeard(); // how long it takes to start answering, measured from here
     interrupt();
     void stopRecorder();
     void respond(t);

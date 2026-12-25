@@ -251,7 +251,8 @@ class CommandPlugin(private val activity: Activity) : Plugin(activity) {
             "location" to Settings.ACTION_LOCATION_SOURCE_SETTINGS, "notifications" to "android.settings.ALL_APPS_NOTIFICATION_SETTINGS",
             // Android will not let an app flip these itself, so the honest action is its own panel,
             // the same way Wi-Fi and Bluetooth already work here.
-            "dnd" to Settings.ACTION_ZEN_MODE_SETTINGS, "airplane" to Settings.ACTION_AIRPLANE_MODE_SETTINGS,
+            // the action Android actually answers to; there is no public constant for this one
+            "dnd" to "android.settings.ZEN_MODE_SETTINGS", "airplane" to Settings.ACTION_AIRPLANE_MODE_SETTINGS,
             "batterysaver" to Settings.ACTION_BATTERY_SAVER_SETTINGS,
         )
 
