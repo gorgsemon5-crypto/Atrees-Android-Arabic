@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Themed-icon silhouette: hood and microphone, the two shapes that make the
+     launcher icon recognisable when Android tints it to one colour. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#FFFFFFFF"
+        android:pathData="M54,20 C71,20 82,35 82,57 L82,88 L26,88 L26,57 C26,35 37,20 54,20 Z M54,30 C44,30 38,40 38,55 L38,64 L70,64 L70,55 C70,40 64,30 54,30 Z"
+        android:fillType="evenOdd" />
+    <path android:fillColor="#FFFFFFFF"
+        android:pathData="M46,58 L62,58 L62,74 A8,8 0 0 1 46,74 Z" />
+    <path android:fillColor="#FFFFFFFF"
+        android:pathData="M52,80 L56,80 L56,90 L52,90 Z" />
+</vector>
