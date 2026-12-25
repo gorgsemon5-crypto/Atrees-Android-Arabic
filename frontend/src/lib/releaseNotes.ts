@@ -11,6 +11,17 @@ export type Notes = {
 
 export const NOTES: Notes[] = [
   {
+    version: '1.0.9',
+    items: [
+      ['An icon that looks like the app', 'The hooded figure with its lit microphone is on the launcher now, and it stays clear at the smallest size your phone draws.'],
+      ['An opening screen worth the wait', 'The same figure, then his name under the app name, readable in one glance, and it still clears in a second and a half.'],
+    ],
+    itemsAr: [
+      ['أيقونة على قد التطبيق', 'الشبح بعينه الحمرا والمايك اللي قدامه بقى على الشاشة الرئيسية، ولسه واضح عند أصغر حجم بيرسمه الموبايل.'],
+      ['شاشة بداية تستاهل', 'نفس الصورة، وتحتها اسمك واضح من أول نظرة، ولسه بتقفل في ثانية ونص.'],
+    ],
+  },
+  {
     version: '1.0.8',
     items: [
       ['A voice that sounds Egyptian', 'Arabic is spoken by an Egyptian neural voice now instead of the phone reading it, and it is cached so a repeated sentence costs nothing.'],
