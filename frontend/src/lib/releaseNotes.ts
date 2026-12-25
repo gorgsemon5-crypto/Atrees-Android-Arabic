@@ -11,6 +11,23 @@ export type Notes = {
 
 export const NOTES: Notes[] = [
   {
+    version: '1.0.8',
+    items: [
+      ['A voice that sounds Egyptian', 'Arabic is spoken by an Egyptian neural voice now instead of the phone reading it, and it is cached so a repeated sentence costs nothing.'],
+      ['It hears you sooner', 'The sentence ends after less than a second of silence, and the recogniser expects the words you actually say: app names, الكشاف, البلوتوث, طنطا.'],
+      ['The weather is real', '«الجو عامل إيه في طنطا» comes from a live forecast, in one Egyptian sentence.'],
+      ['It sees your apps', 'Android was hiding the installed apps from it; opening any of them works now, including by the Arabic name.'],
+      ['It answers «عتريس جاهز»', 'Saying only the wake word no longer goes to the model, so it cannot invent a reply or call itself anything else.'],
+    ],
+    itemsAr: [
+      ['صوت مصري بجد', 'العربي بقى بيتنطق بصوت مصري طبيعي بدل صوت الموبايل، والجملة بتتخزن فلو اتكررت مبتكلفش حاجة.'],
+      ['بيسمعك أسرع', 'الجملة بتخلص بعد أقل من ثانية سكوت، والبرنامج بقى متوقع الكلمات اللي بتقولها فعلًا: أسماء التطبيقات، الكشاف، البلوتوث، طنطا.'],
+      ['الجو حقيقي', '«الجو عامل إيه في طنطا» بقى بيتجاب من توقعات حقيقية، في جملة مصرية واحدة.'],
+      ['بيشوف تطبيقاتك', 'أندرويد كان مخبّي التطبيقات المثبتة عنه؛ فتح أي تطبيق بقى شغال، وكمان باسمه العربي.'],
+      ['بيرد «عتريس جاهز»', 'لما تنادي عليه بس، مبقاش بيروح للموديل، فمش هيخترع رد ولا يسمّي نفسه حاجة تانية.'],
+    ],
+  },
+  {
     version: '1.0.7',
     items: [
       ['It opens', 'The app closed the moment it opened on a phone: the plugins were still being registered under the old package name. Fixed.'],
