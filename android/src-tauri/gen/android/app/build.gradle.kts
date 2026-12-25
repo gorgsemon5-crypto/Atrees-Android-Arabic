@@ -29,8 +29,16 @@ android {
         applicationId = "com.atrees.phone"
         minSdk = 24
         targetSdk = 36
-        versionCode = tauriProperties.getProperty("tauri.android.versionCode", "1").toInt()
+        // The build number is derived from the version name unless Tauri writes one, so it can
+        // never stay at 1 for every release again - a phone refuses an "update" that is not newer,
+        // and that is exactly what the in-app updater did until now. 1.0.16 -> 10016.
         versionName = tauriProperties.getProperty("tauri.android.versionName", "1.0")
+        versionCode = tauriProperties.getProperty("tauri.android.versionCode", "").toIntOrNull()
+            ?: versionName.split('.').let { parts ->
+                (parts.getOrNull(0)?.toIntOrNull() ?: 1) * 10_000 +
+                    (parts.getOrNull(1)?.toIntOrNull() ?: 0) * 100 +
+                    (parts.getOrNull(2)?.toIntOrNull() ?: 0)
+            }
     }
     signingConfigs {
         if (hasAtreesKeystore) {
