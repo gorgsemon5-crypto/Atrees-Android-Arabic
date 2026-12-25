@@ -701,35 +701,35 @@ export function SettingsPage() {
           </Section>
 
           {/* API Keys */}
-          <Section title="API Keys">
-            <SettingRow label="OpenAI" description="GPT-4, GPT-3.5, etc.">
+          <Section title={L('API Keys', 'مفاتيح الـ API')}>
+            <SettingRow label="OpenAI" description={L('GPT-4, GPT-3.5, etc.', 'موديلات GPT-4 وGPT-3.5 وغيرها')}>
               <ApiKeyInput keyName="OPENAI_API_KEY" placeholder="sk-..." />
             </SettingRow>
-            <SettingRow label="Anthropic" description="Claude models">
+            <SettingRow label="Anthropic" description={L('Claude models', 'موديلات Claude')}>
               <ApiKeyInput keyName="ANTHROPIC_API_KEY" placeholder="sk-ant-..." />
             </SettingRow>
-            <SettingRow label="Google" description="Gemini models">
+            <SettingRow label="Google" description={L('Gemini models', 'موديلات Gemini')}>
               <ApiKeyInput keyName="GEMINI_API_KEY" placeholder="AI..." />
             </SettingRow>
-            <SettingRow label="OpenRouter" description="Multi-provider routing">
+            <SettingRow label="OpenRouter" description={L('Multi-provider routing', 'توجيه بين أكتر من مزوّد')}>
               <ApiKeyInput keyName="OPENROUTER_API_KEY" placeholder="sk-or-..." />
             </SettingRow>
-            <SettingRow label="Atlas Cloud" description="Models routed through Atlas Cloud">
-              <ApiKeyInput keyName="ATLASCLOUD_API_KEY" placeholder="Atlas Cloud API key" />
+            <SettingRow label="Atlas Cloud" description={L('Models routed through Atlas Cloud', 'موديلات بتعدي من Atlas Cloud')}>
+              <ApiKeyInput keyName="ATLASCLOUD_API_KEY" placeholder={L('Atlas Cloud API key', 'مفتاح Atlas Cloud')} />
             </SettingRow>
           </Section>
 
           {/* Tools */}
-          <Section title="Tools">
-            <SettingRow label="Web Search" description="Tavily key for web search tool">
+          <Section title={L('Tools', 'الأدوات')}>
+            <SettingRow label={L('Web Search', 'البحث في الويب')} description={L('Tavily key for web search tool', 'مفتاح Tavily لأداة البحث في الويب')}>
               <ApiKeyInput keyName="TAVILY_API_KEY" placeholder="tvly-..." toolName="web_search" />
             </SettingRow>
           </Section>
 
           {/* Memory */}
-          <Section title="Memory">
+          <Section title={L('Memory', 'الذاكرة')}>
             <MemoryStatusRow status={memoryStatus} onRetry={() => { void refreshMemoryStatus(); }} />
-            <SettingRow label="Use memory context" description="Automatically inject relevant memories into conversations">
+            <SettingRow label={L('Use memory context', 'استخدم سياق الذاكرة')} description={L('Automatically inject relevant memories into conversations', 'بيضيف الذكريات المناسبة للمحادثة لوحده')}>
               <button
                 onClick={() => {
                   const next = !memoryEnabled;
@@ -751,7 +751,7 @@ export function SettingsPage() {
                 />
               </button>
             </SettingRow>
-            <SettingRow label="Memory backend" description="Which retrieval engine to use">
+            <SettingRow label={L('Memory backend', 'محرك الذاكرة')} description={L('Which retrieval engine to use', 'أنهي محرك استرجاع تستخدم')}>
               <select
                 value={memoryBackend}
                 onChange={(e) => {
@@ -773,7 +773,7 @@ export function SettingsPage() {
                 <option value="hybrid">hybrid</option>
               </select>
             </SettingRow>
-            <SettingRow label="Results to inject" description={`${memoryTopK}`}>
+            <SettingRow label={L('Results to inject', 'عدد النتائج المضافة')} description={`${memoryTopK}`}>
               <input
                 type="range"
                 min="1"
@@ -789,7 +789,7 @@ export function SettingsPage() {
                 className="w-32 cursor-pointer accent-[var(--color-accent)]"
               />
             </SettingRow>
-            <SettingRow label="Min relevance score" description={`${memoryMinScore}`}>
+            <SettingRow label={L('Min relevance score', 'أقل درجة صلة')} description={`${memoryMinScore}`}>
               <input
                 type="range"
                 min="0"
@@ -805,7 +805,7 @@ export function SettingsPage() {
                 className="w-32 cursor-pointer accent-[var(--color-accent)]"
               />
             </SettingRow>
-            <SettingRow label="Max context tokens" description={`${memoryMaxTokens}`}>
+            <SettingRow label={L('Max context tokens', 'أقصى توكنز للسياق')} description={`${memoryMaxTokens}`}>
               <input
                 type="range"
                 min="256"
@@ -824,8 +824,8 @@ export function SettingsPage() {
           </Section>
 
           {/* Model defaults */}
-          <Section title="Model Defaults">
-            <SettingRow label="Temperature" description={`${settings.temperature}`}>
+          <Section title={L('Model Defaults', 'إعدادات الموديل الافتراضية')}>
+            <SettingRow label={L('Temperature', 'درجة الإبداع (Temperature)')} description={`${settings.temperature}`}>
               <input
                 type="range"
                 min="0"
@@ -836,7 +836,7 @@ export function SettingsPage() {
                 className="w-32 cursor-pointer accent-[var(--color-accent)]"
               />
             </SettingRow>
-            <SettingRow label="Max tokens" description={`${settings.maxTokens}`}>
+            <SettingRow label={L('Max tokens', 'أقصى عدد توكنز')} description={`${settings.maxTokens}`}>
               <input
                 type="range"
                 min="256"
