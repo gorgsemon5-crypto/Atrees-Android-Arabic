@@ -26,6 +26,7 @@ import { localizeCommandReply, parseCommand, runCommand } from '../lib/commands'
 import { ASSISTANT_NAME, ASSISTANT_NAME_AR, WAKE_WORD_SOURCE } from '../lib/assistantIdentity';
 import { fly, pilotState } from '../lib/pilot';
 import { facts, HANDS_NOTE, memoryCommand, memoryNote } from '../lib/skills';
+import { STOP_WORDS } from '../lib/stopWords';
 import { PhoneVision } from '../components/PhoneVision';
 import { IN_APP, VisionMode, visionFrame } from '../components/VisionMode';
 import { OrbParams, demoFrame, resolveOrbState, splitStatusFrames, type Effort, type OrbEvent, type OrbState } from '../lib/orbStates';
@@ -127,7 +128,6 @@ const NEW_CHAT = /^\W*(ultron\W+)?(start (a )?)?(new|fresh) (conversation|chat)\
 const FOLLOW_UP_MS = 30000; // wake word needed again after 30 s of quiet
 // Saying just one of these while Ultron talks stops it, with no reply.
 const LEARN_VOICE = /\b(learn|train on|record|set up|remember) my voice\b/i;
-const STOP_WORDS = /^\s*(ok(ay)?\s+)?((ultron|ultron)\s+)?(stop|wait|hold on|enough|shut up|quiet|ruko|bas|chup)\b[\s.!,]*(ultron|ultron|please)?[\s.!]*$/i;
 const THRESHOLDS = [0.035, 0.026, 0.018, 0.012, 0.008];
 
 type Ring = { buf: Float32Array; pos: number; rate: number; stop: () => void };
