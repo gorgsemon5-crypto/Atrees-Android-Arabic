@@ -1,6 +1,6 @@
 /** Pilot on the phone: PilotService.kt reads the screen and taps; this hands it the request and the AIs to ask. */
 import { invoke } from '@tauri-apps/api/core';
-import { errorText, pcKeys, routes } from './brain';
+import { errorText, gemmaState, pcKeys, routes } from './brain';
 import type { PhoneLink } from './phone';
 
 /** old: Android 10 or earlier. off: not allowed yet in Android's Accessibility settings. */
@@ -19,13 +19,18 @@ export const pilotRoutes = (link: PhoneLink, pc = pcKeys()) =>
  * a key that is not there at all, and a key that is there but did not answer are three
  * different problems, and only one of them is fixed by adding another key.
  */
-function noBrain(link: PhoneLink): string {
+async function noBrain(link: PhoneLink): Promise<string> {
   const providers = ['google', 'nvidia', 'openrouter'] as const;
   const has = providers.filter((p) => !!link[p] || !!pcKeys()[p]);
   const off = providers.filter((p) => link.off.includes(p));
   const open = has.filter((p) => !off.includes(p));
+  // Gemma answers in the chat, but it does not drive the phone. Saying that is the difference
+  // between "it is broken" and "this is what it can do".
+  const gemma = await gemmaState().catch(() => null);
+  if (!has.length && gemma?.state === 'ready')
+    return 'الطلب ده محتاج حد يشوف الشاشة ويقرر، وموديل Gemma اللي على الموبايل بيرد على الكلام بس ومش بيدير تطبيقات تانية. اللي الموبايل بيعمله لوحده: «افتح يوتيوب»، «ابحث عن … في يوتيوب»، «خد سكرين شوت»، «شغّل أغنية». ولو عايز طلبات الشاشة تشتغل، ضيف مفتاح مجاني من الإعدادات ← الذكاء الاصطناعي والمفاتيح.';
   if (!has.length)
-    return 'الطلب ده محتاج يشوف الشاشة ويقرر، ومفيش مفتاح ذكاء اصطناعي متسجل على الموبايل. ضيف مفتاح مجاني (جوجل مجاني) من الإعدادات ← الذكاء الاصطناعي والمفاتيح، أو نزّل موديل Gemma من نفس الصفحة، أو اطلب حاجة الموبايل يعملها لوحده: «افتح يوتيوب»، «ابحث عن … في يوتيوب»، «خد سكرين شوت».';
+    return 'الطلب ده محتاج يشوف الشاشة ويقرر، ومفيش عقل متاح: مفيش مفتاح متسجل ولا موديل Gemma متحمّل. ضيف مفتاح مجاني (جوجل مجاني) من الإعدادات ← الذكاء الاصطناعي والمفاتيح، أو نزّل موديل Gemma من نفس الصفحة. واللي الموبايل بيعمله لوحده: «افتح يوتيوب»، «ابحث عن … في يوتيوب»، «خد سكرين شوت».';
   if (!open.length)
     return `عندك مفتاح ${has.join(' و')}، بس المزود مقفول من الإعدادات. افتحه من الإعدادات ← الذكاء الاصطناعي والمفاتيح، وأنا هشتغل.`;
   return `مفاتيحك (${open.join(' و')}) موجودة، بس مفيش موديل منها رد على الطلب ده دلوقتي. جرّب تاني بعد لحظة، أو من الإعدادات ← الذكاء الاصطناعي والمفاتيح اتأكد إن المفتاح شغال، أو نزّل موديل Gemma اللي على الموبايل.`;

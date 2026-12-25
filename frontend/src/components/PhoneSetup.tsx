@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { ArrowLeft, Check, KeyRound, Monitor, Smartphone, X } from 'lucide-react';
-import { cloudNames, copyPcKeys, errorText, forgetPaidPcKeys, FREE, gemmaDelete, gemmaGet, gemmaState, keyOwner, openKeyPage, pasteKey, pcKeys, tryKey, type GemmaState, type Paid, type Provider } from '../lib/brain';
+import { answer, cloudNames, copyPcKeys, errorText, forgetPaidPcKeys, FREE, gemmaDelete, gemmaGet, gemmaState, keyOwner, openKeyPage, pasteKey, pcKeys, tryKey, type GemmaState, type Paid, type Provider } from '../lib/brain';
 import type { PhoneLink } from '../lib/phone';
 
 export type SetupStep = 'start' | 'key' | 'gemma';
@@ -205,9 +205,23 @@ export function KeyStep({ link, onSave, arabic = false }: { link: PhoneLink; onS
 export function GemmaStep({ link, gemma, onSave, onDone, arabic = false }: { link: PhoneLink; gemma: GemmaState | null; onSave: (l: PhoneLink) => void; onDone?: () => void; arabic?: boolean }) {
   const A = (en: string, arabicText: string) => (arabic ? arabicText : en);
   const [note, setNote] = useState('');
+  const [testing, setTesting] = useState(false);
   const s = gemma?.state ?? 'none';
   const pct = Math.min(100, Math.round((gemma?.done ?? 0) * 100));
   const get = () => (setNote(''), void gemmaGet().catch((e) => setNote(errorText(e))));
+  // A model that is on the phone is not the same as a model that runs on this phone: this asks
+  // it one small thing and says what happened, instead of leaving him to find out mid-request.
+  const tryIt = async () => {
+    setTesting(true);
+    setNote(A('Loading it. The first time can take up to a minute.', 'بيحمّله. أول مرة ممكن ياخد لحد دقيقة.'));
+    try {
+      for await (const _ of answer({ name: 'Gemma' }, [{ role: 'user', content: 'قل: تمام' }], null, AbortSignal.timeout(180_000))) break;
+      setNote(A('It answered. It works on this phone.', 'رد. شغال على الموبايل ده.'));
+    } catch (e) {
+      setNote(errorText(e));
+    }
+    setTesting(false);
+  };
   return (
     <>
       <p>{A('Google’s free AI runs inside your phone. It answers and sees pictures without internet, and nothing you say leaves the phone. Cloud keys are smarter and easier on the battery.', 'ذكاء جوجل المجاني بيشتغل جوه هاتفك. بيرد ويشوف الصور من غير إنترنت، ومفيش حاجة بتقولها بتطلع من الهاتف. مفاتيح السحابة أذكى وأخف على البطارية.')}</p>
@@ -228,6 +242,21 @@ export function GemmaStep({ link, gemma, onSave, onDone, arabic = false }: { lin
       )}
       {s === 'ready' && (
         <>
+          <p role="status">
+            {gemma?.bytes
+              ? A(`The model is on this phone: ${(gemma.bytes / 1e9).toFixed(1)} GB.`, `الموديل موجود على الموبايل: ${(gemma.bytes / 1e9).toFixed(1)} جيجا.`)
+              : A('The model is on this phone.', 'الموديل موجود على الموبايل.')}
+          </p>
+          {gemma?.why && (
+            <p className="pu-warn">
+              {gemma.why === 'hash'
+                ? A('The file did not match Google’s, so it cannot be loaded. Remove it and download it again.', 'الملف مش مطابق لملف جوجل، فمش هيتحمّل. امسحه ونزّله تاني.')
+                : A(`It did not run the last time: ${gemma.why}`, `آخر مرة ماشتغلش: ${gemma.why}`)}
+            </p>
+          )}
+          <button className="jv-reset" disabled={testing} onClick={() => void tryIt()}>
+            {testing ? A('Trying it…', 'بيجربه…') : A('Try it now', 'جرّبه دلوقتي')}
+          </button>
           <label className="pu-check">
             <input type="checkbox" checked={link.gemmaFirst} onChange={(e) => onSave({ ...link, gemmaFirst: e.target.checked })} />
             <span><b>{A('Always use Gemma first', 'خلّي Gemma الأول دايمًا')}</b><small>{A('Off: Gemma steps in when there is no internet or no key.', 'مقفول: Gemma بيشتغل لما مفيش إنترنت أو مفيش مفتاح.')}</small></span>

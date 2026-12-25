@@ -224,11 +224,15 @@ class BrainPlugin(private val activity: Activity) : Plugin(activity) {
                     synchronized(lock) { noGpu(); engine?.close(); engine = null }
                     reply()
                 }
+                prefs.edit().remove(LAST_ERROR).apply()
                 end(args.onData)
                 invoke.resolve()
             } catch (e: Throwable) {
                 if (stopped && onGpu) clearStrikes() // you stopped it, it didn't crash
                 Log.w("Ultron", "Gemma", e) // the engine's own words help nobody on screen
+                // Kept, so the model's own screen can say why it is not answering instead of
+                // showing "ready" forever.
+                if (!stopped) prefs.edit().putString(LAST_ERROR, e.message?.take(160) ?: "run").apply()
                 invoke.reject(if (stopped) "Stopped" else "Gemma couldn’t run on this phone. Close other apps and try again, or add a free AI key.")
             }
         }
@@ -257,6 +261,9 @@ class BrainPlugin(private val activity: Activity) : Plugin(activity) {
         }.totalMem
         out.put("lowMemory", ram < 5_500_000_000) // phones sold as "6 GB" report a little less
         out.put("done", 0)
+        // The file itself, so the screen can say "downloaded, 2.5 GB" instead of guessing.
+        out.put("bytes", if (model.exists()) model.length().toDouble() else 0.0)
+        out.put("why", prefs.getString(LAST_ERROR, "") ?: "")
         out.put("state", when {
             model.exists() -> "ready"
             checking -> "checking"
@@ -290,7 +297,7 @@ class BrainPlugin(private val activity: Activity) : Plugin(activity) {
                     while (true) { val n = f.read(buf); if (n < 0) break; sha.update(buf, 0, n) }
                 }
                 val ok = sha.digest().joinToString("") { "%02x".format(it) } == SHA256 && part.renameTo(model)
-                if (!ok) prefs.edit().putBoolean(FAILED, true).commit()
+                if (!ok) prefs.edit().putBoolean(FAILED, true).putString(LAST_ERROR, "hash").commit()
             } catch (_: Exception) {
                 prefs.edit().putBoolean(FAILED, true).commit()
             } finally {
@@ -416,6 +423,7 @@ class BrainPlugin(private val activity: Activity) : Plugin(activity) {
     }
 
     private companion object {
+        const val LAST_ERROR = "lastError"
         val CLOUDS = setOf("integrate.api.nvidia.com", "api.anthropic.com", "api.z.ai")
         val PAGES = mapOf(
             "openrouter" to "https://openrouter.ai/settings/keys",
