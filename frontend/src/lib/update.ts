@@ -85,21 +85,15 @@ export function lastFound(phone: Pick<Phone, 'version'>): Update | null {
   }
 }
 
+/** By itself: when you open Ultron or come back to it, at most every six hours. */
+export const checkIsDue = (now = Date.now()): boolean => Math.abs(now - Number(localStorage.getItem('ultron.update.checked') ?? 0)) > 6 * HOUR;
+
 /**
- * By itself: when you open Ultron or come back to it, at most every six hours. An update found
- * without a patch is looked at again at once: the release is published a minute before its patch
- * is uploaded, and a check that ran in that gap would otherwise keep him on the full download for
- * six hours. One request, and the next look finds the small one.
+ * An update found without a patch deserves one more look: the release is published a minute before
+ * its patch is uploaded, and a check that ran in that gap would otherwise keep him on the full
+ * download for six hours. One request, made when he is about to install anyway.
  */
-export function checkIsDue(now = Date.now()): boolean {
-  try {
-    const found = JSON.parse(localStorage.getItem('ultron.update.found') ?? 'null') as Update | null;
-    if (found && !found.patchUrl) return true;
-  } catch {
-    // an unreadable record is no reason to skip the look
-  }
-  return Math.abs(now - Number(localStorage.getItem('ultron.update.checked') ?? 0)) > 6 * HOUR;
-}
+export const worthAnotherLook = (u: Update | null): boolean => !!u && !u.patchUrl;
 
 /** "Later" keeps the pop-up away for a day. A newer version asks again at once. */
 export const later = (version: string, now = Date.now()) => localStorage.setItem('ultron.update.later', JSON.stringify([version, now]));

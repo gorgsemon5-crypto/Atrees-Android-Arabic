@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowDown, Check, X } from 'lucide-react';
 import { errorText } from '../lib/brain';
 import { onPhone } from '../lib/phone';
-import { checkIsDue, download, downloadPatch, findUpdate, install, lastFound, later, mayAsk, phoneApp, type Update } from '../lib/update';
+import { checkIsDue, download, downloadPatch, findUpdate, install, lastFound, later, mayAsk, phoneApp, worthAnotherLook, type Update } from '../lib/update';
 
 type Step = 'none' | 'checking' | 'newest' | 'found' | 'loading' | 'ready' | 'failed';
 
@@ -49,6 +49,24 @@ export function useUpdate(free: boolean) {
     const t = setTimeout(() => (setAsking(false), setOpen(true)), 2500);
     return () => clearTimeout(t);
   }, [asking, free]);
+
+  // The update he was shown may have been found before its patch was uploaded: look once more
+  // when he is here, so the small download is what he actually gets.
+  useEffect(() => {
+    if (!update || !worthAnotherLook(update)) return;
+    let alive = true;
+    void (async () => {
+      try {
+        const again = await findUpdate(await phoneApp());
+        if (alive && again?.patchUrl && again.version === update.version) setUpdate(again);
+      } catch {
+        // the full download is still there: nothing to say about a look that failed
+      }
+    })();
+    return () => {
+      alive = false;
+    };
+  }, [update]);
 
   const go = async () => {
     if (!update || busy.current) return;
