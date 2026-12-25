@@ -2178,13 +2178,13 @@ export function UltronPage() {
         <div className="jv-scrim" onClick={() => setActions(null)}>
           <aside className="jv-drawer jv-actions" role="dialog" aria-label="Activity log" onClick={(e) => e.stopPropagation()}>
             <div className="jv-drawer-head">
-              <h2>Activity</h2>
+              <h2>{pcIsArabic() ? 'النشاط' : 'Activity'}</h2>
               <button className="jv-icon" onClick={() => setActions(null)} aria-label="Close activity log">
                 <X size={18} />
               </button>
             </div>
-            <p className="jv-hint">Every tool Ultron used, newest first. Secrets and codes are hidden.</p>
-            {actions.length === 0 && <p className="jv-hint">Nothing yet.</p>}
+            <p className="jv-hint">{pcIsArabic() ? 'كل أداة استخدمها أتريس، الأحدث الأول. المفاتيح والأكواد مخفية.' : 'Every tool Ultron used, newest first. Secrets and codes are hidden.'}</p>
+            {actions.length === 0 && <p className="jv-hint">{pcIsArabic() ? 'لسه مفيش حاجة.' : 'Nothing yet.'}</p>}
             <ol>
               {actions.map((a, i) => (
                 <li key={i}>
@@ -2410,15 +2410,15 @@ export function UltronPage() {
             )}
 
             <label>
-              Speaking speed <output>{settings.rate.toFixed(2)}×</output>
+              {pcIsArabic() ? 'سرعة الكلام' : 'Speaking speed'} <output>{settings.rate.toFixed(2)}×</output>
               <input type="range" min="0.7" max="1.5" step="0.05" value={settings.rate} onChange={(e) => update({ rate: Number(e.target.value) })} />
             </label>
 
             <label>
-              Replies
+              {pcIsArabic() ? 'الردود' : 'Replies'}
               <select value={settings.replyStyle} onChange={(e) => update({ replyStyle: e.target.value as Settings['replyStyle'] })}>
-                <option value="short">Short and snappy</option>
-                <option value="detailed">Detailed</option>
+                <option value="short">{pcIsArabic() ? 'قصيرة وعلى الماشي' : 'Short and snappy'}</option>
+                <option value="detailed">{pcIsArabic() ? 'مفصّلة' : 'Detailed'}</option>
               </select>
             </label>
 
