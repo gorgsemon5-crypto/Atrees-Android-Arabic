@@ -13,6 +13,9 @@
     <uses-permission android:name="android.permission.CAMERA" />
     <!-- "Wake me at 7": hands it to your clock app. Android grants this without asking. -->
     <uses-permission android:name="com.android.alarm.permission.SET_ALARM" />
+    <!-- The Termux bridge (TermuxPlugin.kt): Termux owns this permission and grants it on
+         install; without it Android refuses to hand our command over. -->
+    <uses-permission android:name="com.termux.permission.RUN_COMMAND" />
     <!-- The orb (OrbService.kt): a small window over other apps. Android owns the
          "appear on top" switch; the app only asks it to open that screen. -->
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
@@ -29,6 +32,8 @@
         <intent><action android:name="android.intent.action.TTS_SERVICE" /></intent>
         <!-- Pilot: find and open the app you name. -->
         <intent><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent>
+        <!-- Termux, when it is installed, so "ask it to run this" can find it. -->
+        <package android:name="com.termux" />
     </queries>
 
     <!-- AndroidTV support -->

@@ -77,6 +77,17 @@ fn orb<R: Runtime>() -> TauriPlugin<R> {
         .build()
 }
 
+/// The Termux bridge: real work on the phone, through the terminal app he installs himself.
+fn termux<R: Runtime>() -> TauriPlugin<R> {
+    Builder::new("atreestermux")
+        .setup(|_app, _api| {
+            #[cfg(target_os = "android")]
+            _api.register_android_plugin(ANDROID_PACKAGE, "TermuxPlugin")?;
+            Ok(())
+        })
+        .build()
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
@@ -86,6 +97,7 @@ pub fn run() {
         .plugin(command())
         .plugin(update())
         .plugin(orb())
+        .plugin(termux())
         .run(tauri::generate_context!())
         .expect("error while running Ultron");
 }

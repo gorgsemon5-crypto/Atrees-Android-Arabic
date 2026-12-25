@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { ArrowLeft, AudioLines, ChevronRight, CircleDot, CircleHelp, ExternalLink, Heart, KeyRound, MessageSquareText, Monitor, Palette, type LucideIcon } from 'lucide-react';
+import { ArrowLeft, AudioLines, ChevronRight, CircleDot, CircleHelp, ExternalLink, Heart, KeyRound, MessageSquareText, Monitor, Palette, Terminal, type LucideIcon } from 'lucide-react';
 import { cloudNames, errorText, openKeyPage } from '../lib/brain';
 import type { PhoneLink } from '../lib/phone';
 import { NOTES, type Notes } from '../lib/releaseNotes';
@@ -9,12 +9,13 @@ import { OtherAi, PhoneLinkSettings } from './PhoneLink';
 import { GemmaStep, KeyStep, SETUP_CSS, useGemma } from './PhoneSetup';
 import { UpdateRow, type UpdateState } from './PhoneUpdate';
 import { askOrb, hideOrb, orbStatus, orbWanted, showOrb, wantOrb, type OrbStatus } from '../lib/orb';
+import { ALLOW_LINE, TEST_LINE, openTermux, runInTermux, termuxStatus, type TermuxStatus } from '../lib/termux';
 
 /**
  * Settings on the phone, laid out like Android's own: a short menu with the current value under
  * each name, every topic on its own page, and "About and help" last. The PC keeps its drawer.
  */
-export type SettingsPage = 'menu' | 'ai' | 'gemma' | 'other' | 'pc' | 'voice' | 'talk' | 'look' | 'orb' | 'support' | 'about' | 'help' | 'notes';
+export type SettingsPage = 'menu' | 'ai' | 'gemma' | 'other' | 'pc' | 'voice' | 'talk' | 'look' | 'orb' | 'termux' | 'support' | 'about' | 'help' | 'notes';
 const PARENT: Partial<Record<SettingsPage, SettingsPage>> = { gemma: 'ai', other: 'ai', help: 'about', notes: 'about' };
 /** Where "back" goes; null closes Settings. */
 export const pageBefore = (page: SettingsPage): SettingsPage | null => (page === 'menu' ? null : PARENT[page] ?? 'menu');
@@ -29,6 +30,7 @@ const TITLES: Record<SettingsPage, string> = {
   talk: 'Conversation',
   look: 'Look and theme',
   orb: 'The floating orb',
+  termux: 'Termux: real work on the phone',
   support: 'Support Atrees',
   about: 'About and help',
   help: 'What you can say',
@@ -44,6 +46,7 @@ const TITLES_AR: Record<SettingsPage, string> = {
   talk: 'طريقة الكلام',
   look: 'الشكل والألوان',
   orb: 'الكورة العائمة',
+  termux: 'Termux: شغل حقيقي على الموبايل',
   support: 'ادعم عتريس',
   about: 'عن التطبيق والمساعدة',
   help: 'تقدر تقول إيه',
@@ -150,6 +153,7 @@ export function PhoneSettings(p: Props) {
               <Row icon={MessageSquareText} name={L('Conversation', 'طريقة الكلام')} now={ar ? `${s.replyStyle === 'short' ? 'ردود قصيرة' : 'ردود مفصلة'}${s.callMe ? `، بيناديك ${s.callMe}` : ''}` : `${s.replyStyle === 'short' ? 'Short' : 'Detailed'} replies${s.callMe ? `, calls you ${s.callMe}` : ''}`} onClick={() => go('talk')} />
               <Row icon={Palette} name={L('Look and theme', 'الشكل والألوان')} now={`${LOOKS.find(([l]) => l === lookOf(s))?.[1]}, ${s.accent === 'ultron' ? 'Atrees red' : p.accents[s.accent].label}`} onClick={() => go('look')} />
               <Row icon={CircleDot} name={L('The floating orb', 'الكورة العائمة')} now={orbWanted() ? L('Over your other apps', 'فوق تطبيقاتك') : L('Off', 'مقفولة')} onClick={() => go('orb')} />
+              <Row icon={Terminal} name={L('Termux', 'Termux')} now={L('Real work on the phone', 'شغل حقيقي على الموبايل')} onClick={() => go('termux')} />
             </Card>
             <Card>
               <Row icon={Heart} name={L('Support Atrees', 'ادعم عتريس')} now={p.supporter ? L(`Thank you, ${p.supporter.who}`, `شكرًا يا ${p.supporter.who}`) : L('Atrees is free. Help keep it going', 'عتريس مجاني. ساعدنا يكمل')} onClick={() => go('support')} />
@@ -279,6 +283,7 @@ export function PhoneSettings(p: Props) {
         )}
 
         {page === 'orb' && <OrbSettings arabic={ar} />}
+        {page === 'termux' && <TermuxSetup arabic={ar} />}
         {page === 'support' && <Support supporter={p.supporter} onKey={p.onKey} onSupport={p.onSupport} arabic={ar} />}
 
         {page === 'about' && (
@@ -508,6 +513,60 @@ function OrbSettings({ arabic }: { arabic: boolean }) {
       <p className="jv-hint">{L(
         'It only moves when you talk to it. It does not listen in the background, and it hides itself after a few quiet minutes.',
         'الكورة بتتحرك بس لما تكلمها. مش بتسمع في الخلفية، وبتختفي لوحدها بعد كام دقيقة هادية.',
+      )}</p>
+    </>
+  );
+}
+
+/** Termux, step by step in his own dialect: install it, allow Atrees, try one command. */
+function TermuxSetup({ arabic }: { arabic: boolean }) {
+  const L = (en: string, arabicText: string) => (arabic ? arabicText : en);
+  const [status, setStatus] = useState<TermuxStatus | null>(null);
+  const [note, setNote] = useState('');
+  useEffect(() => {
+    void termuxStatus().then(setStatus);
+  }, []);
+  const copy = async (text: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setNote(L('Copied. Paste it in Termux.', 'اتنقل. الصقه في Termux.'));
+    } catch {
+      setNote(L('Copy did not work. Select the line yourself.', 'النقل مش شغال. حدد السطر بإيدك.'));
+    }
+  };
+  return (
+    <>
+      <Card>
+        <Row name={L('Termux is installed', 'Termux متثبت')} now={status?.installed ? L('Yes', 'أيوه') : L('Not yet. It is free on F-Droid', 'لسه. مجاني على F-Droid')} onClick={() => void openTermux()} />
+        <Row name={L('Atrees is allowed to hand it commands', 'عتريس مسموح له يبعتله أوامر')} now={status?.allowed ? L('Allowed', 'مسموح') : L('One line inside Termux', 'سطر واحد جوه Termux')} />
+      </Card>
+      <Card>
+        <div className="ps-row">
+          <span>
+            <b>{L('1. Open Termux and paste this line', '١. افتح Termux والصق السطر ده')}</b>
+            <small>{L('It lets Termux accept a command from Atrees. Termux asks nothing else of you.', 'بيخلي Termux يقبل أمر من عتريس. مش بيطلب منك حاجة تانية.')}</small>
+          </span>
+        </div>
+        <div className="ps-row">
+          <code style={{ direction: 'ltr', wordBreak: 'break-all', fontSize: 12 }}>{ALLOW_LINE}</code>
+          <button className="ph-ico" onClick={() => void copy(ALLOW_LINE)} aria-label={L('Copy the line', 'انقل السطر')}>⧉</button>
+        </div>
+        <div className="ps-row">
+          <span>
+            <b>{L('2. Come back and try it', '٢. ارجع وجرّب')}</b>
+            <small>{L('One command that proves the bridge works. It writes a small file in Termux and reads it back.', 'أمر واحد يثبت إن الطريق شغال. بيكتب ملف صغير في Termux ويقراه.')}</small>
+          </span>
+          <button className="ph-go" onClick={async () => {
+            const ok = await runInTermux('/data/data/com.termux/files/usr/bin/bash', ['-c', TEST_LINE]);
+            setNote(ok ? L('Sent to Termux. Look in Termux for the answer.', 'اتبعت لـ Termux. بص في Termux على الرد.') : L('Termux did not take it. Check the line above.', 'Termux مارضيش. راجع السطر اللي فوق.'));
+            setStatus(await termuxStatus());
+          }}>{L('Try', 'جرّب')}</button>
+        </div>
+      </Card>
+      {note && <p className="jv-hint">{note}</p>}
+      <p className="jv-hint">{L(
+        'Without root this is the limit: Atrees asks Termux, Termux runs the command. Everything you install inside Termux is what Atrees can then use.',
+        'من غير روت ده آخر حدودنا: عتريس بيطلب من Termux، وTermux بينفّذ. اللي بتثبته جوه Termux هو اللي عتريس يقدر يستخدمه بعد كده.',
       )}</p>
     </>
   );
