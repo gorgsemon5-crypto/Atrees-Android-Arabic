@@ -3,6 +3,7 @@ import { Trophy, X } from 'lucide-react';
 import { useAppStore } from '../lib/store';
 import { isProfane } from '../lib/profanity';
 import { fetchAnalyticsIdentity, saveAnalyticsPreference } from '../lib/analytics';
+import { pcIsArabic } from '../lib/pcLanguage';
 
 interface OptInModalProps {
   onClose: () => void;
@@ -130,7 +131,7 @@ export function OptInModal({ onClose }: OptInModalProps) {
       >
         <button
           type="button"
-          aria-label="Close sharing choices"
+          aria-label={pcIsArabic() ? 'اقفل اختيارات المشاركة' : 'Close sharing choices'}
           onClick={onClose}
           disabled={saving}
           className="absolute right-3 top-3 p-1.5 rounded-lg cursor-pointer"
@@ -143,11 +144,11 @@ export function OptInModal({ onClose }: OptInModalProps) {
             style={{ background: 'var(--color-accent-subtle)', color: 'var(--color-accent)' }}
           ><Trophy size={20} /></div>
           <h2 id="sharing-modal-title" className="text-xl font-semibold" style={{ color: 'var(--color-text)' }}>
-            Share your savings
+            {pcIsArabic() ? 'شارك توفيرك' : 'Share your savings'}
           </h2>
         </div>
         <p className="text-sm leading-relaxed mb-3" style={{ color: 'var(--color-text-secondary)' }}>
-          Share your savings on the leaderboard.
+          {pcIsArabic() ? 'شارك توفيرك على لوحة المتصدرين.' : 'Share your savings on the leaderboard.'}
         </p>
 
         {error && <p role="alert" className="text-xs mb-3" style={{ color: 'var(--color-error)' }}>{error}</p>}
@@ -161,7 +162,7 @@ export function OptInModal({ onClose }: OptInModalProps) {
           >
             <div>
               <label htmlFor="sharing-display-name" className="block text-xs mb-1.5" style={{ color: 'var(--color-text-secondary)' }}>
-                Display name (public)
+                {pcIsArabic() ? 'الاسم اللي هيظهر (علني)' : 'Display name (public)'}
               </label>
               <input
                 id="sharing-display-name"
@@ -170,7 +171,7 @@ export function OptInModal({ onClose }: OptInModalProps) {
                 disabled={saving}
                 maxLength={30}
                 onChange={(event) => { setName(event.target.value); setError(''); }}
-                placeholder="Your leaderboard name"
+                placeholder={pcIsArabic() ? 'اسمك على اللوحة' : 'Your leaderboard name'}
                 className="w-full rounded-lg px-3 py-2 text-base sm:text-sm"
                 style={inputStyle}
                 autoFocus
@@ -178,7 +179,7 @@ export function OptInModal({ onClose }: OptInModalProps) {
             </div>
             <div>
               <label htmlFor="sharing-contact-email" className="block text-xs mb-1.5" style={{ color: 'var(--color-text-secondary)' }}>
-                Email (not displayed)
+                {pcIsArabic() ? 'الإيميل (مش بيظهر)' : 'Email (not displayed)'}
               </label>
               <input
                 id="sharing-contact-email"
@@ -196,25 +197,27 @@ export function OptInModal({ onClose }: OptInModalProps) {
 
         <div className="text-xs leading-relaxed mb-3" style={{ color: 'var(--color-text-secondary)' }}>
           <p className="mb-1">
-            Optional analytics sends usage counts, timings, errors, environment metadata,
-            and a random ID to PostHog.
+            {pcIsArabic()
+              ? 'التحليلات الاختيارية بتبعت عدد مرات الاستخدام والتوقيتات والأخطاء وبيانات الجهاز ومعرّف عشوائي لـ PostHog.'
+              : 'Optional analytics sends usage counts, timings, errors, environment metadata, and a random ID to PostHog.'}
           </p>
           <p>
-            Leaderboard entries send your name, email, and savings to Supabase.
-            Your name and savings are public; email is not displayed.
+            {pcIsArabic()
+              ? 'المشاركة في لوحة المتصدرين بتبعت اسمك وإيميلك وتوفيرك لـ Supabase. اسمك وتوفيرك علنيين، والإيميل مش بيظهر.'
+              : 'Leaderboard entries send your name, email, and savings to Supabase. Your name and savings are public; email is not displayed.'}
           </p>
           <a
             href="https://codeWithNitish01.github.io/OpenUltron/telemetry/"
             target="_blank"
             rel="noreferrer"
             className="inline-block underline mt-1"
-          >Privacy details</a>
+          >{pcIsArabic() ? 'تفاصيل الخصوصية' : 'Privacy details'}</a>
         </div>
 
         {joined ? (
           <div className="space-y-2">
             <p className="text-sm mb-3" style={{ color: 'var(--color-text)' }}>
-              Leaderboard sharing enabled · Analytics {analyticsEnabled ? 'on' : 'off'}
+              {pcIsArabic() ? 'المشاركة في اللوحة شغالة · التحليلات' : 'Leaderboard sharing enabled · Analytics'} {analyticsEnabled ? (pcIsArabic() ? 'شغالة' : 'on') : (pcIsArabic() ? 'مقفولة' : 'off')}
             </p>
             <button
               type="button"
@@ -222,16 +225,16 @@ export function OptInModal({ onClose }: OptInModalProps) {
               disabled={busy}
               className={buttonClass + ' w-full'}
               style={primaryStyle}
-            >{saving ? 'Saving…' : analyticsEnabled ? 'Disable analytics' : 'Enable analytics'}</button>
+            >{saving ? (pcIsArabic() ? 'بنحفظ…' : 'Saving…') : analyticsEnabled ? (pcIsArabic() ? 'اقفل التحليلات' : 'Disable analytics') : (pcIsArabic() ? 'شغّل التحليلات' : 'Enable analytics')}</button>
             <div className="grid grid-cols-2 gap-2">
-              <button type="button" onClick={onClose} disabled={saving} className={buttonClass} style={{ color: 'var(--color-text)' }}>Done</button>
+              <button type="button" onClick={onClose} disabled={saving} className={buttonClass} style={{ color: 'var(--color-text)' }}>{pcIsArabic() ? 'خلاص' : 'Done'}</button>
               <button
                 type="button"
                 onClick={() => { setOptIn(false, '', ''); setJoined(false); onClose(); }}
                 disabled={saving}
                 className={buttonClass}
                 style={{ color: 'var(--color-text-secondary)' }}
-              >Stop leaderboard updates</button>
+              >{pcIsArabic() ? 'وقف تحديثات اللوحة' : 'Stop leaderboard updates'}</button>
             </div>
           </div>
         ) : (
@@ -242,13 +245,13 @@ export function OptInModal({ onClose }: OptInModalProps) {
               disabled={busy}
               className={buttonClass + ' w-full'}
               style={primaryStyle}
-            >{saving ? 'Saving…' : 'Enable analytics & join leaderboard'}</button>
+            >{saving ? (pcIsArabic() ? 'بنحفظ…' : 'Saving…') : (pcIsArabic() ? 'شغّل التحليلات وانضم للوحة' : 'Enable analytics & join leaderboard')}</button>
             <div className="grid grid-cols-2 gap-2">
               <button type="submit" form="sharing-entry-form" disabled={busy} className={buttonClass} style={{ color: 'var(--color-text)' }}>
-                Join leaderboard only
+                {pcIsArabic() ? 'انضم للوحة بس' : 'Join leaderboard only'}
               </button>
               <button type="button" onClick={() => void handleAnalytics(true, true)} disabled={busy} className={buttonClass} style={{ color: 'var(--color-text)' }}>
-                Enable analytics only
+                {pcIsArabic() ? 'شغّل التحليلات بس' : 'Enable analytics only'}
               </button>
             </div>
             <button
@@ -257,7 +260,7 @@ export function OptInModal({ onClose }: OptInModalProps) {
               disabled={busy}
               className={buttonClass + ' w-full border'}
               style={{ color: 'var(--color-text)', borderColor: 'var(--color-border)' }}
-            >Continue without sharing</button>
+            >{pcIsArabic() ? 'كمّل من غير مشاركة' : 'Continue without sharing'}</button>
           </div>
         )}
       </div>
