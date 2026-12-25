@@ -162,13 +162,13 @@ export function KeyStep({ link, onSave, arabic = false }: { link: PhoneLink; onS
                 <b>{name}</b>
                 <small>{free ? A('Free', 'مجاني') : A('Paid', 'مدفوع')} · {!has ? A('Add a key', 'ضيف مفتاح') : `${keySource}${arabic ? '، ' : ', '}${on ? A('on', 'شغال') : A('off', 'متوقف')}`}</small>
               </button>
-              {has && <input type="checkbox" role="switch" checked={on} onChange={(e) => flip(b, e.target.checked)} aria-label={A(`Use ${name}`, `استخدم ${name}`)} />}
+              {has && <input type="checkbox" role="switch" checked={on} onChange={(e) => flip(b, e.target.checked)} aria-label={A(`Use ${name}`, `شغّل ${name}`)} />}
             </div>
             {asking === b && (
               <div className="pu-cost" role="alertdialog" aria-label={A(`Use ${name}?`, `تستخدم ${name}؟`)}>
                 <p><b>{A('This will cost you money.', 'ده هيكلفك فلوس.')}</b> {A(`${name} is a paid API: every answer is charged to your account there. Make sure you have enough credits.`, `${name} خدمة مدفوعة: كل رد بيتحسب على حسابك هناك. اتأكد إن عندك رصيد كفاية.`)}</p>
                 <button className="jv-reset jv-go" disabled={paidBusy} onClick={() => void enablePaid(b as Paid)}>
-                  {paidBusy ? A('Copying key from PC…', 'بنسخ المفتاح من الحاسوب…') : A(`Yes, use ${name}`, `أيوه، استخدم ${name}`)}
+                  {paidBusy ? A('Copying key from PC…', 'بنسخ المفتاح من الحاسوب…') : A(`Yes, use ${name}`, `أيوه، شغّله ${name}`)}
                 </button>
                 <button className="jv-reset" disabled={paidBusy} onClick={() => (setAsking(null), setPaidNote(''))}>{A('Keep it off', 'سيبه مقفول')}</button>
                 {paidNote && <p role="status">{paidNote}</p>}
@@ -230,7 +230,7 @@ export function GemmaStep({ link, gemma, onSave, onDone, arabic = false }: { lin
         <>
           <label className="pu-check">
             <input type="checkbox" checked={link.gemmaFirst} onChange={(e) => onSave({ ...link, gemmaFirst: e.target.checked })} />
-            <span><b>{A('Always use Gemma first', 'استخدم Gemma دايمًا الأول')}</b><small>{A('Off: Gemma steps in when there is no internet or no key.', 'مقفول: Gemma بيشتغل لما مفيش إنترنت أو مفيش مفتاح.')}</small></span>
+            <span><b>{A('Always use Gemma first', 'خلّي Gemma الأول دايمًا')}</b><small>{A('Off: Gemma steps in when there is no internet or no key.', 'مقفول: Gemma بيشتغل لما مفيش إنترنت أو مفيش مفتاح.')}</small></span>
           </label>
           {onDone && <button className="jv-reset jv-go" onClick={onDone}>{arabic ? "تم" : "Done"}</button>}
         </>

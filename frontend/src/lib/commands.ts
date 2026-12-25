@@ -174,7 +174,7 @@ export function localizeCommandReply(text: string, lang: string): string {
     [/^Flashlight on\.$/i, () => 'تم تشغيل الكشاف.'],
     [/^Flashlight off\.$/i, () => 'تم إطفاء الكشاف.'],
     [/^Your battery is at (\d+) percent(, and charging)?\.$/i, (m) => `البطارية ${m[1]} بالمئة${m[2] ? ' وهي بتتشحن' : ''}.`],
-    [/^Press call when you're ready\.$/i, () => 'رقم الهاتف جاهز؛ اضغط اتصال عندما تكون مستعدًا.'],
+    [/^Press call when you're ready\.$/i, () => 'رقم الهاتف جاهز، اضغط اتصال لما تكون جاهز.'],
     [/^I'll remind you at (.+?): (.+)\. It's in your clock app\.$/i, (m) => `هفكّرك الساعة ${m[1]}: ${m[2]}. التذكير محفوظ في تطبيق الساعة.`],
     [/^I'll remind you in (.+?): (.+)\. It's in your clock app\.$/i, (m) => `هفكّرك بعد ${m[1]}: ${m[2]}. التذكير محفوظ في تطبيق الساعة.`],
     [/^Nothing is playing\.$/i, () => 'مفيش حاجة شغالة دلوقتي.'],
