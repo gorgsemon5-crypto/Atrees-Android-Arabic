@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { ArrowLeft, AudioLines, ChevronRight, CircleDot, CircleHelp, ExternalLink, Heart, KeyRound, MessageSquareText, Monitor, Palette, Terminal, type LucideIcon } from 'lucide-react';
+import { ArrowLeft, AudioLines, ChevronRight, CircleDot, CircleHelp, ExternalLink, Heart, KeyRound, MessageSquareText, Monitor, Palette, Terminal, Globe, type LucideIcon } from 'lucide-react';
 import { cloudNames, errorText, openKeyPage } from '../lib/brain';
 import type { PhoneLink } from '../lib/phone';
 import { NOTES, type Notes } from '../lib/releaseNotes';
@@ -10,12 +10,13 @@ import { GemmaStep, KeyStep, SETUP_CSS, useGemma } from './PhoneSetup';
 import { UpdateRow, type UpdateState } from './PhoneUpdate';
 import { askOrb, hideOrb, orbStatus, orbWanted, showOrb, wantOrb, type OrbStatus } from '../lib/orb';
 import { ALLOW_LINE, TEST_LINE, openTermux, runInTermux, termuxStatus, type TermuxStatus } from '../lib/termux';
+import { checkSite, mySite, setMySite, type SiteReport } from '../lib/sitecheck';
 
 /**
  * Settings on the phone, laid out like Android's own: a short menu with the current value under
  * each name, every topic on its own page, and "About and help" last. The PC keeps its drawer.
  */
-export type SettingsPage = 'menu' | 'ai' | 'gemma' | 'other' | 'pc' | 'voice' | 'talk' | 'look' | 'orb' | 'termux' | 'support' | 'about' | 'help' | 'notes';
+export type SettingsPage = 'menu' | 'ai' | 'gemma' | 'other' | 'pc' | 'voice' | 'talk' | 'look' | 'orb' | 'termux' | 'site' | 'support' | 'about' | 'help' | 'notes';
 const PARENT: Partial<Record<SettingsPage, SettingsPage>> = { gemma: 'ai', other: 'ai', help: 'about', notes: 'about' };
 /** Where "back" goes; null closes Settings. */
 export const pageBefore = (page: SettingsPage): SettingsPage | null => (page === 'menu' ? null : PARENT[page] ?? 'menu');
@@ -31,6 +32,7 @@ const TITLES: Record<SettingsPage, string> = {
   look: 'Look and theme',
   orb: 'The floating orb',
   termux: 'Termux: real work on the phone',
+  site: 'My site',
   support: 'Support Atrees',
   about: 'About and help',
   help: 'What you can say',
@@ -47,6 +49,7 @@ const TITLES_AR: Record<SettingsPage, string> = {
   look: 'الشكل والألوان',
   orb: 'الكورة العائمة',
   termux: 'Termux: شغل حقيقي على الموبايل',
+  site: 'موقعي',
   support: 'ادعم عتريس',
   about: 'عن التطبيق والمساعدة',
   help: 'تقدر تقول إيه',
@@ -154,6 +157,7 @@ export function PhoneSettings(p: Props) {
               <Row icon={Palette} name={L('Look and theme', 'الشكل والألوان')} now={`${LOOKS.find(([l]) => l === lookOf(s))?.[1]}, ${s.accent === 'ultron' ? 'Atrees red' : p.accents[s.accent].label}`} onClick={() => go('look')} />
               <Row icon={CircleDot} name={L('The floating orb', 'الكورة العائمة')} now={orbWanted() ? L('Over your other apps', 'فوق تطبيقاتك') : L('Off', 'مقفولة')} onClick={() => go('orb')} />
               <Row icon={Terminal} name={L('Termux', 'Termux')} now={L('Real work on the phone', 'شغل حقيقي على الموبايل')} onClick={() => go('termux')} />
+              <Row icon={Globe} name={L('My site', 'موقعي')} now={mySite() || L('Add the address', 'ضيف العنوان')} onClick={() => go('site')} />
             </Card>
             <Card>
               <Row icon={Heart} name={L('Support Atrees', 'ادعم عتريس')} now={p.supporter ? L(`Thank you, ${p.supporter.who}`, `شكرًا يا ${p.supporter.who}`) : L('Atrees is free. Help keep it going', 'عتريس مجاني. ساعدنا يكمل')} onClick={() => go('support')} />
@@ -284,6 +288,7 @@ export function PhoneSettings(p: Props) {
 
         {page === 'orb' && <OrbSettings arabic={ar} />}
         {page === 'termux' && <TermuxSetup arabic={ar} />}
+        {page === 'site' && <SiteCheck arabic={ar} />}
         {page === 'support' && <Support supporter={p.supporter} onKey={p.onKey} onSupport={p.onSupport} arabic={ar} />}
 
         {page === 'about' && (
@@ -567,6 +572,49 @@ function TermuxSetup({ arabic }: { arabic: boolean }) {
       <p className="jv-hint">{L(
         'Without root this is the limit: Atrees asks Termux, Termux runs the command. Everything you install inside Termux is what Atrees can then use.',
         'من غير روت ده آخر حدودنا: عتريس بيطلب من Termux، وTermux بينفّذ. اللي بتثبته جوه Termux هو اللي عتريس يقدر يستخدمه بعد كده.',
+      )}</p>
+    </>
+  );
+}
+
+/** «افحص موقعي»: the address, and what a visitor's phone meets there. */
+function SiteCheck({ arabic }: { arabic: boolean }) {
+  const L = (en: string, arabicText: string) => (arabic ? arabicText : en);
+  const [url, setUrl] = useState(mySite());
+  const [report, setReport] = useState<SiteReport | null>(null);
+  const [busy, setBusy] = useState(false);
+  const run = async () => {
+    if (!url.trim() || busy) return;
+    setBusy(true);
+    setMySite(url);
+    setReport(await checkSite(url));
+    setBusy(false);
+  };
+  return (
+    <>
+      <Card>
+        <label className="ps-row">
+          <span><b>{L('Your site', 'موقعك')}</b><small>{L('The address, like example.com', 'العنوان، زي example.com')}</small></span>
+          <input type="url" dir="ltr" value={url} placeholder="example.com" onChange={(e) => setUrl(e.target.value)} onBlur={() => setMySite(url)} />
+        </label>
+      </Card>
+      <Card>
+        <Row name={L('Check it now', 'افحصه دلوقتي')} now={busy ? L('Checking…', 'بيفحص…') : L('The way a visitor on a phone sees it', 'زي ما الزائر على الموبايل بيشوفه')} onClick={() => void run()} />
+      </Card>
+      {report && (
+        <Card>
+          {!report.ok ? (
+            <Row name={L('It did not open', 'مارضيش يفتح')} now={L('Check the address, or that the site is up', 'راجع العنوان، أو إن الموقع شغال')} />
+          ) : (
+            (report.findings ?? []).map((f) => (
+              <Row key={f.kind} name={f.ok ? L('Fine', 'مظبوط') : L('Needs work', 'محتاج شغل')} now={f.text} />
+            ))
+          )}
+        </Card>
+      )}
+      <p className="jv-hint">{L(
+        'Only the address you type is read, and only its own pages. Nothing is stored and no key is needed.',
+        'بس العنوان اللي بتكتبه هو اللي بيتقرا، وصفحاته هو بس. مفيش حاجة بتتخزن ومفيش مفتاح مطلوب.',
       )}</p>
     </>
   );

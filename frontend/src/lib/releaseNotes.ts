@@ -11,6 +11,19 @@ export type Notes = {
 
 export const NOTES: Notes[] = [
   {
+    version: '1.0.14',
+    items: [
+      ['الكورة بقت خلايا عصبية زي اللي جوه التطبيق', 'The orb that floats over your other apps is now the app\'s own neural orb, drawn on the phone: the red dust cloud, the web of neurons firing, the same colours and the same motion. It breathes when idle, swells with your voice while you talk, folds into sheets while it thinks, and moves with every reply.'],
+      ['Termux: شغل حقيقي على الموبايل', 'A new screen walks you through it in two steps: install Termux from F-Droid, paste one line that lets Atrees hand it commands, then try it. Without root this is the honest ceiling - Termux runs the command, Atrees only asks.'],
+      ['افحص موقعي', 'Give it your site\'s address and it reads it the way a visitor\'s phone meets it: does it open, is it on https, how fast, does it have a title, does it fit a phone screen, are the images described, and are its own pages answering. It answers with what needs work, in your dialect.'],
+    ],
+    itemsAr: [
+      ['الكورة بقت خلايا عصبية زي اللي جوه التطبيق', 'الكورة اللي بتفضل فوق تطبيقاتك بقت هي كورَة التطبيق نفسها، مرسومة على الموبايل: سحابة الغبار الحمرا، وشبكة الخلايا اللي بتنوّر، نفس الألوان ونفس الحركة. بتتنفس وهي هادية، وبتكبر مع صوتك وانت بتتكلم، وبتتطبق شرايط وهي بتفكر، وبتتحرك مع كل رد.'],
+      ['Termux: شغل حقيقي على الموبايل', 'شاشة جديدة بتمشيك على خطوتين: نزّل Termux من F-Droid، والصق سطر واحد بيخلي عتريس يبعتله أوامر، وبعدين جرّب. من غير روت ده آخر حدودنا - Termux بينفّذ، وعتريس بيطلب بس.'],
+      ['افحص موقعي', 'إدّيه عنوان موقعك، وهيقراه زي ما موبايل الزائر بيشوفه: بيفتح ولا لأ، على https ولا لأ، سرعته، فيه عنوان للصفحة ولا لأ، بيظبط عرضه على الموبايل ولا لأ، الصور موصوفة ولا لأ، وصفحاته بترد ولا لأ. وبيقولك اللي محتاج شغل بالمصري.'],
+    ],
+  },
+  {
     version: '1.0.13',
     items: [
       ['A small orb that stays with you', 'Turn it on in Settings and a 64dp red orb sits over your other apps: idle, listening, thinking and speaking, and it moves with your voice while you talk. Drag it where you like, tap it to come back to Atrees, hold it to close it. It hides itself after three quiet minutes.'],

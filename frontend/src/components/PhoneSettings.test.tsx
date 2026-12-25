@@ -31,7 +31,7 @@ beforeEach(() => {
 it('lists every topic with its value now, About and help last', () => {
   const menu = html('menu');
   const names = [...menu.matchAll(/<b>(.*?)<\/b>/g)].map((m) => m[1]);
-  expect(names).toEqual(['AI and keys', 'Your PC', 'Voice and language', 'Conversation', 'Look and theme', 'The floating orb', 'Termux', 'Support Atrees', 'About and help']);
+  expect(names).toEqual(['AI and keys', 'Your PC', 'Voice and language', 'Conversation', 'Look and theme', 'The floating orb', 'Termux', 'My site', 'Support Atrees', 'About and help']);
   for (const now of ['Add a free key', 'Female, English (India)', 'Short replies, calls you sir', 'Neural orb, Atrees red', 'Version 1.0.6']) expect(menu).toContain(now);
 });
 
@@ -50,6 +50,7 @@ it('keeps every setting reachable', () => {
     ['pc', ['Your PC answers with'], linked],
     ['orb', ['Show the orb over other apps', 'Allow it over other apps']],
     ['termux', ['Termux is installed', 'One line inside Termux']],
+    ['site', ['Your site', 'Check it now']],
     ['voice', ['Language you speak', 'Male', 'Female', 'Speaking speed', 'Say “Atrees” to start']],
     ['voice', ['Voice engine', 'Emma'], linked],
     ['talk', ['Replies', 'Atrees calls you', 'Who made it']],
