@@ -8,6 +8,10 @@
          permission is normal level: no prompt, and no store policy applies to a build
          that is installed from its own releases. -->
     <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
+    <!-- «اقفل التطبيق» (PilotService.closeApp): on Android 13 and older this is what actually
+         stops the app. Android 14 and newer ignore it for other apps, so the app is also backed
+         out of its own screens, which is what closes it on his phone. Normal level: no prompt. -->
+    <uses-permission android:name="android.permission.KILL_BACKGROUND_PROCESSES" />
     <!-- Ultron's ears (VoicePlugin.kt): asked for the first time you tap the core. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
 

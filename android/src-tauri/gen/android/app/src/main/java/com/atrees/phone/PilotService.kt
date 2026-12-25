@@ -55,6 +55,8 @@ class PilotService : AccessibilityService() {
     private class Item(val node: AccessibilityNodeInfo, val label: String, val pkg: String)
     private class Screen(val pkg: String, val text: String, val items: List<Item>)
     private class Stopped(why: String) : Exception(why)
+    /** The picture a screenshot saved, or why it could not be taken. */
+    class Shot(val path: String?, val why: String)
 
     private val main = Handler(Looper.getMainLooper())
     @Volatile private var lastEvent = 0L
@@ -95,15 +97,19 @@ class PilotService : AccessibilityService() {
      * without asking again. The picture lands in the app's own storage and is handed back by path.
      */
     @SuppressLint("NewApi")
-    fun shot(): String? {
-        if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.R) return null
+    fun shot(): Shot {
+        if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.R) return Shot(null, "old")
         val latch = java.util.concurrent.CountDownLatch(1)
         var saved: String? = null
+        var why = ""
         takeScreenshot(Display.DEFAULT_DISPLAY, mainExecutor, object : TakeScreenshotCallback {
             override fun onSuccess(result: ScreenshotResult) {
                 try {
-                    val picture = Bitmap.wrapHardwareBuffer(result.hardwareBuffer, result.colorSpace)
-                    if (picture != null) {
+                    // A hardware bitmap cannot be written into a PNG, so the pixels are copied
+                    // into a plain one first. Without that copy there is no picture at all.
+                    val buffer = Bitmap.wrapHardwareBuffer(result.hardwareBuffer, result.colorSpace)
+                    val picture = buffer?.copy(Bitmap.Config.ARGB_8888, false)
+                    if (picture == null) why = "failed" else {
                         val name = "Atrees-" + System.currentTimeMillis() + ".png"
                         // Into his own pictures, so it is in the gallery where a screenshot belongs.
                         // Android 10 and later need no permission for the app's own images.
@@ -127,7 +133,7 @@ class PilotService : AccessibilityService() {
                         }
                     }
                 } catch (_: Exception) {
-                    // no picture is an answer too: the caller says it did not work
+                    why = "failed" // no picture is an answer too: the caller says it did not work
                 } finally {
                     result.hardwareBuffer.close()
                     latch.countDown()
@@ -135,28 +141,74 @@ class PilotService : AccessibilityService() {
             }
 
             override fun onFailure(errorCode: Int) {
+                // A protected screen and a service Android has not given the capability to are
+                // two different problems, and only one of them is his to fix.
+                why = when (errorCode) {
+                    ERROR_TAKE_SCREENSHOT_SECURE_WINDOW -> "secure"
+                    ERROR_TAKE_SCREENSHOT_INTERVAL_TIME_SHORT -> "short"
+                    ERROR_TAKE_SCREENSHOT_NO_ACCESSIBILITY_ACCESS -> "access"
+                    else -> "failed"
+                }
                 latch.countDown()
             }
         })
-        latch.await(6, TimeUnit.SECONDS)
-        return saved
+        if (!latch.await(6, TimeUnit.SECONDS)) why = "slow"
+        return Shot(saved, if (saved == null) why.ifEmpty { "failed" } else "")
     }
 
     /**
-     * «اقفل التطبيق»: home first, so the app is in the background where Android allows it to be
-     * closed, then kill it. A phone does not let one app force-stop another that is in front of
-     * him, so this is the honest way, and the caller says what really happened.
+     * «اقفل التطبيق»: closed the way a person closes it. Android 14 and later refuse to let one
+     * app kill another's process, so the app is brought up and backed out of its own screens
+     * until its last one is gone; on Android 13 and older it is also killed, which is what
+     * actually stops it there. Returns "closed", "still" (it would not leave) or "noapp".
      */
-    fun closeApp(packageName: String): Boolean {
-        performGlobalAction(GLOBAL_ACTION_HOME)
-        SystemClock.sleep(250)
-        return try {
-            val am = getSystemService(android.content.Context.ACTIVITY_SERVICE) as android.app.ActivityManager
-            am.killBackgroundProcesses(packageName)
-            true
-        } catch (_: Exception) {
-            false
+    fun closeApp(pkg: String): String {
+        val was = front()
+        // Only an app that is on screen can be backed out of, so a background one is brought up
+        // first - briefly - and then closed the same way.
+        if (!showing(pkg)) {
+            val launch = try { packageManager.getLaunchIntentForPackage(pkg) } catch (_: Exception) { null } ?: return "noapp"
+            try {
+                startActivity(launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            } catch (_: Exception) {
+                return "noapp"
+            }
+            SystemClock.sleep(800)
         }
+        var backs = 0
+        // A permission box or a "press back again" toast can sit over the app, so this asks
+        // whether the app has a window at all, not only whether it is the one in front.
+        while (backs < 6 && showing(pkg)) {
+            performGlobalAction(GLOBAL_ACTION_BACK)
+            backs++
+            SystemClock.sleep(450)
+        }
+        val closed = !showing(pkg)
+        try { // harmless where Android ignores it
+            (getSystemService(android.content.Context.ACTIVITY_SERVICE) as android.app.ActivityManager).killBackgroundProcesses(pkg)
+        } catch (_: Exception) {
+        }
+        // Back where he was, so the answer is in front of him: the app he asked from, or Atrees.
+        val back = if (was.isNotEmpty() && was != pkg) was else packageName
+        try { packageManager.getLaunchIntentForPackage(back)?.let { startActivity(it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } } catch (_: Exception) {
+        }
+        return if (closed) "closed" else "still"
+    }
+
+    /** The app in front right now, or "" when it cannot be read. */
+    private fun front(): String = try {
+        val active = windows.firstOrNull { it.type == AccessibilityWindowInfo.TYPE_APPLICATION && it.isActive }
+            ?: windows.firstOrNull { it.type == AccessibilityWindowInfo.TYPE_APPLICATION }
+        active?.root?.packageName?.toString().orEmpty()
+    } catch (_: Exception) {
+        ""
+    }
+
+    /** Does that app have a window on the screen, even under a dialog? */
+    private fun showing(pkg: String): Boolean = try {
+        windows.any { it.type == AccessibilityWindowInfo.TYPE_APPLICATION && it.root?.packageName?.toString() == pkg }
+    } catch (_: Exception) {
+        false
     }
 
     fun fly(request: String, routes: List<PilotRoute>): String {

@@ -11,6 +11,19 @@ export type Notes = {
 
 export const NOTES: Notes[] = [
   {
+    version: '1.0.38',
+    items: [
+      ['«خد سكرين شوت» بقت تشتغل بجد', 'The control service was never given the screenshot capability Android requires, so every attempt failed. It has it now, and the picture lands in your pictures under Atrees.'],
+      ['«اقفل التطبيق» بقى يقفله فعلاً', 'Android 14 and newer refuse to let one app kill another, so the old way quietly did nothing and still said it closed it. Now the app is backed out of its screens until it is gone, and if it will not leave it says so instead of claiming it closed.'],
+      ['الرد بقى عربي حتى لو الموبايل إنجليزي', 'Answers that come from the phone itself - a name from contacts, closing an app, opening one it is not sure of - used to arrive in English on a phone set to English. They are Arabic now.'],
+    ],
+    itemsAr: [
+      ['«خد سكرين شوت» بقت تشتغل بجد', 'خدمة التحكم ما كانتش معطية صلاحية التصوير اللي أندرويد بيطلبها، فكل محاولة كانت بتفشل. دلوقت بقيت موجودة، والصورة بتنزل في صورك جوّة مجلد عتريس.'],
+      ['«اقفل التطبيق» بقى يقفله فعلاً', 'أندرويد ١٤ وما بعده مش بيسمح لتطبيق يقتل تطبيق تاني، فالطريقة القديمة كانت بتعمل حاجة ولا حاجة وبرضو بتقول إنها قفلته. دلوقت بيطلع من شاشاته لحد ما يختفي، ولو مارضيش يخرج بيقول كده بدل ما يدّعي.'],
+      ['الرد بقى عربي حتى لو الموبايل إنجليزي', 'الردود اللي بتجي من الموبايل نفسه - اسم من جهات الاتصال، قفل تطبيق، فتح تطبيق مش متأكد منه - كانت بتوصل بالإنجليزي لو الموبايل إنجليزي. دلوقت عربي.'],
+    ],
+  },
+  {
     version: '1.0.37',
     items: [
       ['A long, rambling sentence still lands', 'The way you actually talk - «يعني أنا كنت بقول لو سمحت افتح النت وشغل الكشاف» - used to fall apart, because the whole sentence had to be one order. Now each part of it is understood on its own, and every order inside it is done, in the order you said them. The filler at the front («يعني»، «طيب»، «بص»، «كنت بقول») is ignored rather than tripping it up.'],

@@ -238,6 +238,25 @@ export function localizeCommandReply(text: string, lang: string): string {
     [/^I'll remind you in (.+?): (.+)\. It's in your clock app\.$/i, (m) => `هفكّرك بعد ${m[1]}: ${m[2]}. التذكير محفوظ في تطبيق الساعة.`],
     [/^Nothing is playing\.$/i, () => 'مفيش حاجة شغالة دلوقتي.'],
     [/^I can set reminders up to 24 hours ahead for now\.$/i, () => 'حاليًا أقدر أضبط التذكيرات خلال الـ ٢٤ ساعة الجاية فقط.'],
+    // The Android side answers in Arabic only when the phone itself is Arabic; on an English
+    // phone the same sentences come back in English and are translated here.
+    [/^Calling (.+)\.$/i, (m) => `بتصل بـ ${m[1]}.`],
+    [/^Nobody called (.+) is in your contacts\.$/i, (m) => `مفيش حد اسمه «${m[1]}» في جهات الاتصال.`],
+    [/^More than one: (.+)\. Say the full name\.$/i, (m) => `فيه أكتر من واحد: ${m[1]}. قول الاسم كامل.`],
+    [/^I can't look a name up without your contacts permission\.$/i, () => 'مش هقدر أجيب الرقم من غير إذن جهات الاتصال.'],
+    [/^I can't read your contacts\.$/i, () => 'مش هقدر أقرا جهات الاتصال.'],
+    [/^Closed (.+)\.$/i, (m) => `قفلت ${m[1]}.`],
+    [/^I couldn't open (.+) to close it\.$/i, (m) => `مقدرتش أفتح ${m[1]} عشان أقفله.`],
+    [/^I left (.+), but it is still running in the background\.$/i, (m) => `خرجت من ${m[1]}، بس لسه شغال في الخلفية.`],
+    [/^No app called “(.+)”\. You have: (.+)\.$/i, (m) => `مش لاقي «${m[1]}». عندك: ${m[2]}.`],
+    [/^Not certain, but I opened (.+)\. Say the name again if that was wrong\.$/i, (m) => `مش متأكد، بس فتحت ${m[1]}. لو مش هو، قول الاسم تاني.`],
+    [/^It is installed, but it has no icon to open\.$/i, () => 'متثبت على الموبايل، بس مفيش ليه أيقونة تتفتح منها.'],
+    [/^Playing (.+)\.$/i, (m) => `بشغّل ${m[1]}.`],
+    [/^Pick the app that should play (.+)\.$/i, (m) => `اختار التطبيق اللي يشغّل ${m[1]}.`],
+    [/^Here is (.+) on YouTube\.$/i, (m) => `دي ${m[1]} على يوتيوب.`],
+    [/^Nothing started playing\. Open your music app first\.$/i, () => 'مفيش حاجة بدأت تشتغل. افتح تطبيق المزيكا الأول.'],
+    [/^It's still playing\. Please pause it in its app\.$/i, () => 'لسه شغال. وقفه من تطبيقه.'],
+    [/^Your phone didn't allow that\.$/i, () => 'الموبايل مش سامح بكده.'],
   ];
   for (const [pattern, translate] of rules) {
     const m = text.match(pattern);
@@ -367,9 +386,15 @@ async function takeShot(): Promise<string> {
     const r = await invoke<{ path: string }>('plugin:ultronpilot|shot');
     return r.path ? `خدت السكرين شوت وحفظتها في ${r.path}.` : 'الصورة طلعت فاضية. جرب تاني.';
   } catch (e) {
-    return /off/.test(String(e))
-      ? 'محتاج أشغّل التحكم الأول: من الكارت اللي فوق، «شغّل الطيار»، وبعدها آخدها على طول.'
-      : 'مقدرتش آخد سكرين شوت على الموبايل ده.';
+    const why = String(e);
+    if (/off/.test(why)) return 'محتاج أشغّل التحكم الأول: من الكارت اللي فوق، «شغّل الطيار»، وبعدها آخدها على طول.';
+    // The reason matters: a protected screen is not a broken phone, and the service Android has
+    // not given the screenshot capability to is fixed by the one switch in the card above.
+    if (/secure/.test(why)) return 'الشاشة اللي قدامك محمية (تطبيق بنك أو كلمة سر)، وأندرويد مش بيسمح بتصويرها.';
+    if (/short/.test(why)) return 'استنى نص ثانية بين صورة والتانية وأنا آخدها.';
+    if (/access/.test(why)) return 'التحكم محتاج يتشغّل من جديد: من الكارت اللي فوق، «شغّل الطيار».';
+    if (/old/.test(why)) return 'الموبايل ده أقدم من إنه يسمح بالتصوير من غير ما أسألك. خد سكرين شوت بأزرار الموبايل.';
+    return 'مقدرتش آخد سكرين شوت على الموبايل ده. جرب تاني.';
   }
 }
 

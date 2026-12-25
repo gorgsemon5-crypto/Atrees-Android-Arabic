@@ -86,9 +86,9 @@ class PilotPlugin(private val activity: Activity) : Plugin(activity) {
     fun shot(invoke: Invoke) {
         val service = PilotService.on ?: return invoke.reject("off")
         work.execute {
-            val path = service.shot()
-            if (path == null) invoke.reject("noshot")
-            else invoke.resolve(JSObject().apply { put("path", path) })
+            val taken = service.shot()
+            if (taken.path == null) invoke.reject(taken.why.ifEmpty { "failed" })
+            else invoke.resolve(JSObject().apply { put("path", taken.path) })
         }
     }
 
@@ -107,7 +107,8 @@ class PilotPlugin(private val activity: Activity) : Plugin(activity) {
             val done = service.closeApp(pkg)
             val arabic = args.arabic
             val said = when {
-                !done -> if (arabic) "مقدرتش أقفل $label." else "I couldn't close $label."
+                done == "noapp" -> if (arabic) "مقدرتش أفتح $label عشان أقفله." else "I couldn't open $label to close it."
+                done == "still" -> if (arabic) "خرجت من $label، بس لسه شغال في الخلفية." else "I left $label, but it is still running in the background."
                 arabic -> "قفلت $label."
                 else -> "Closed $label."
             }
