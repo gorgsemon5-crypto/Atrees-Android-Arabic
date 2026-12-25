@@ -1891,27 +1891,27 @@ export function UltronPage() {
             {link === 'pc' ? 'Neural interface · online' : link === 'synced' ? 'Phone · linked to PC' : 'Phone · standalone'}
           </div>
           <a className="jv-credit" href={`https://${REPO}`} target="_blank" rel="noopener noreferrer">
-            Open Ultron · {REPO}
+            {pcIsArabic() ? 'افتح أتريس' : 'Open Ultron'} · {REPO}
           </a>
         </div>
         <div className="jv-top-right">
-          <div className="jv-clock" aria-label="Current time">
+          <div className="jv-clock" aria-label={pcIsArabic() ? 'الوقت دلوقتي' : 'Current time'}>
             <span>{now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
             <small>{now.toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' })}</small>
           </div>
           <button
             className={`jv-icon ${vision ? 'jv-icon-on' : ''}`}
             onClick={() => setVision((v) => !v)}
-            aria-label={vision ? 'Exit vision mode' : 'Vision mode'}
+            aria-label={vision ? (pcIsArabic() ? 'اقفل وضع الرؤية' : 'Exit vision mode') : (pcIsArabic() ? 'وضع الرؤية' : 'Vision mode')}
             aria-pressed={vision}
-            title="Vision mode: show Ultron anything through your webcam"
+            title={pcIsArabic() ? 'وضع الرؤية: ورّي أتريس أي حاجة من كاميرا الكمبيوتر' : 'Vision mode: show Ultron anything through your webcam'}
           >
             <Eye size={18} />
           </button>
-          <button className="jv-icon" onClick={openActions} aria-label="Activity log" title="Everything Ultron did">
+          <button className="jv-icon" onClick={openActions} aria-label={pcIsArabic() ? 'سجل النشاط' : 'Activity log'} title={pcIsArabic() ? 'كل حاجة عملها أتريس' : 'Everything Ultron did'}>
             <History size={18} />
           </button>
-          <button className="jv-icon" onClick={() => setShowSettings(true)} aria-label="Settings">
+          <button className="jv-icon" onClick={() => setShowSettings(true)} aria-label={pcIsArabic() ? 'الإعدادات' : 'Settings'}>
             <Settings2 size={18} />
           </button>
           <button
@@ -1920,7 +1920,7 @@ export function UltronPage() {
               shutdown();
               navigate('/');
             }}
-            aria-label="Exit voice mode (Esc)"
+            aria-label={pcIsArabic() ? 'اقفل وضع الصوت (Esc)' : 'Exit voice mode (Esc)'}
           >
             <X size={18} />
           </button>
@@ -2048,9 +2048,9 @@ export function UltronPage() {
           </div>
         </aside>
 
-        <aside className={`jv-panel jv-now ${folded.now ? 'jv-folded' : ''}`} aria-label="What Ultron is doing" aria-live="polite">
+        <aside className={`jv-panel jv-now ${folded.now ? 'jv-folded' : ''}`} aria-label={pcIsArabic() ? 'أتريس بيعمل إيه' : 'What Ultron is doing'} aria-live="polite">
           <button className="jv-fold" onClick={() => fold('now')} aria-expanded={!folded.now}>
-            <h2>Now</h2>
+            <h2>{pcIsArabic() ? 'دلوقتي' : 'Now'}</h2>
             <span className="jv-sum"><span className={`jv-pulse jv-pulse-${phase}`} />{statusText}</span>
             <ChevronDown className="jv-chev" size={16} aria-hidden />
           </button>
@@ -2105,7 +2105,7 @@ export function UltronPage() {
         )}
 
         {bounty.active && bounty.recent && (
-          <aside className={`jv-panel jv-bounty ${folded.bounty ? 'jv-folded' : ''}`} aria-label="Bug bounty">
+          <aside className={`jv-panel jv-bounty ${folded.bounty ? 'jv-folded' : ''}`} aria-label={pcIsArabic() ? 'صيد الأخطاء' : 'Bug bounty'}>
             <button className="jv-fold" onClick={() => fold('bounty')} aria-expanded={!folded.bounty}>
               <h2>{pcIsArabic() ? 'صيد الأخطاء' : 'Hunt'} · {bounty.active}</h2>
               {folded.bounty && <span className="jv-sum">{bounty.findings?.length ?? 0} {pcIsArabic() ? 'نتيجة' : 'findings'}</span>}
