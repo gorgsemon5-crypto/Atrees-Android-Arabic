@@ -3564,7 +3564,7 @@ export function AgentsPage() {
   if (loading) {
     return (
       <div className="flex-1 flex items-center justify-center" style={{ color: 'var(--color-text-tertiary)' }}>
-        Loading agents...
+        {pcIsArabic() ? 'بنحمّل الوكلاء...' : 'Loading agents...'}
       </div>
     );
   }
@@ -3578,14 +3578,14 @@ export function AgentsPage() {
         : null;
 
     const DETAIL_TABS = [
-      { id: 'interact', label: 'Interact', icon: MessageSquare },
-      { id: 'overview', label: 'Overview', icon: Activity },
-      { id: 'channels', label: 'Data Sources', icon: Database },
-      { id: 'messaging', label: 'Messaging Channels', icon: Wifi },
-      { id: 'tasks', label: 'Tasks', icon: ListTodo },
-      { id: 'memory', label: 'Memory', icon: Brain },
-      { id: 'learning', label: 'Learning', icon: Settings },
-      { id: 'logs', label: 'Logs', icon: FileText },
+      { id: 'interact', label: L('Interact', 'اتكلم معاه'), icon: MessageSquare },
+      { id: 'overview', label: L('Overview', 'نظرة عامة'), icon: Activity },
+      { id: 'channels', label: L('Data Sources', 'مصادر البيانات'), icon: Database },
+      { id: 'messaging', label: L('Messaging Channels', 'قنوات الرسائل'), icon: Wifi },
+      { id: 'tasks', label: L('Tasks', 'المهام'), icon: ListTodo },
+      { id: 'memory', label: L('Memory', 'الذاكرة'), icon: Brain },
+      { id: 'learning', label: L('Learning', 'التعلّم'), icon: Settings },
+      { id: 'logs', label: L('Logs', 'السجلّات'), icon: FileText },
     ] as const;
 
     return (
@@ -3597,7 +3597,7 @@ export function AgentsPage() {
           className="flex items-center gap-1 mb-4 text-sm cursor-pointer"
           style={{ color: 'var(--color-text-secondary)' }}
         >
-          <ChevronLeft size={16} /> Back to agents
+          <ChevronLeft size={16} /> {L('Back to agents', 'رجوع للوكلاء')}
         </button>
 
         {/* Header */}
