@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
+import { pcIsArabic } from '../../lib/pcLanguage';
 
 type UpdateState = 'idle' | 'available' | 'downloading' | 'ready' | 'error';
 
@@ -109,11 +110,11 @@ export function UpdateChecker() {
     <div style={styles.banner}>
       {state === 'available' && (
         <div style={styles.row}>
-          <span>Update available: <strong>v{version}</strong></span>
+          <span>{pcIsArabic() ? 'فيه تحديث جديد:' : 'Update available:'} <strong>v{version}</strong></span>
           <div style={styles.actions}>
-            <button style={styles.primaryBtn} onClick={handleDownload}>Download</button>
+            <button style={styles.primaryBtn} onClick={handleDownload}>{pcIsArabic() ? 'نزّله' : 'Download'}</button>
             <button style={styles.secondaryBtn} onClick={() => setDismissed(true)}>Later</button>
-            <button style={styles.muteBtn} onClick={handleDisable}>Disable auto-updates</button>
+            <button style={styles.muteBtn} onClick={handleDisable}>{pcIsArabic() ? 'اقفل التحديث التلقائي' : 'Disable auto-updates'}</button>
           </div>
         </div>
       )}
@@ -129,9 +130,9 @@ export function UpdateChecker() {
 
       {state === 'ready' && (
         <div style={styles.row}>
-          <span style={{ color: '#a6e3a1' }}>Update installed.</span>
+          <span style={{ color: '#a6e3a1' }}>{pcIsArabic() ? 'التحديث اتسطّب.' : 'Update installed.'}</span>
           <div style={styles.actions}>
-            <button style={styles.successBtn} onClick={handleRelaunch}>Relaunch now</button>
+            <button style={styles.successBtn} onClick={handleRelaunch}>{pcIsArabic() ? 'افتحه تاني دلوقتي' : 'Relaunch now'}</button>
             <button style={styles.secondaryBtn} onClick={() => setDismissed(true)}>Later</button>
           </div>
         </div>
