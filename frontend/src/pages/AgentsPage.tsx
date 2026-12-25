@@ -1478,9 +1478,9 @@ function AgentConfigGrid({ agent, onAgentUpdated }: { agent: ManagedAgent; onAge
       : 'var(--color-text-tertiary)';
 
   const rows: [string, React.ReactNode][] = [
-    ['Intelligence', editingModel ? (
+    [pcIsArabic() ? 'الذكاء' : 'Intelligence', editingModel ? (
       changingModel ? (
-        <span className="text-sm" style={{ color: 'var(--color-text-tertiary)' }}>Switching model...</span>
+        <span className="text-sm" style={{ color: 'var(--color-text-tertiary)' }}>{pcIsArabic() ? 'بنغيّر الموديل…' : 'Switching model...'}</span>
       ) : (
         <select
           autoFocus
@@ -1494,7 +1494,7 @@ function AgentConfigGrid({ agent, onAgentUpdated }: { agent: ManagedAgent; onAge
             const installed = isModelInstalled(m);
             return (
               <option key={m} value={m} style={!installed ? { color: 'var(--color-text-tertiary)' } : undefined}>
-                {m}{!installed ? ' (not installed)' : ''}
+                {m}{!installed ? (pcIsArabic() ? ' (مش متسطب)' : ' (not installed)') : ''}
               </option>
             );
           })}
@@ -1512,14 +1512,14 @@ function AgentConfigGrid({ agent, onAgentUpdated }: { agent: ManagedAgent; onAge
             flexShrink: 0,
           }}
           title={
-            modelAvailable === 'available' ? 'Model running'
-              : modelAvailable === 'unavailable' ? 'Model not available'
-                : 'Could not check model status'
+            modelAvailable === 'available' ? (pcIsArabic() ? 'الموديل شغال' : 'Model running')
+              : modelAvailable === 'unavailable' ? (pcIsArabic() ? 'الموديل مش متاح' : 'Model not available')
+                : (pcIsArabic() ? 'مقدرتش أتأكد من حالة الموديل' : 'Could not check model status')
           }
         />
         <span style={{ color: 'var(--color-text)' }}>{currentModel}</span>
         {modelAvailable === 'unavailable' && (
-          <span className="text-xs" style={{ color: 'var(--color-error)' }}>Not available</span>
+          <span className="text-xs" style={{ color: 'var(--color-error)' }}>{pcIsArabic() ? 'مش متاح' : 'Not available'}</span>
         )}
         <button
           onClick={startEditingModel}
@@ -1530,15 +1530,15 @@ function AgentConfigGrid({ agent, onAgentUpdated }: { agent: ManagedAgent; onAge
             opacity: 0.8,
           }}
         >
-          Change
+          {pcIsArabic() ? 'غيّر' : 'Change'}
         </button>
       </span>
     )],
-    ['Agent Type', <span key="at">{agent.agent_type}</span>],
-    ['Schedule', <span key="sc">{formatAgentSchedule(agent)}</span>],
-    ['Last Run', <span key="lr">{formatRelativeTime(agent.last_run_at)}</span>],
-    ['Budget', <span key="bg">{agent.budget ? formatCost(agent.budget) : 'Unlimited'}</span>],
-    ['Learning', <span key="le">{agent.learning_enabled ? 'Enabled' : 'Disabled'}</span>],
+    [pcIsArabic() ? 'نوع الوكيل' : 'Agent Type', <span key="at">{agent.agent_type}</span>],
+    [pcIsArabic() ? 'الجدول' : 'Schedule', <span key="sc">{formatAgentSchedule(agent)}</span>],
+    [pcIsArabic() ? 'آخر تشغيل' : 'Last Run', <span key="lr">{formatRelativeTime(agent.last_run_at)}</span>],
+    [pcIsArabic() ? 'الميزانية' : 'Budget', <span key="bg">{agent.budget ? formatCost(agent.budget) : (pcIsArabic() ? 'مفتوح' : 'Unlimited')}</span>],
+    [pcIsArabic() ? 'التعلّم' : 'Learning', <span key="le">{agent.learning_enabled ? (pcIsArabic() ? 'مفعّل' : 'Enabled') : (pcIsArabic() ? 'مقفول' : 'Disabled')}</span>],
   ];
 
   return (
