@@ -52,7 +52,8 @@ export function pick(releases: Release[], phone: Pick<Phone, 'version' | 'abis'>
         version,
         url: file.browser_download_url,
         sha256,
-        mb: Math.round(file.size / 1e6),
+        // What he will actually download: the patch when there is one.
+        mb: small ? Math.max(1, Math.round(patch.size / 1e6)) : Math.round(file.size / 1e6),
         news: whatsNew(r.body ?? ''),
         patchUrl: small ? patch.browser_download_url : undefined,
         patchMb: small ? Math.max(1, Math.round(patch.size / 1e6)) : undefined,
@@ -74,11 +75,17 @@ export async function findUpdate(phone: Phone): Promise<Update | null> {
   return u;
 }
 
-/** What the last look found, until you have it. */
+/**
+ * What the last look found, until you have it. A record with no patch is not trusted: the release
+ * is published before its patch is uploaded, so a check that ran in between would keep him on the
+ * full download for hours. Asking again costs one request and gets him the small one.
+ */
 export function lastFound(phone: Pick<Phone, 'version'>): Update | null {
   try {
     const u = JSON.parse(localStorage.getItem('ultron.update.found') ?? 'null') as Update | null;
-    return u && isNewer(u.version, phone.version) ? u : null;
+    if (!u || !isNewer(u.version, phone.version)) return null;
+    if (!u.patchUrl) return null;
+    return u;
   } catch {
     return null;
   }

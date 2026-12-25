@@ -110,7 +110,12 @@ export function UpdateSheet({ s, arabic }: { s: UpdateState; arabic?: boolean })
           {loading ? <b>{percent}%</b> : step === 'ready' ? <Check size={34} aria-hidden /> : <ArrowDown size={34} aria-hidden />}
         </div>
         <h2 id="up-title">{L(`Atrees ${s.update.version} is here`, `عتريس ${s.update.version} وصل`)}</h2>
-        <p className="ph-fine">{L(`You have ${s.mine.split('-')[0]}. The download is ${s.update.mb} MB.`, `عندك ${s.mine.split('-')[0]}. التحميل ${s.update.mb} ميجا.`)}</p>
+        <p className="ph-fine">
+          {L(`You have ${s.mine.split('-')[0]}.`, `عندك ${s.mine.split('-')[0]}.`)}{' '}
+          {/* Which path this update takes, so he can see it and so can we. */}
+          <b>{s.update.patchUrl ? L('Small update', 'تحديث جزئي') : L('Full update', 'تحديث كامل')}</b>{' '}
+          {L(`· ${s.update.mb} MB`, `· ${s.update.mb} ميجا`)}
+        </p>
         {s.update.news.length > 0 && <ul>{s.update.news.map((n) => <li key={n}>{n}</li>)}</ul>}
         {step === 'failed' ? (
           <p className="up-error" role="alert">{s.error}</p>
