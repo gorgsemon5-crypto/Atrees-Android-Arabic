@@ -11,6 +11,19 @@ export type Notes = {
 
 export const NOTES: Notes[] = [
   {
+    version: '1.0.15',
+    items: [
+      ['Your command by voice', 'Say «نفّذ الأمر ...» followed by any command and it runs in Termux exactly as you said it, and the answer comes back with the real output and the exit code.'],
+      ['It stops taking no for an answer', 'When a cloud model refuses an ordinary question - knowledge, code, an explanation - the app asks it once more, plainly, and gives you the real answer instead of the apology.'],
+      ['The terminal tells you why it is quiet', 'If nothing comes back in eight seconds it says the likely reason: the storage step in Termux is not done yet.'],
+    ],
+    itemsAr: [
+      ['أمرك بصوتك', 'قول «نفّذ الأمر ...» وبعده أي أمر، بيتنفّذ في Termux زي ما قلته بالظبط، والرد بيرجع بالمخرجات الحقيقية وكود الخروج.'],
+      ['بطّل يقبل الرفض', 'لما موديل سحابي يرفض سؤال عادي - معرفة أو كود أو شرح - التطبيق بيسأله تاني بصراحة، وبيديك الإجابة الحقيقية بدل الاعتذار.'],
+      ['الطرفية بتقولك ليه ساكتة', 'لو مفيش حاجة رجعت في تمانية ثواني، بيقولك السبب المتوقع: خطوة التخزين في Termux لسه مش متعملة.'],
+    ],
+  },
+  {
     version: '1.0.14',
     items: [
       ['الكورة بقت خلايا عصبية زي اللي جوه التطبيق', 'The orb that floats over your other apps is now the app\'s own neural orb, drawn on the phone: the red dust cloud, the web of neurons firing, the same colours and the same motion. It breathes when idle, swells with your voice while you talk, folds into sheets while it thinks, and moves with every reply.'],
