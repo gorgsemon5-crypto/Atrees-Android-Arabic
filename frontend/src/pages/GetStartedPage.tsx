@@ -15,6 +15,7 @@ import {
   ArrowRight,
 } from 'lucide-react';
 import { isTauri, checkHealth } from '../lib/api';
+import { pcIsArabic } from '../lib/pcLanguage';
 
 // No installers yet: the README's steps are the way in (#226).
 const INSTALL_URL = 'https://github.com/gorgsemon5-crypto/Atrees-Android-Arabic#get-it';
@@ -111,6 +112,8 @@ function Section({
 // Hosted view: visitor on a deployed website
 // ---------------------------------------------------------------------------
 function HostedView() {
+  const ar = pcIsArabic();
+  const L = (en: string, arabic: string) => (ar ? arabic : en);
   const navigate = useNavigate();
   const [healthy, setHealthy] = useState<boolean | null>(null);
 
@@ -133,15 +136,15 @@ function HostedView() {
         className="text-sm mb-6 leading-relaxed max-w-md mx-auto"
         style={{ color: 'var(--color-text-secondary)' }}
       >
-        Private AI that runs on your hardware. Chat, tools, agents, and
-        energy profiling &mdash; no cloud required.
+        {L('Private AI that runs on your hardware. Chat, tools, agents, and energy profiling — no cloud required.',
+           'ذكاء اصطناعي بيشتغل على جهازك انت. محادثة وأدوات ووكلاء ومتابعة للطاقة، من غير أي سحابة.')}
       </p>
 
       {healthy === true && (
         <div className="flex flex-col items-center gap-4">
           <div className="flex items-center gap-2 text-sm" style={{ color: 'var(--color-accent)' }}>
             <CheckCircle2 size={16} />
-            <span>Server is running</span>
+            <span>{L('Server is running', 'السيرفر شغال')}</span>
           </div>
           <button
             onClick={() => navigate('/')}
@@ -151,7 +154,7 @@ function HostedView() {
             onMouseLeave={(e) => (e.currentTarget.style.opacity = '1')}
           >
             <MessageSquare size={18} />
-            Start Chatting
+            {L('Start Chatting', 'ابدأ الكلام')}
             <ArrowRight size={16} />
           </button>
         </div>
@@ -162,13 +165,13 @@ function HostedView() {
           className="mt-4 inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm"
           style={{ background: 'color-mix(in srgb, var(--color-error) 10%, transparent)', color: 'var(--color-error)' }}
         >
-          Server is not responding. The backend may be starting up.
+          {L('Server is not responding. The backend may be starting up.', 'السيرفر مش بيرد. ممكن يكون لسه بيقوم.')}
         </div>
       )}
 
       {healthy === null && (
         <div className="text-sm" style={{ color: 'var(--color-text-tertiary)' }}>
-          Checking server...
+          {L('Checking server...', 'بنفحص السيرفر...')}
         </div>
       )}
     </div>
@@ -180,6 +183,8 @@ function HostedView() {
 // ---------------------------------------------------------------------------
 function DesktopView() {
   const navigate = useNavigate();
+  const ar = pcIsArabic();
+  const L = (en: string, arabic: string) => (ar ? arabic : en);
 
   return (
     <>
@@ -197,8 +202,8 @@ function DesktopView() {
           className="text-sm mb-4 leading-relaxed max-w-md mx-auto"
           style={{ color: 'var(--color-text-secondary)' }}
         >
-          Your local AI is ready. Everything runs on your device &mdash; no
-          data leaves your machine.
+          {L('Your local AI is ready. Everything runs on your device — no data leaves your machine.',
+             'الذكاء الاصطناعي المحلي جاهز. كل حاجة بتشتغل على جهازك، ومفيش أي بيانات بتطلع منه.')}
         </p>
         <span
           className="inline-block text-[11px] font-mono px-2.5 py-1 rounded-full"
@@ -214,10 +219,10 @@ function DesktopView() {
       >
         <div className="flex items-center justify-center gap-2 mb-2" style={{ color: 'var(--color-accent)' }}>
           <CheckCircle2 size={18} />
-          <span className="text-sm font-medium">All systems running</span>
+          <span className="text-sm font-medium">{L('All systems running', 'كل الأنظمة شغالة')}</span>
         </div>
         <p className="text-xs mb-5" style={{ color: 'var(--color-text-tertiary)' }}>
-          Ollama inference engine, API server, and AI model are active.
+          {L('Ollama inference engine, API server, and AI model are active.', 'محرك Ollama وسيرفر الـ API والموديل شغالين.')}
         </p>
         <button
           onClick={() => navigate('/')}
@@ -227,17 +232,17 @@ function DesktopView() {
           onMouseLeave={(e) => (e.currentTarget.style.opacity = '1')}
         >
           <MessageSquare size={18} />
-          Start Chatting
+          {L('Start Chatting', 'ابدأ الكلام')}
           <ArrowRight size={16} />
         </button>
       </div>
 
       <div className="flex flex-col gap-3 mb-8">
-        <Section icon={Cpu} title="Keyboard Shortcuts" defaultOpen>
+        <Section icon={Cpu} title={L('Keyboard Shortcuts', 'اختصارات الكيبورد')} defaultOpen>
           <div className="grid grid-cols-2 gap-2 text-xs" style={{ color: 'var(--color-text-secondary)' }}>
-            <div><kbd className="font-mono px-1.5 py-0.5 rounded" style={{ background: 'var(--color-bg-tertiary)' }}>Cmd+K</kbd> Model picker</div>
-            <div><kbd className="font-mono px-1.5 py-0.5 rounded" style={{ background: 'var(--color-bg-tertiary)' }}>Cmd+I</kbd> System panel</div>
-            <div><kbd className="font-mono px-1.5 py-0.5 rounded" style={{ background: 'var(--color-bg-tertiary)' }}>Cmd+N</kbd> New chat</div>
+            <div><kbd className="font-mono px-1.5 py-0.5 rounded" style={{ background: 'var(--color-bg-tertiary)' }}>Cmd+K</kbd> {L('Model picker', 'اختيار الموديل')}</div>
+            <div><kbd className="font-mono px-1.5 py-0.5 rounded" style={{ background: 'var(--color-bg-tertiary)' }}>Cmd+I</kbd> {L('System panel', 'لوحة النظام')}</div>
+            <div><kbd className="font-mono px-1.5 py-0.5 rounded" style={{ background: 'var(--color-bg-tertiary)' }}>Cmd+N</kbd> {L('New chat', 'محادثة جديدة')}</div>
           </div>
         </Section>
       </div>
@@ -249,6 +254,8 @@ function DesktopView() {
 // Self-hosted view: running on localhost (manual setup)
 // ---------------------------------------------------------------------------
 function SelfHostedView() {
+  const ar = pcIsArabic();
+  const L = (en: string, arabic: string) => (ar ? arabic : en);
   return (
     <>
       {/* Hero */}
@@ -266,8 +273,8 @@ function SelfHostedView() {
           className="text-sm mb-4 leading-relaxed max-w-md mx-auto"
           style={{ color: 'var(--color-text-secondary)' }}
         >
-          Private AI that runs on your hardware. Chat, tools, agents, and
-          energy profiling &mdash; no cloud required.
+          {L('Private AI that runs on your hardware. Chat, tools, agents, and energy profiling — no cloud required.',
+             'ذكاء اصطناعي بيشتغل على جهازك انت. محادثة وأدوات ووكلاء ومتابعة للطاقة، من غير أي سحابة.')}
         </p>
         <span
           className="inline-block text-[11px] font-mono px-2.5 py-1 rounded-full"
@@ -286,11 +293,12 @@ function SelfHostedView() {
           <div className="flex items-center justify-center gap-2 mb-1">
             <Monitor size={18} style={{ color: 'var(--color-text-secondary)' }} />
             <h2 className="text-base font-semibold" style={{ color: 'var(--color-text)' }}>
-              Desktop App
+              {L('Desktop App', 'تطبيق الكمبيوتر')}
             </h2>
           </div>
           <p className="text-xs mb-6" style={{ color: 'var(--color-text-tertiary)' }}>
-            No installer yet: clone the repo, install it, then double-click Start Ultron.cmd.
+            {L('No installer yet: clone the repo, install it, then double-click Start Ultron.cmd.',
+               'مفيش مثبّت لحد دلوقتي: نزّل الريبو، ثبّته، وبعدين دوس مرتين على Start Ultron.cmd.')}
           </p>
 
           <a
@@ -302,7 +310,7 @@ function SelfHostedView() {
             onMouseEnter={(e) => (e.currentTarget.style.opacity = '0.9')}
             onMouseLeave={(e) => (e.currentTarget.style.opacity = '1')}
           >
-            How to install
+            {L('How to install', 'إزاي تثبّت')}
             <ArrowRight size={18} />
           </a>
         </div>
@@ -310,36 +318,36 @@ function SelfHostedView() {
 
       {/* CLI + Browser sections */}
       <div className="flex flex-col gap-3 mb-10">
-        <Section icon={Terminal} title="Command Line (macOS / Linux)" defaultOpen>
+        <Section icon={Terminal} title={L('Command Line (macOS / Linux)', 'سطر الأوامر (macOS / Linux)')} defaultOpen>
           <p className="text-xs" style={{ color: 'var(--color-text-secondary)' }}>
-            Clone and install (Python 3.10+ required):
+            {L('Clone and install (Python 3.10+ required):', 'نزّل وثبّت (محتاج Python 3.10 أو أحدث):')}
           </p>
           <CodeBlock code={"git clone https://github.com/gorgsemon5-crypto/Atrees-Android-Arabic.git\ncd Atrees-Android-Arabic\nuv sync"} />
           <p className="text-xs mt-1" style={{ color: 'var(--color-text-secondary)' }}>
-            Then get started:
+            {L('Then get started:', 'وبعدين ابدأ:')}
           </p>
           <CodeBlock code={"ultron init\nultron doctor\nultron chat"} />
         </Section>
 
-        <Section icon={Globe} title="Browser App (Self-Hosted)">
+        <Section icon={Globe} title={L('Browser App (Self-Hosted)', 'نسخة المتصفح (على جهازك)')}>
           <p className="text-xs" style={{ color: 'var(--color-text-secondary)' }}>
-            Launch the API server to get the full UI in your browser:
+            {L('Launch the API server to get the full UI in your browser:', 'شغّل سيرفر الـ API عشان تفتح الواجهة كلها في المتصفح:')}
           </p>
           <CodeBlock code={"git clone https://github.com/gorgsemon5-crypto/Atrees-Android-Arabic.git\ncd Atrees-Android-Arabic\nuv sync --extra desktop\nultron serve --port 8000"} />
           <p className="text-xs" style={{ color: 'var(--color-text-tertiary)' }}>
-            The chat, dashboard, energy profiling, and cost comparison all run
-            locally on your machine.
+            {L('The chat, dashboard, energy profiling, and cost comparison all run locally on your machine.',
+               'المحادثة واللوحة ومتابعة الطاقة ومقارنة التكلفة كلها بتشتغل على جهازك.')}
           </p>
         </Section>
 
-        <Section icon={Globe} title="Docker (Cloud / VPS Deploy)">
+        <Section icon={Globe} title={L('Docker (Cloud / VPS Deploy)', 'Docker (سيرفر أو VPS)')}>
           <p className="text-xs" style={{ color: 'var(--color-text-secondary)' }}>
-            Deploy with Docker Compose for a zero-setup hosted instance:
+            {L('Deploy with Docker Compose for a zero-setup hosted instance:', 'شغّله بـ Docker Compose عشان تطلع نسخة جاهزة من غير أي إعداد:')}
           </p>
           <CodeBlock code={"git clone https://github.com/gorgsemon5-crypto/Atrees-Android-Arabic.git\ncd Atrees-Android-Arabic\ndocker compose -f deploy/docker/docker-compose.yml up -d"} />
           <p className="text-xs" style={{ color: 'var(--color-text-tertiary)' }}>
-            This starts both the API server and Ollama. The web UI is bundled and
-            served automatically at port 8000.
+            {L('This starts both the API server and Ollama. The web UI is bundled and served automatically at port 8000.',
+               'ده بيشغّل سيرفر الـ API وOllama مع بعض. الواجهة جاهزة وبتتقدم لوحدها على البورت 8000.')}
           </p>
         </Section>
       </div>
@@ -352,21 +360,21 @@ function SelfHostedView() {
         <div className="flex items-center gap-2 mb-3">
           <Cpu size={14} style={{ color: 'var(--color-text-tertiary)' }} />
           <h3 className="text-xs font-semibold uppercase tracking-wide" style={{ color: 'var(--color-text-tertiary)' }}>
-            System Requirements
+            {L('System Requirements', 'متطلبات التشغيل')}
           </h3>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs" style={{ color: 'var(--color-text-secondary)' }}>
           <div>
-            <div className="font-medium mb-0.5" style={{ color: 'var(--color-text)' }}>Desktop App</div>
-            No prerequisites &mdash; everything is bundled
+            <div className="font-medium mb-0.5" style={{ color: 'var(--color-text)' }}>{L('Desktop App', 'تطبيق الكمبيوتر')}</div>
+            {L('No prerequisites — everything is bundled', 'من غير أي متطلبات، كل حاجة جوه التطبيق')}
           </div>
           <div>
-            <div className="font-medium mb-0.5" style={{ color: 'var(--color-text)' }}>CLI / Self-Hosted</div>
-            Python 3.10+ and an inference engine (Ollama recommended)
+            <div className="font-medium mb-0.5" style={{ color: 'var(--color-text)' }}>{L('CLI / Self-Hosted', 'سطر الأوامر / على جهازك')}</div>
+            {L('Python 3.10+ and an inference engine (Ollama recommended)', 'Python 3.10 أو أحدث ومحرك تشغيل (Ollama مفضّل)')}
           </div>
           <div>
-            <div className="font-medium mb-0.5" style={{ color: 'var(--color-text)' }}>Memory</div>
-            8 GB+ RAM recommended
+            <div className="font-medium mb-0.5" style={{ color: 'var(--color-text)' }}>{L('Memory', 'الذاكرة')}</div>
+            {L('8 GB+ RAM recommended', 'يفضّل 8 جيجا رام أو أكتر')}
           </div>
         </div>
       </div>
@@ -382,7 +390,7 @@ export function GetStartedPage() {
   const context = useMemo(detectContext, []);
 
   return (
-    <div className="flex-1 overflow-y-auto">
+    <div className="flex-1 overflow-y-auto" dir={pcIsArabic() ? 'rtl' : 'ltr'}>
       <div className="max-w-2xl mx-auto px-6 py-16">
         {context === 'hosted' && <HostedView />}
         {context === 'desktop' && <DesktopView />}
