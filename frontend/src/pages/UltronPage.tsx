@@ -2208,7 +2208,9 @@ export function UltronPage() {
         <div className="jv-scrim jv-tour-scrim" onClick={closeSupport}>
           <section className="jv-panel jv-support" role="dialog" aria-label="Support Ultron" onClick={(e) => e.stopPropagation()}>
             <header className="jv-support-top">
-              <small>{month.done ? 'ULTRON // YOUR MONTH, WRAPPED' : 'ULTRON // HELLO, HUMAN'}</small>
+              <small>{pcIsArabic()
+                ? (month.done ? 'أتريس // شهرك معايا' : 'أتريس // أهلاً بيك')
+                : (month.done ? 'ULTRON // YOUR MONTH, WRAPPED' : 'ULTRON // HELLO, HUMAN')}</small>
               <button className="jv-icon" onClick={closeSupport} aria-label="Close" autoFocus>
                 <X size={18} />
               </button>
@@ -2217,20 +2219,22 @@ export function UltronPage() {
               <div className="jv-wrapped">
                 <div>
                   <big>{month.done >= 500 ? '500+' : month.done}</big>
-                  <small>things I did for you</small>
+                  <small>{pcIsArabic() ? 'حاجة عملتها لك' : 'things I did for you'}</small>
                 </div>
                 <div>
                   <big>{month.days}</big>
-                  <small>{month.days === 1 ? 'day' : 'days'} we worked together</small>
+                  <small>{pcIsArabic() ? 'يوم اشتغلنا مع بعض' : `${month.days === 1 ? 'day' : 'days'} we worked together`}</small>
                 </div>
                 <div>
                   <big>0</big>
-                  <small>ads, trackers or paywalls</small>
+                  <small>{pcIsArabic() ? 'إعلانات ولا تتبّع ولا اشتراكات' : 'ads, trackers or paywalls'}</small>
                 </div>
               </div>
             )}
             <h2 className="jv-punch">
-              {month.done ? 'If I have been useful, one thing helps: ' : 'Free, private, no ads. If you like me, '}
+              {pcIsArabic()
+                ? (month.done ? 'لو كنت مفيد، حاجة واحدة تساعد: ' : 'مجاني، خصوصية، من غير إعلانات. لو عجبك، ')
+                : (month.done ? 'If I have been useful, one thing helps: ' : 'Free, private, no ads. If you like me, ')}
               <span className="jv-cuppa" key={cup}>
                 {CUPS[cup % CUPS.length]}
               </span>
@@ -2238,18 +2242,20 @@ export function UltronPage() {
             </h2>
             <div className="jv-support-cards">
               <article>
-                <small>Free</small>
-                <h3>⭐ Star on GitHub</h3>
-                <p>Costs nothing. Helps others find me.</p>
+                <small>{pcIsArabic() ? 'ببلاش' : 'Free'}</small>
+                <h3>{pcIsArabic() ? '⭐ نجمة على جيت هاب' : '⭐ Star on GitHub'}</h3>
+                <p>{pcIsArabic() ? 'مش هتكلّفك حاجة، وبتساعد غيرك يلاقيني.' : 'Costs nothing. Helps others find me.'}</p>
                 <a className="jv-reset jv-go" href={`https://${MINE}`} target="_blank" rel="noopener noreferrer">
-                  Give a star
+                  {pcIsArabic() ? 'ادّي نجمة' : 'Give a star'}
                 </a>
               </article>
             </div>
             <p className="jv-support-foot">
-              Atrees is free, and stays free: there is nothing to buy and nothing to subscribe to.{' '}
+              {pcIsArabic()
+                ? 'أتريس ببلاش، وهيفضل ببلاش: مفيش حاجة تشتريها ومفيش اشتراك.'
+                : 'Atrees is free, and stays free: there is nothing to buy and nothing to subscribe to.'}{' '}
               <button className="jv-later" onClick={closeSupport}>
-                Maybe later
+                {pcIsArabic() ? 'بعدين' : 'Maybe later'}
               </button>
             </p>
           </section>
