@@ -37,7 +37,12 @@ export const addTarget = (host: string, owned: boolean): Promise<boolean> =>
     : Promise.resolve(false);
 
 export const removeTarget = (host: string): Promise<void> =>
-  phone() ? invoke('plugin:atreessecurity|remove', { host, owned: true }).catch(() => undefined) : Promise.resolve();
+  phone()
+    ? invoke('plugin:atreessecurity|remove', { host, owned: true }).then(
+        () => undefined,
+        () => undefined,
+      )
+    : Promise.resolve();
 
 export const runTool = (tool: string, host: string, path = ''): Promise<{ sent: boolean; command?: string }> =>
   phone()
