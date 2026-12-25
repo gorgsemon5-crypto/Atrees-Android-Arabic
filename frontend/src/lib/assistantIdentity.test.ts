@@ -14,6 +14,11 @@ describe('Atrees assistant identity', () => {
     'يا عتريس شغل الكشاف',
     'عتريس افتح الإعدادات',
     'Ultron, help me', // compatibility alias for existing users
+    // What recognition actually returns for an Egyptian accent.
+    'عتريص شغل الكشاف',
+    'عترس افتح الإعدادات',
+    'اتريس قولي الجو عامل إيه',
+    'يا أتريس وقف المزيكا',
   ])('recognizes a call name: %s', (text) => expect(hasWakeWord(text)).toBe(true));
 
   it.each(['Open WhatsApp', 'Is the assistant ready?', 'عتبة الباب'])('does not match unrelated text: %s', (text) => expect(hasWakeWord(text)).toBe(false));

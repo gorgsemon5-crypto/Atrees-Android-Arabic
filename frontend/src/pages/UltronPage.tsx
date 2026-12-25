@@ -1334,7 +1334,8 @@ export function UltronPage() {
         const awake = Date.now() < awakeRef.current;
         if (!awake && !WAKE.test(said)) return ignore(`no “${onPhone() ? `${ASSISTANT_NAME} (${ASSISTANT_NAME_AR})` : 'Ultron'}” wake word — turn it off in Settings to talk freely`);
         if (!awake) orbBeat('wakeAt');
-        said = said.replace(new RegExp(`^.*?${WAKE.source}[,.!?]?\\s*`, 'i'), '') || 'Yes?';
+        // The Arabic comma comes after the name as often as the Latin one.
+        said = said.replace(new RegExp(`^.*?${WAKE.source}[,.!?،؛]?\\s*`, 'i'), '') || 'Yes?';
       }
       await respond(said, true);
     },
