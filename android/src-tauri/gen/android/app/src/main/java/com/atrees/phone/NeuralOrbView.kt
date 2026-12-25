@@ -16,7 +16,6 @@ import kotlin.math.acos
 import kotlin.math.atan
 import kotlin.math.cos
 import kotlin.math.exp
-import kotlin.math.hypot
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.pow
@@ -394,7 +393,7 @@ class NeuralOrbView(context: Context) : GLSurfaceView(context) {
                 val bend = web.bend[e] * (1 + 0.35f * sin(th * 3 + e)) + settle * 0.6f * sin(e * 1.7f)
                 val mx = (sx[a] + sx[b]) / 2f - (sy[b] - sy[a]) * bend
                 val my = (sy[a] + sy[b]) / 2f + (sx[b] - sx[a]) * bend
-                val len = hypot(sx[b] - sx[a], sy[b] - sy[a])
+                val len = hyp2(sx[b] - sx[a], sy[b] - sy[a])
                 val m = max(8, len.toInt() * 2)
                 val d = (dep[a] + dep[b]) / 2f
                 val ws = (0.05f + 0.16f * d * d) * (vis + 0.4f * amp + 0.3f * heat) * 2f
@@ -442,7 +441,7 @@ class NeuralOrbView(context: Context) : GLSurfaceView(context) {
                 var x = rnd.gauss()
                 var y = rnd.gauss()
                 var z = rnd.gauss()
-                val l = hypot(x, hypot(y, z)).takeIf { it > 0f } ?: 1f
+                val l = hyp2(x, hyp2(y, z)).takeIf { it > 0f } ?: 1f
                 x /= l; y /= l; z /= l
                 val o = i * 12
                 g[o] = x; g[o + 1] = y; g[o + 2] = z; g[o + 3] = rnd.next().pow(3) * 0.1f
@@ -673,6 +672,11 @@ class NeuralOrbView(context: Context) : GLSurfaceView(context) {
         }
     }
 
+    companion object {
+        /** hypot, spelled for floats: the stdlib overload this build resolves wants doubles. */
+        fun hyp2(a: Float, b: Float): Float = sqrt(a * a + b * b)
+    }
+
     /** The same web of 230 neurons the app builds, with the same seeded random stream. */
     private class Web(seed: Int) {
         val nn = 230
@@ -707,10 +711,10 @@ class NeuralOrbView(context: Context) : GLSurfaceView(context) {
                 val near = ArrayList<Pair<Float, Int>>()
                 for (j in 0 until nn) {
                     if (j == i) continue
-                    val d = hypot(
-                        (pos[j * 3] - pos[i * 3]).toDouble(),
-                        hypot((pos[j * 3 + 1] - pos[i * 3 + 1]).toDouble(), (pos[j * 3 + 2] - pos[i * 3 + 2]).toDouble()),
-                    ).toFloat()
+                    val d = hyp2(
+                        pos[j * 3] - pos[i * 3],
+                        hyp2(pos[j * 3 + 1] - pos[i * 3 + 1], pos[j * 3 + 2] - pos[i * 3 + 2]),
+                    )
                     near.add(d to j)
                 }
                 near.sortBy { it.first }
