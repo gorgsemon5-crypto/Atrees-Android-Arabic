@@ -11,6 +11,23 @@ export type Notes = {
 
 export const NOTES: Notes[] = [
   {
+    version: '1.0.7',
+    items: [
+      ['It opens', 'The app closed the moment it opened on a phone: the plugins were still being registered under the old package name. Fixed.'],
+      ['It says why it closed', 'If it ever closes by itself, the next open shows the reason and copies the report, so it can be sent on.'],
+      ['The PC speaks Arabic too', 'Every window of the PC app reads in Egyptian Arabic, and the assistant answers in it from the first launch. English is one setting away.'],
+      ['Changing the look by voice', '“Humanoid mode” and “orb mode” now work in Arabic as well.'],
+      ['Fixed', 'The savings-sharing dialog and the data it sent to an outside server are gone, and the project links point at this repository.'],
+    ],
+    itemsAr: [
+      ['التطبيق بقى يفتح', 'كان بيقفل أول ما يتفتح على الموبايل لأن البلوجنات كانت لسه بتتسجّل باسم الحزمة القديمة. اتصلح.'],
+      ['بيقولك قفل ليه', 'لو قفل لوحده في أي وقت، أول ما تفتحه تاني بيقولك السبب وينسخ التقرير عشان تبعته.'],
+      ['الحاسوب بقى بيتكلم عربي كمان', 'كل شاشات تطبيق الحاسوب بالمصري، والمساعد بيرد بالمصري من أول تشغيل. والإنجليزي اختيار واحد بعيد.'],
+      ['تغيير الشكل بالصوت', '«وضع الإنسان الآلي» و«وضع الكورة» بقوا شغالين بالعربي كمان.'],
+      ['اتصلح', 'شاشة مشاركة التوفير والبيانات اللي كانت بتروح لسيرفر بره اتشالت، وروابط المشروع بقت على ريبو عتريس.'],
+    ],
+  },
+  {
     version: '1.0.6',
     items: [
       ['Updates from inside the app', 'Ultron tells you when a new version is out and installs it when you say so. Look yourself in Settings, About and help.'],

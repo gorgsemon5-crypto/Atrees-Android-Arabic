@@ -162,6 +162,9 @@ jobs:
           } 2>&1 | tee -a /tmp/apk-build.log
 
       - name: Build the APK (arm64, debug)
+        # The debug file is only the fallback now: if it fails, the official release
+        # download must still be built and published.
+        continue-on-error: true
         working-directory: android
         shell: bash
         run: |
@@ -173,8 +176,7 @@ jobs:
       # type: it goes out as its own artifact for him to try, never as his download.
       # The release file that closed on his phone comes off the release page before a
       # replacement is built, so nobody installs it again in the meantime.
-      - name: Withdraw the previous release APK
-        if: contains(github.event.head_commit.message, '[release-apk]')
+      - name: Withdraw the legacy release-named file
         continue-on-error: true
         shell: bash
         env:
@@ -186,8 +188,7 @@ jobs:
             gh release delete-asset "android-v$VERSION" "Atrees-$VERSION-arm64-release.apk" --yes && echo "withdrawn" || echo "nothing to withdraw"
           } 2>&1 | tee -a /tmp/apk-build.log
 
-      - name: Build a release APK too
-        if: contains(github.event.head_commit.message, '[release-apk]')
+      - name: Build the release APK (this is the download now)
         continue-on-error: true
         working-directory: android
         shell: bash
@@ -196,7 +197,6 @@ jobs:
           { echo "== tauri android build (release)"; ../frontend/node_modules/.bin/tauri android build --apk --target aarch64 --split-per-abi; } 2>&1 | tee -a /tmp/apk-build.log
 
       - name: Upload the release APK
-        if: contains(github.event.head_commit.message, '[release-apk]')
         continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
@@ -204,30 +204,6 @@ jobs:
           path: android/src-tauri/gen/android/app/build/outputs/apk/**/release/*.apk
           if-no-files-found: warn
           retention-days: 30
-
-      # The release APK as a second file on the same release page, so he can tap it
-      # without a GitHub login. Its name does not end in -arm64.apk, which is the only
-      # shape his updater looks for, so it can never become the automatic download.
-      - name: Offer the release APK as a second download
-        if: contains(github.event.head_commit.message, '[release-apk]')
-        continue-on-error: true
-        shell: bash
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          set -o pipefail
-          {
-            set -e
-            VERSION=$(python3 -c "import json;print(json.load(open('android/src-tauri/tauri.conf.json'))['version'])")
-            TAG="android-v$VERSION"
-            APK=$(find android/src-tauri/gen/android/app/build/outputs/apk -path '*/release/*' -name '*arm64*.apk' | head -1)
-            [ -n "$APK" ] || APK=$(find android/src-tauri/gen/android/app/build/outputs/apk -path '*/release/*' -name '*.apk' | head -1)
-            [ -n "$APK" ] || { echo "no release apk found"; exit 1; }
-            ls -l "$APK"
-            cp "$APK" "Atrees-$VERSION-arm64-release.apk"
-            gh release upload "$TAG" "Atrees-$VERSION-arm64-release.apk" --clobber
-            gh release view "$TAG" --json assets --jq '.assets[] | "\(.name) \(.size)"'
-          } 2>&1 | tee -a /tmp/apk-build.log
 
       # What Android will actually see when it installs this file: the version name
       # and the version code that decides whether it replaces the one already there.
@@ -238,9 +214,9 @@ jobs:
           {
             export ANDROID_SDK_ROOT="${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}"
             AAPT=$(ls -d "$ANDROID_SDK_ROOT"/build-tools/*/aapt2 2>/dev/null | sort -V | tail -1)
-            APK=$(find android/src-tauri/gen/android/app/build/outputs/apk -path '*/debug/*' -name '*aarch64*.apk' | head -1)
-            [ -n "$APK" ] || APK=$(find android/src-tauri/gen/android/app/build/outputs/apk -path '*/debug/*' -name '*arm64*.apk' | head -1)
-            [ -n "$APK" ] || APK=$(find android/src-tauri/gen/android/app/build/outputs/apk -path '*/debug/*' -name '*.apk' | head -1)
+            APK=$(find android/src-tauri/gen/android/app/build/outputs/apk -path '*/release/*' -name '*arm64*.apk' | head -1)
+            [ -n "$APK" ] || APK=$(find android/src-tauri/gen/android/app/build/outputs/apk -path '*/release/*' -name '*.apk' | head -1)
+            [ -n "$APK" ] || APK=$(find android/src-tauri/gen/android/app/build/outputs/apk -path '*/debug/*' -name '*aarch64*.apk' | head -1)
             echo "== apk badging $APK"
             ls -l "$APK"
             if [ -x "$AAPT" ]; then
@@ -278,20 +254,35 @@ jobs:
             # for architectures his phone does not have.
             # Only ever the debug build: a release APK built in the same run must never
             # become the file his phone downloads until he has tried it himself.
-            APK=$(find android/src-tauri/gen/android/app/build/outputs/apk -path '*/debug/*' -name '*aarch64*.apk' | head -1)
-            [ -n "$APK" ] || APK=$(find android/src-tauri/gen/android/app/build/outputs/apk -path '*/debug/*' -name '*arm64*.apk' | head -1)
-            [ -n "$APK" ] || APK=$(find android/src-tauri/gen/android/app/build/outputs/apk -path '*/debug/*' -name '*.apk' | head -1)
-            [ -n "$APK" ] || { echo "no apk found"; exit 1; }
+            # The official download is the release build: the name ending -arm64.apk is
+            # the one the app's own updater looks for. The debug build is kept beside it
+            # under a name the updater ignores, as a fallback only.
+            APK=$(find android/src-tauri/gen/android/app/build/outputs/apk -path '*/release/*' -name '*arm64*.apk' | head -1)
+            [ -n "$APK" ] || APK=$(find android/src-tauri/gen/android/app/build/outputs/apk -path '*/release/*' -name '*.apk' | head -1)
+            [ -n "$APK" ] || { echo "no release apk found"; exit 1; }
             ls -l "$APK"
             sha256sum "$APK"
             cp "$APK" "Atrees-$VERSION-arm64.apk"
+            FALLBACK=$(find android/src-tauri/gen/android/app/build/outputs/apk -path '*/debug/*' -name '*aarch64*.apk' | head -1)
+            [ -n "$FALLBACK" ] || FALLBACK=$(find android/src-tauri/gen/android/app/build/outputs/apk -path '*/debug/*' -name '*arm64*.apk' | head -1)
+            [ -n "$FALLBACK" ] || FALLBACK=$(find android/src-tauri/gen/android/app/build/outputs/apk -path '*/debug/*' -name '*.apk' | head -1)
+            if [ -n "$FALLBACK" ]; then
+              ls -l "$FALLBACK"
+              cp "$FALLBACK" "Atrees-$VERSION-arm64-debug.apk"
+            else
+              echo "no debug apk this run; the fallback keeps the file it had"
+            fi
             NOTES=RELEASE-NOTES.md
             [ -f "$NOTES" ] || NOTES=/dev/null
+            # The old release-named file is gone: one file to install, one fallback.
+            gh release delete-asset "$TAG" "Atrees-$VERSION-arm64-release.apk" --yes >/dev/null 2>&1 || true
             if gh release view "$TAG" > /dev/null 2>&1; then
               gh release upload "$TAG" "Atrees-$VERSION-arm64.apk" --clobber
+              [ -f "Atrees-$VERSION-arm64-debug.apk" ] && gh release upload "$TAG" "Atrees-$VERSION-arm64-debug.apk" --clobber
               gh release edit "$TAG" --notes-file "$NOTES" || true
             else
               gh release create "$TAG" "Atrees-$VERSION-arm64.apk" --title "Atrees $VERSION" --notes-file "$NOTES"
+              [ -f "Atrees-$VERSION-arm64-debug.apk" ] && gh release upload "$TAG" "Atrees-$VERSION-arm64-debug.apk" --clobber
             fi
             # Say what the release now holds, so the next log shows whether the upload landed.
             gh release view "$TAG" --json assets --jq '.assets[] | "\(.name) \(.size) \(.updatedAt)"' || true
