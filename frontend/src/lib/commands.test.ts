@@ -84,7 +84,7 @@ it.each([
 it.each([
   ['يعني أنا كنت بقول لو سمحت افتح النت وشغل الكشاف', [{ action: 'settings', text: 'wifi' }, { action: 'torch', number: 1 }]],
   ['طيب بص يا عتريس، خد سكرين شوت', [{ action: 'shot' }]],
-  ['اقفل التطبيق يوتيوب وكمان فكرني بعد ساعة', [{ action: 'closeapp', text: 'يوتيوب' }, { action: 'remindin', number: 3600, text: 'تذكير' }]],
+  ['اقفل التطبيق يوتيوب وكمان فكرني الساعة 9', [{ action: 'closeapp', text: 'يوتيوب' }, { action: 'remindat', hour: 21, minute: 0, text: 'تذكير' }]],
 ])('%s lands on every order in it', (text, want) => expect(parseCommands(text, false, NOW)).toEqual(want));
 
 // A sentence that only sounds like orders stays a sentence for the AI.

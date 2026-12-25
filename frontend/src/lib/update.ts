@@ -75,24 +75,31 @@ export async function findUpdate(phone: Phone): Promise<Update | null> {
   return u;
 }
 
-/**
- * What the last look found, until you have it. A record with no patch is not trusted: the release
- * is published before its patch is uploaded, so a check that ran in between would keep him on the
- * full download for hours. Asking again costs one request and gets him the small one.
- */
+/** What the last look found, until you have it. */
 export function lastFound(phone: Pick<Phone, 'version'>): Update | null {
   try {
     const u = JSON.parse(localStorage.getItem('ultron.update.found') ?? 'null') as Update | null;
-    if (!u || !isNewer(u.version, phone.version)) return null;
-    if (!u.patchUrl) return null;
-    return u;
+    return u && isNewer(u.version, phone.version) ? u : null;
   } catch {
     return null;
   }
 }
 
-/** By itself: when you open Ultron or come back to it, at most every six hours. */
-export const checkIsDue = (now = Date.now()): boolean => Math.abs(now - Number(localStorage.getItem('ultron.update.checked') ?? 0)) > 6 * HOUR;
+/**
+ * By itself: when you open Ultron or come back to it, at most every six hours. An update found
+ * without a patch is looked at again at once: the release is published a minute before its patch
+ * is uploaded, and a check that ran in that gap would otherwise keep him on the full download for
+ * six hours. One request, and the next look finds the small one.
+ */
+export function checkIsDue(now = Date.now()): boolean {
+  try {
+    const found = JSON.parse(localStorage.getItem('ultron.update.found') ?? 'null') as Update | null;
+    if (found && !found.patchUrl) return true;
+  } catch {
+    // an unreadable record is no reason to skip the look
+  }
+  return Math.abs(now - Number(localStorage.getItem('ultron.update.checked') ?? 0)) > 6 * HOUR;
+}
 
 /** "Later" keeps the pop-up away for a day. A newer version asks again at once. */
 export const later = (version: string, now = Date.now()) => localStorage.setItem('ultron.update.later', JSON.stringify([version, now]));
