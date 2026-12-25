@@ -85,6 +85,7 @@ const RULES: Rule[] = [
   ["what(?:'?s| is) (?:my |the )?battery(?: level| status| percentage)?|how much battery (?:do i have|is left)(?: left)?|(?:my )?battery (?:level|status|percentage)", () => ({ action: 'battery' })],
   ['check (?:my )?site(?: (https?://\\S+|\\S+\\.\\S+))?', (m) => ({ action: 'sitecheck', text: m[1] })],
   ['run command (.+)', (m) => ({ action: 'shell', text: m[1] })],
+  ['confirm command', () => ({ action: 'shellgo' })],
   ['(?:open|show|go to) (?:the |my )?(?:([\\p{L}-]+) )?settings', (m) => {
     const page = PAGES[(m[1] ?? '').toLowerCase()];
     return page ? { action: 'settings', text: page } : null;
@@ -165,6 +166,7 @@ function normalizeArabicBody(input: string): string {
     [/^(?:افحص|افحصلي|شيك على|راجع) (?:موقع|الموقع) (https?:\/\/\S+|\S+\.\S+)$/u, 'check site $1'],
     // «نفّذ الأمر ...»: his command, run as given in Termux.
     [/^(?:نفّذ|نفذ|شغل|شغّل|اعمل) (?:الأمر|الامر|الكوماند) (.+)$/u, 'run command $1'],
+    [/^(?:نفّذ|نفذ) (?:الأمر|الامر|الكوماند)$/u, 'confirm command'],
   ];
   for (const [pattern, replacement] of exact) if (pattern.test(s)) return s.replace(pattern, replacement);
 
@@ -291,6 +293,7 @@ export function parseCommand(said: string, linked = false, now = new Date()): Co
 export const runCommand = (c: Command): Promise<string | null> =>
   c.action === 'sitecheck' ? checkMySite(c.text) :
   c.action === 'shell' ? runShell(c.text) :
+  c.action === 'shellgo' ? runPending() :
   c.action === 'toofar' ? Promise.resolve('I can set reminders up to 24 hours ahead for now.') :
   invoke<{ said?: string }>('plugin:ultroncommand|run', c).then((r) => r.said || null, () => null);
 
@@ -305,6 +308,23 @@ async function checkMySite(given?: string): Promise<string> {
 /** «نفّذ الأمر ...»: his command in Termux, and what it printed, spoken back in short. */
 async function runShell(command?: string): Promise<string> {
   if (!command || !command.trim()) return 'اكتب الأمر اللي تحبه بعد «نفّذ الأمر».';
+  const { setPending } = await import('./runner');
+  // Speech mishears, and a misheard line that happens to be valid shell would run on its own.
+  // So what was heard is shown back, and it waits for one confirmation.
+  setPending(command);
+  return `سمعت: ${command}\nافتح «الطرفية» ودوس «نفّذ»، أو قول «نفّذ الأمر» لوحده.`;
+}
+
+/** «نفّذ الأمر» on its own: runs the line that was heard and confirmed. */
+async function runPending(): Promise<string> {
+  const { clearPending, pendingCommand } = await import('./runner');
+  const command = pendingCommand();
+  if (!command) return 'مفيش أمر مستني. قول «نفّذ الأمر ...» الأول.';
+  clearPending();
+  return runNow(command);
+}
+
+async function runNow(command: string): Promise<string> {
   const { readOutput, runCommand } = await import('./runner');
   const sent = await runCommand(command);
   if (!sent) return 'Termux مارضيش ياخد الأمر. اتأكد إنه متثبت ومسموح له.';

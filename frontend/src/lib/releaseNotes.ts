@@ -13,12 +13,12 @@ export const NOTES: Notes[] = [
   {
     version: '1.0.15',
     items: [
-      ['Your command by voice', 'Say «نفّذ الأمر ...» followed by any command and it runs in Termux exactly as you said it, and the answer comes back with the real output and the exit code.'],
+      ['Your command by voice, shown before it runs', 'Say «نفّذ الأمر ...» and the app shows exactly what it heard and waits for one tap - speech mishears, and a misheard line that happens to be valid shell must never run on its own. Say «نفّذ الأمر» alone to confirm. Destructive commands (rm -rf, dd, mkfs, a pipe into sh, sudo) get one confirmation even when typed.'],
       ['It stops taking no for an answer', 'When a cloud model refuses an ordinary question - knowledge, code, an explanation - the app asks it once more, plainly, and gives you the real answer instead of the apology.'],
       ['The terminal tells you why it is quiet', 'If nothing comes back in eight seconds it says the likely reason: the storage step in Termux is not done yet.'],
     ],
     itemsAr: [
-      ['أمرك بصوتك', 'قول «نفّذ الأمر ...» وبعده أي أمر، بيتنفّذ في Termux زي ما قلته بالظبط، والرد بيرجع بالمخرجات الحقيقية وكود الخروج.'],
+      ['أمرك بصوتك، وبيتعرض قبل ما يشتغل', 'قول «نفّذ الأمر ...» والتطبيق بيعرض اللي سمعه بالظبط ويستنى دوسة واحدة - السمع بيغلط، وسطر اتسمع غلط وطلع صالح كأمر مش هيتنفّذ لوحده أبدًا. وقول «نفّذ الأمر» لوحده للتأكيد. والأوامر اللي ممكن تمسح حاجة (rm -rf، dd، mkfs، أو سطر بيتحول لـ sh، أو sudo) بتاخد تأكيد واحد حتى لو مكتوبة بإيدك.'],
       ['بطّل يقبل الرفض', 'لما موديل سحابي يرفض سؤال عادي - معرفة أو كود أو شرح - التطبيق بيسأله تاني بصراحة، وبيديك الإجابة الحقيقية بدل الاعتذار.'],
       ['الطرفية بتقولك ليه ساكتة', 'لو مفيش حاجة رجعت في تمانية ثواني، بيقولك السبب المتوقع: خطوة التخزين في Termux لسه مش متعملة.'],
     ],
