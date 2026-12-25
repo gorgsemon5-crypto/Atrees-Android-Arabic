@@ -11,6 +11,17 @@ export type Notes = {
 
 export const NOTES: Notes[] = [
   {
+    version: '1.0.23',
+    items: [
+      ['The app has its own face now', 'The hooded figure is gone from every size of the launcher icon, the round icon, the themed-icon layer, the favicon and the app logo. The mark is the red orb the app already shows: the same palette, on its near-black ground.'],
+      ['And a launch screen that belongs to it', 'Opening the app shows the orb and «عتريس» on that same ground, instead of a black screen.'],
+    ],
+    itemsAr: [
+      ['التطبيق بقى ليه شكله', 'الشكل اللي كان بيلبس قلنسوة اتشال من كل مقاسات الأيقونة، والأيقونة المستديرة، وطبقة الأيقونات المتناسقة مع الثيم، والفافيكون، ولوجو التطبيق. العلامة بقت هي الكورة الحمرا اللي التطبيق بيوريها: نفس الألوان، على أرضه القريبة من السواد.'],
+      ['وشاشة بداية من نفس العلامة', 'لما تفتح التطبيق بتشوف الكورة و«عتريس» على نفس الأرض، بدل شاشة سودة.'],
+    ],
+  },
+  {
     version: '1.0.22',
     items: [
       ['More of what you say works with no key at all', 'Do Not Disturb, airplane mode and battery saver now open their Android panels like Wi-Fi and Bluetooth already do, in Arabic, on the phone, with no internet and no AI.'],
