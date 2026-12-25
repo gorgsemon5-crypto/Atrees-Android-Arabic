@@ -389,6 +389,7 @@ async function takeShot(): Promise<string> {
     return r.path ? `خدت السكرين شوت وحفظتها في ${r.path}.` : 'الصورة طلعت فاضية. جرب تاني.';
   } catch (e) {
     const why = String(e);
+    if (/stale/.test(why)) return '«عتريس» مفعّل في إعدادات الوصول، بس أندرويد لسه ما ربطهوش. اقفله وشغّله تاني من الإعدادات، وبعدها آخدها على طول.';
     if (/off/.test(why)) return 'محتاج أشغّل التحكم الأول: من الكارت اللي فوق، «شغّل الطيار»، وبعدها آخدها على طول.';
     // The reason matters: a protected screen is not a broken phone, and the service Android has
     // not given the screenshot capability to is fixed by the one switch in the card above.
@@ -408,6 +409,7 @@ async function closeOther(app?: string): Promise<string> {
     return r.said || 'قفلته.';
   } catch (e) {
     const why = String(e);
+    if (/stale/.test(why)) return '«عتريس» مفعّل في إعدادات الوصول، بس أندرويد لسه ما ربطهوش. اقفله وشغّله تاني من الإعدادات وأنا أقفله على طول.';
     if (/off/.test(why)) return 'محتاج أشغّل التحكم الأول: من الكارت اللي فوق، «شغّل الطيار».';
     if (/noapp/.test(why)) return `مفيش تطبيق بالاسم «${app.trim()}» على الموبايل.`;
     if (/self/.test(why)) return 'ده عتريس نفسه، مش هقفله.';

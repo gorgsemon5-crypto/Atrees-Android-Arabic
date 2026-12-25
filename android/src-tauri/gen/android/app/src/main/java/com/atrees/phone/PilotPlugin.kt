@@ -46,22 +46,36 @@ class PilotPlugin(private val activity: Activity) : Plugin(activity) {
      * say so and offer the way back instead of telling him to go and toggle it himself.
      * off: never allowed. old: Android too old for this.
      */
+    /**
+     * Is a service of ours switched on in Android's list? By package, not by class name: the
+     * rename left the class as PilotService, and any other name still counts as ours.
+     */
+    private fun enabledBySystem(): Boolean = try {
+        val am = activity.getSystemService(Context.ACCESSIBILITY_SERVICE) as android.view.accessibility.AccessibilityManager
+        am.getEnabledAccessibilityServiceList(android.accessibilityservice.AccessibilityServiceInfo.FEEDBACK_ALL_MASK)
+            .any { it.resolveInfo.serviceInfo.packageName == activity.packageName }
+    } catch (_: Exception) {
+        false
+    }
+
+    /** off: never switched on. stale: switched on in Android's list but not bound to us yet. */
+    private fun stateName(): String = when {
+        Build.VERSION.SDK_INT < Build.VERSION_CODES.R -> "old"
+        PilotService.on != null -> "ready"
+        enabledBySystem() -> "stale"
+        else -> "off"
+    }
+
     @Command
     fun state(invoke: Invoke) {
-        val enabled = try {
-            val am = activity.getSystemService(Context.ACCESSIBILITY_SERVICE) as android.view.accessibility.AccessibilityManager
-            am.getEnabledAccessibilityServiceList(android.accessibilityservice.AccessibilityServiceInfo.FEEDBACK_ALL_MASK)
-                .any { it.resolveInfo.serviceInfo.packageName == activity.packageName }
-        } catch (_: Exception) {
-            false
-        }
-        val state = when {
-            Build.VERSION.SDK_INT < Build.VERSION_CODES.R -> "old"
-            PilotService.on != null -> "ready"
-            enabled -> "stale"
-            else -> "off"
-        }
-        invoke.resolve(JSObject().apply { put("state", state) })
+        invoke.resolve(
+            JSObject().apply {
+                put("state", stateName())
+                // The same answer in pieces, so a report can say which half is wrong.
+                put("enabled", enabledBySystem())
+                put("bound", PilotService.on != null)
+            },
+        )
     }
 
     /** Android's own Accessibility page: only the user can switch Pilot on there. */
@@ -74,7 +88,9 @@ class PilotPlugin(private val activity: Activity) : Plugin(activity) {
     @Command
     fun fly(invoke: Invoke) {
         val args = invoke.parseArgs(FlyArgs::class.java)
-        val service = PilotService.on ?: return invoke.reject("off")
+        // "stale" is not "off": the switch is on and Android has not bound the service yet, which
+        // is what happens after an update. Telling him to turn on what is already on is a lie.
+        val service = PilotService.on ?: return invoke.reject(if (enabledBySystem()) "stale" else "off")
         val routes = args.routes.filter { val u = Uri.parse(it.url); u.scheme == "https" && u.authority in CLOUDS && u.path?.endsWith("/chat/completions") == true }
             .map { PilotRoute(it.url, it.key, JSONObject(it.body)) }
         if (routes.isEmpty() || args.request.isBlank()) return invoke.reject("no AI")
@@ -84,7 +100,7 @@ class PilotPlugin(private val activity: Activity) : Plugin(activity) {
     /** «خد سكرين شوت»: the accessibility service captures it; the path comes back to the page. */
     @Command
     fun shot(invoke: Invoke) {
-        val service = PilotService.on ?: return invoke.reject("off")
+        val service = PilotService.on ?: return invoke.reject(if (enabledBySystem()) "stale" else "off")
         work.execute {
             val taken = service.shot()
             if (taken.path == null) invoke.reject(taken.why.ifEmpty { "failed" })
@@ -96,7 +112,7 @@ class PilotPlugin(private val activity: Activity) : Plugin(activity) {
     @Command
     fun closeapp(invoke: Invoke) {
         val args = invoke.parseArgs(CloseArgs::class.java)
-        val service = PilotService.on ?: return invoke.reject("off")
+        val service = PilotService.on ?: return invoke.reject(if (enabledBySystem()) "stale" else "off")
         val wanted = args.text.trim()
         if (wanted.isEmpty()) return invoke.reject("noapp")
         work.execute {

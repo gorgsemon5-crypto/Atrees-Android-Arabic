@@ -11,6 +11,17 @@ export type Notes = {
 
 export const NOTES: Notes[] = [
   {
+    version: '1.0.40',
+    items: [
+      ['The control service says which half is wrong', 'When the app could not work inside other apps it always said "make sure Atrees is on in accessibility settings", even when it was on. Now it tells the two apart: never switched on, or switched on and Android has not bound it yet after an update - which is fixed by turning it off and on once.'],
+      ['And it says when the real reason is a missing key', 'If the step needs an AI and no key is available, it says that instead of blaming the control service.'],
+    ],
+    itemsAr: [
+      ['التحكم بقى يقول النص الناقص فين', 'لما ماكانش بيقدر يشتغل جوّه التطبيقات، كان دايمًا بيقول «اتأكد إن عتريس شغّال في إعدادات الوصول» حتى لو كان شغّال. دلوقت بيفرّق: ماتشغّالش خالص، ولا شغّال وأندرويد لسه ماربطهوش بعد التحديث - ودي تتحل بإنك تقفله وتشغّله مرة.'],
+      ['وبيقول لما السبب الحقيقي مفتاح مش موجود', 'لو الخطوة محتاجة ذكاء اصطناعي ومفيش مفتاح متاح، بيقول كده بدل ما يلوم التحكم.'],
+    ],
+  },
+  {
     version: '1.0.39',
     items: [
       ['The crash report actually arrives', 'The page asked for the last crash through a command the app never declared, so Android refused it silently and the report never appeared. It is declared now, so the next time it closes by itself you get the reason in the chat.'],
