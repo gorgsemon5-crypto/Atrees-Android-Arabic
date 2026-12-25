@@ -81,7 +81,7 @@ export function UltronTour({ start, onClose }: { start: number; onClose: () => v
         <small className="jv-tour-count">{ar ? `خطوة ${step + 1} من ${steps.length}` : `Step ${step + 1} of ${steps.length}`} · {steps[step]}</small>
         {step === 0 && (
           <>
-            <h2>{ar ? 'أنا عتريس' : "I'm Ultron"}</h2>
+            <h2>{ar ? 'أنا عتريس' : "I'm Atrees"}</h2>
             <p>{ar
               ? 'مساعدك على الكمبيوتر ده. برد على أسئلتك، بشغّل الكمبيوتر، بقرا إيميلاتك، بظبط تذكيرات، وبتابع حالة الجهاز، وكله بالصوت.'
               : 'Your assistant on this PC. I answer questions, run your PC, read your mail, set reminders and check on your system, all by voice.'}</p>
@@ -104,7 +104,7 @@ export function UltronTour({ start, onClose }: { start: number; onClose: () => v
                 </>
               ) : (
                 <>
-                  <li>Start with <b>“Ultron”</b>, then ask. For a minute after I answer, just keep talking.</li>
+                  <li>Start with <b>“Atrees”</b>, then ask. For a minute after I answer, just keep talking.</li>
                   <li>Press <kbd>Space</kbd>, click the orb, or toggle <b>Hands-free</b> to listen without pressing a button.</li>
                   <li>Talk over me, or say <b>“stop”</b>, to cut me off.</li>
                   <li>Prefer typing? Use the box at the bottom.</li>

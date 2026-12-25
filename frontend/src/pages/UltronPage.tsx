@@ -19,6 +19,7 @@ import { UltronTour, VOICE } from '../components/UltronTour';
 import { PhoneHud, useBack, type Sheet } from '../components/PhoneHud';
 import { notesSeen, unseenNotes, type Notes } from '../lib/releaseNotes';
 import { weatherAnswer } from '../lib/weather';
+import { prayerAnswer } from '../lib/prayer';
 import { PhoneSettings, pageBefore, WhatsNew, type SettingsPage } from '../components/PhoneSettings';
 import { UpdateSheet, useUpdate } from '../components/PhoneUpdate';
 import { LinkQr, PhoneScan } from '../components/PhoneLink';
@@ -1083,6 +1084,18 @@ export function UltronPage() {
         if (!flyingRef.current) tapPilot();
         abortRef.current = null;
         return go('idle');
+      }
+      // «مواعيد الصلاة» is computed on the phone (Egyptian authority angles), so it answers
+      // with no connection, no key and no service.
+      const prayer = prayerAnswer(text);
+      if (prayer) {
+        if (runId !== runIdRef.current) return;
+        say({ role: 'ultron', text: prayer });
+        go('speaking');
+        await playBrowser(prayer, runId);
+        if (runId !== runIdRef.current) return;
+        abortRef.current = null;
+        return resume();
       }
       // «الجو عامل إيه في طنطا؟» comes from a real forecast, not from the model's memory.
       const weather = await weatherAnswer(text);

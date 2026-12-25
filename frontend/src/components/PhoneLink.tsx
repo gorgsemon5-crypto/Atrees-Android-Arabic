@@ -76,7 +76,7 @@ export function PhoneLinkSettings(p: {
               ? A(`Linked to ${link.address.replace('https://', '')}. Same brain, tools and chat as your PC.`, `متربط بـ ${link.address.replace('https://', '')}. نفس العقل والأدوات والمحادثة اللي على حاسوبك.`)
               : paired
                 ? A('Your PC isn’t answering, so Atrees runs on this phone until it does.', 'حاسوبك مش بيرد، فعتريس شغال على الهاتف لحد ما يرجع يرد.')
-                : A('On your PC, open Ultron, then Settings, Phone, Pair my phone. Scan the code it shows.', 'على حاسوبك، افتح Ultron وبعدين الإعدادات، الهاتف، اربط هاتفي. وامسح الرمز اللي هيظهر.')}
+                : A('On your PC, open Atrees, then Settings, Phone, Pair my phone. Scan the code it shows.', 'على حاسوبك، افتح عتريس وبعدين الإعدادات، الهاتف، اربط هاتفي. وامسح الرمز اللي هيظهر.')}
           </p>
           <button className="jv-reset jv-go" onClick={p.onScan}>
             <ScanLine size={18} aria-hidden /> {paired ? A('Scan a new code', 'امسح رمز جديد') : A('Scan the QR code', 'امسح رمز QR')}
@@ -162,7 +162,7 @@ export function PhoneScan({ onLink, onExit, arabic = false }: { onLink: (l: { ad
           if (text) {
             const l = readLinkCode(text);
             if (l) return setFound(l);
-            setNote(A('That isn’t an Ultron code. On your PC: Settings, Phone, Pair my phone.', 'ده مش رمز Ultron. على حاسوبك: الإعدادات، الهاتف، اربط هاتفي.'));
+            setNote(A('That isn’t an Atrees code. On your PC: Settings, Phone, Pair my phone.', 'ده مش رمز عتريس. على حاسوبك: الإعدادات، الهاتف، اربط هاتفي.'));
           }
           await new Promise((r) => setTimeout(r, 250));
         }
@@ -188,7 +188,7 @@ export function PhoneScan({ onLink, onExit, arabic = false }: { onLink: (l: { ad
         <section className="pl-ask" role="alertdialog" aria-label={A('Link this phone?', 'تربط الهاتف ده؟')}>
           <h3>{A('Link to this PC?', 'تربطه بالحاسوب ده؟')}</h3>
           <p>{found.address.replace('https://', '')}</p>
-          <p>{A('Ultron will use this PC’s brain and tools, share its chat, and copy its AI keys to this phone. Say yes only if it’s yours.', 'عتريس هيستخدم عقل وأدوات الحاسوب ده، ويشارك محادثته، وينسخ مفاتيح الذكاء الاصطناعي على الهاتف. قول أيوه بس لو الحاسوب ده بتاعك.')}</p>
+          <p>{A('Atrees will use this PC’s brain and tools, share its chat, and copy its AI keys to this phone. Say yes only if it’s yours.', 'عتريس هيستخدم عقل وأدوات الحاسوب ده، ويشارك محادثته، وينسخ مفاتيح الذكاء الاصطناعي على الهاتف. قول أيوه بس لو الحاسوب ده بتاعك.')}</p>
           <button className="jv-reset jv-go" onClick={() => onLink(found)}>{A('Yes, link it', 'أيوه، اربطه')}</button>
           <button className="jv-reset" onClick={onExit}>{A('No', 'لأ')}</button>
         </section>
