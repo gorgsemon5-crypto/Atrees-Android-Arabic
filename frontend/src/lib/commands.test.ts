@@ -14,6 +14,8 @@ it.each(['ليه الكشاف مش شغال', 'ازاي افتح البلوتو�
 
 it.each([
   ['Open WhatsApp.', { action: 'open', text: 'WhatsApp' }],
+  ['إيه النتيجة', { action: 'lastout' }],
+  ['نفّذ الأمر nmap -sV example.com', { action: 'shell', text: 'nmap -sV example.com' }],
   // He talks the way people talk: the discourse markers are noise around the command.
   ['يا عتريس طيب يعني افتحلي اليوتيوب', { action: 'open', text: 'اليوتيوب' }],
   ['كده بصلي كده افتح الكاميرا', { action: 'open', text: 'الكاميرا' }],

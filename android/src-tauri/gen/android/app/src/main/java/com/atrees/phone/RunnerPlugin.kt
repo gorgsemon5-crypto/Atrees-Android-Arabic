@@ -50,7 +50,8 @@ class RunnerPlugin(private val activity: android.app.Activity) : Plugin(activity
         out.delete()
         // The command is his, verbatim. Only the redirection and the exit mark are ours.
         val wrapped = "$command > '${out.absolutePath}' 2>&1; echo \"$MARK\$?\" >> '${out.absolutePath}'"
-        return TermuxBridge.run(activity, BASH, arrayOf("-lc", wrapped))
+        // Visible: Termux opens on the session and he watches his command run there.
+        return TermuxBridge.run(activity, BASH, arrayOf("-lc", wrapped), visible = true)
     }
 
     @Command

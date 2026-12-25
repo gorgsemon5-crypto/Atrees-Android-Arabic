@@ -86,6 +86,7 @@ const RULES: Rule[] = [
   ['check (?:my )?site(?: (https?://\\S+|\\S+\\.\\S+))?', (m) => ({ action: 'sitecheck', text: m[1] })],
   ['run command (.+)', (m) => ({ action: 'shell', text: m[1] })],
   ['confirm command', () => ({ action: 'shellgo' })],
+  ['(?:last )?(?:output|result)', () => ({ action: 'lastout' })],
   ['(?:open|show|go to) (?:the |my )?(?:([\\p{L}-]+) )?settings', (m) => {
     const page = PAGES[(m[1] ?? '').toLowerCase()];
     return page ? { action: 'settings', text: page } : null;
@@ -174,6 +175,7 @@ function normalizeArabicBody(input: string): string {
     // «نفّذ الأمر ...»: his command, run as given in Termux.
     [/^(?:نفّذ|نفذ|شغل|شغّل|اعمل) (?:الأمر|الامر|الكوماند) (.+)$/u, 'run command $1'],
     [/^(?:نفّذ|نفذ) (?:الأمر|الامر|الكوماند)$/u, 'confirm command'],
+    [/^(?:ايه|إيه|قولي|وريني|هات)? ?(?:النتيجه|النتيجة|الاخراج|الإخراج|result|output)$/u, 'last output'],
   ];
   for (const [pattern, replacement] of exact) if (pattern.test(s)) return s.replace(pattern, replacement);
 
@@ -301,6 +303,7 @@ export const runCommand = (c: Command): Promise<string | null> =>
   c.action === 'sitecheck' ? checkMySite(c.text) :
   c.action === 'shell' ? runShell(c.text) :
   c.action === 'shellgo' ? runPending() :
+  c.action === 'lastout' ? lastOutput() :
   c.action === 'toofar' ? Promise.resolve('I can set reminders up to 24 hours ahead for now.') :
   invoke<{ said?: string }>('plugin:ultroncommand|run', c).then((r) => r.said || null, () => null);
 
@@ -329,7 +332,9 @@ async function runNow(command: string, heard = ''): Promise<string> {
   const { logRun, readOutput, runCommand } = await import('./runner');
   const sent = await runCommand(command);
   if (!sent) return 'Termux مارضيش ياخد الأمر. اتأكد إنه متثبت ومسموح له.';
+  // Termux is in front now, so it is he who is watching it run. Wait a little, then hand over.
   const started = Date.now();
+  const budget = 12_000;
   let text = '';
   let exit: number | undefined;
   for (;;) {
@@ -340,10 +345,21 @@ async function runNow(command: string, heard = ''): Promise<string> {
       exit = o.exit;
       break;
     }
-    if (Date.now() - started > 45000) break;
+    if (Date.now() - started > budget) break;
   }
   logRun({ command, heard: heard || undefined, at: Date.now(), exit });
   const body = text.trim().split('\n').slice(-12).join('\n').slice(-600);
-  if (!body) return exit === undefined ? 'الأمر اشتغل ومكتبش حاجة لسه.' : `الأمر خلص بكود ${exit} ومكتبش حاجة.`;
+  if (!body) return exit === undefined
+    ? 'شغّلت الأمر في Termux قدامك. أول ما ترجع قول «النتيجة» وأنا أقراها لك.'
+    : `الأمر خلص بكود ${exit} ومكتبش حاجة.`;
   return `${body}${exit !== undefined ? `\n\nكود الخروج ${exit}` : ''}`;
+}
+
+/** «النتيجة»: what the last command printed, read from the file Termux wrote. */
+async function lastOutput(): Promise<string> {
+  const { readOutput } = await import('./runner');
+  const o = await readOutput();
+  const body = o.text.trim().split('\n').slice(-14).join('\n').slice(-700);
+  if (!o.text.trim()) return o.done ? 'الأمر الأخير مكتبش حاجة.' : 'لسه مفيش نتيجة. شغّل أمر الأول.';
+  return `${body}${o.done && o.exit !== undefined ? `\n\nكود الخروج ${o.exit}` : ''}`;
 }

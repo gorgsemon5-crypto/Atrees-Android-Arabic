@@ -11,6 +11,17 @@ export type Notes = {
 
 export const NOTES: Notes[] = [
   {
+    version: '1.0.18',
+    items: [
+      ['It goes into Termux and runs it in front of you', 'Say «نفّذ الأمر ...» and Atrees hands it to Termux in a new session and brings Termux to the front, so you watch the command run and see its own output - not a summary of it. Say «النتيجة» when you are back and it reads what the command printed, with the exit code.'],
+      ['No page in between', 'There is no terminal page to open and nothing to set up per command: you say it, it runs, you watch it, and the answer comes back in Arabic.'],
+    ],
+    itemsAr: [
+      ['بيدخل Termux وينفّذ الأمر قدامك', 'قول «نفّذ الأمر ...» وعتريس يسلمه لـ Termux في جلسة جديدة ويفتح Termux قدامك، فانت اللي تشوف الأمر بيتنفّذ وتشوف نتيجته هو نفسه - مش ملخص منها. ولما ترجع قول «النتيجة» يقرا لك اللي الأمر طبعه، مع كود الخروج.'],
+      ['مفيش صفحة في النص', 'مفيش صفحة طرفية تفتحها ولا حاجة تظبطها لكل أمر: تقول، يتنفّذ، تشوفه، والرد يرجعلك بالمصري.'],
+    ],
+  },
+  {
     version: '1.0.17',
     items: [
       ['Everything that was English is Arabic now, and says عتريس', 'The Pilot banner that used to say "Android isn\'t showing me your screen ... switch Ultron Pilot off and on again" is Arabic and says عتريس, and so is every other message on that path.'],
