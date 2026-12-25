@@ -92,14 +92,9 @@ const RULES: Rule[] = [
     return page ? { action: 'settings', text: page } : null;
   }],
   ['(?:call|dial|phone) (\\+?[\\d ()-]{3,20})', (m) => ({ action: 'call', text: m[1].replace(/[^\d+]/g, '') })],
-<<<<<<< HEAD
-  // A name: the phone looks it up in contacts and never guesses between two people.
-  ['(?:call|dial|phone) (\\p{L}[\\p{L} .\'-]{1,39})', (m) => ({ action: 'call', text: m[1].trim() })],
-=======
   // A name: the phone looks it up in contacts and never guesses between two people. Words that
   // only look like names ("call me boss", "call it a day") stay with the AI, which can answer them.
   ['(?:call|dial|phone) (?!me\\b|it\\b|him\\b|her\\b|them\\b|this\\b|that\\b|these\\b|those\\b|a\\b|an\\b|the\\b|my\\b|your\\b|us\\b|you\\b)(\\p{L}[\\p{L} .\'-]{1,39})', (m) => ({ action: 'call', text: m[1].trim() })],
->>>>>>> 6766d8e (1.0.33: call a contact by name)
   ['play (?!(?:me |a |an |the |some |any |my )*(?:games?|quiz|chess|cards|trivia|music|songs?|videos?|something|anything|along|with|it|that|this|them|one|store)$)(?!.*\\b(?:game|quiz|chess|with me|and then)\\b)(.{2,80})', (m) => {
     const what = m[1].replace(/^(?:me )?(?:(?:a|the|this|some) )?(?:(?:song|track|video)s? (?:called|named|of|by) )?/i, '').trim();
     const on = what.match(/^(.{2,}) (?:on|in|with) (youtube|spotify)$/i);
@@ -208,11 +203,7 @@ function normalizeArabicBody(input: string): string {
   s = s.replace(/^(?:افتح|شغل|شغّل) (?:تطبيق )?(.+)$/u, 'open $1');
   s = s.replace(/^(?:اتصل|كلم|رن) (?:على )?(\+?[\d\s()-]{3,20})$/u, 'call $1');
   // «اتصل بماما»، «كلم أحمد»: a name, looked up in contacts.
-<<<<<<< HEAD
-  s = s.replace(/^(?:اتصل|كلم|رن) (?:ب|على )?([\p{L}][\p{L}\s.'-]{1,39})$/u, 'call $1');
-=======
   s = s.replace(/^(?:اتصل|كلم|رن) (?:ب|على )?(?!(?:يه|يها|يهم|ينا|يك|بيه|بيها|بيهم)\b)([\p{L}][\p{L}\s.'-]{1,39})$/u, 'call $1');
->>>>>>> 6766d8e (1.0.33: call a contact by name)
   return s;
 }
 
