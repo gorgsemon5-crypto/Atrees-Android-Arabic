@@ -280,10 +280,10 @@ export function PhoneSettings(p: Props) {
           <>
             <UpdateRow s={p.updates} arabic={ar} />
             <Card>
-              <Row
-                name={L('Made by Youssef Hossam Ezzeldin', 'من تطوير يوسف حسام عزالدين')}
-                now={L('The Arabic edition of Atrees, built for Egyptian phones', 'النسخة العربية من عتريس، معمولة للموبايلات المصرية')}
-              />
+              <div className="ps-text">
+                <b>{L('Made by Youssef Hossam Ezzeldin', 'من تطوير يوسف حسام عزالدين')}</b>
+                <p>{L('The Arabic edition of Atrees, built for Egyptian phones', 'النسخة العربية من عتريس، معمولة للموبايلات المصرية')}</p>
+              </div>
             </Card>
             <Card>
               <Row name={L('What’s new', 'الجديد في النسخة')} now={L('What changed in each version', 'اللي اتغير في كل نسخة')} onClick={() => go('notes')} />
