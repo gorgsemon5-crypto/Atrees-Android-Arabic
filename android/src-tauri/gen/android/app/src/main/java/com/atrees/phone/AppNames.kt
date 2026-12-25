@@ -90,7 +90,44 @@ object AppNames {
         return prev[b.length]
     }
 
-    data class Hit(val label: String, val id: String)
+    /**
+     * How a Latin name sounds in an Egyptian mouth, written in Arabic letters. This is what
+     * lets «ديليفرو» find Deliveroo and «اوبر» find Uber without an entry for every app on
+     * the phone: the label itself is transliterated and compared.
+     */
+    fun arabicReading(latin: String): String {
+        var t = latin.lowercase()
+        val pairs = listOf(
+            "th" to "ث", "sh" to "ش", "ch" to "تش", "kh" to "خ", "gh" to "غ", "ph" to "ف",
+            "ck" to "ك", "qu" to "كو", "oo" to "و", "ee" to "ي", "ou" to "و", "ai" to "اي",
+        )
+        for ((a, b) in pairs) t = t.replace(a, b)
+        val one = mapOf(
+            'a' to "ا", 'b' to "ب", 'c' to "ك", 'd' to "د", 'e' to "ي", 'f' to "ف", 'g' to "ج",
+            'h' to "ه", 'i' to "ي", 'j' to "ج", 'k' to "ك", 'l' to "ل", 'm' to "م", 'n' to "ن",
+            'o' to "و", 'p' to "ب", 'q' to "ك", 'r' to "ر", 's' to "س", 't' to "ت", 'u' to "و",
+            'v' to "ف", 'w' to "و", 'x' to "كس", 'y' to "ي", 'z' to "ز",
+        )
+        val out = StringBuilder()
+        for (c in t) {
+            val ar = one[c]
+            if (ar != null) out.append(ar) else if (c == ' ') out.append(' ')
+        }
+        return fold(out.toString()).replace(Regex("(.)\\1+"), "$1")
+    }
+
+    /** Only the consonants, doubled letters collapsed: the part two spellings usually share. */
+    fun skeleton(raw: String): String {
+        val f = fold(raw)
+            .replace(Regex("[اويىه ]"), "")
+            .replace(Regex("(.)\\1+"), "$1")
+        return f.ifEmpty { fold(raw) }
+    }
+
+    /** How sure the match is, so the answer can say when it guessed. */
+    enum class Sure { EXACT, KNOWN, NEAR }
+
+    data class Hit(val label: String, val id: String, val sure: Sure = Sure.EXACT)
 
     /**
      * The app he means, or null. Exact name first, then the alias table, then a near miss -
@@ -99,26 +136,36 @@ object AppNames {
     fun find(spoken: String, apps: List<Hit>): Hit? {
         val want = fold(spoken)
         if (want.length < 2) return null
-        apps.firstOrNull { fold(it.label) == want }?.let { return it }
+        apps.firstOrNull { fold(it.label) == want }?.let { return it.copy(sure = Sure.EXACT) }
         // An alias is either a package (com.whatsapp) or a plain word that has to meet the
         // label (camera, settings), because vendors ship their own package names for those.
         fun byAlias(id: String): Hit? =
             apps.firstOrNull { if (id.contains('.')) it.id.startsWith(id) else fold(it.label).startsWith(id) }
-        ALIASES[want]?.let { id -> byAlias(id)?.let { return it } }
+        ALIASES[want]?.let { id -> byAlias(id)?.let { return it.copy(sure = Sure.KNOWN) } }
         // One letter off the Arabic name he says («يوتيب» for يوتيوب) is still that app.
         ALIASES.entries
             .map { it to distance(want, it.key) }
             .filter { (entry, d) -> d <= 1 && d < entry.key.length }
             .minByOrNull { it.second }
-            ?.let { (entry, _) -> byAlias(entry.value)?.let { return it } }
-        apps.firstOrNull { fold(it.label).replace(" ", "") == want.replace(" ", "") }?.let { return it }
-        apps.firstOrNull { fold(it.label).startsWith("$want ") }?.let { return it }
-        apps.firstOrNull { it.id.substringAfterLast('.').replace("_", "").contains(want) }?.let { return it }
+            ?.let { (entry, _) -> byAlias(entry.value)?.let { return it.copy(sure = Sure.NEAR) } }
+        apps.firstOrNull { fold(it.label).replace(" ", "") == want.replace(" ", "") }?.let { return it.copy(sure = Sure.EXACT) }
+        apps.firstOrNull { fold(it.label).startsWith("$want ") }?.let { return it.copy(sure = Sure.NEAR) }
+        apps.firstOrNull { it.id.substringAfterLast('.').replace("_", "").contains(want) }?.let { return it.copy(sure = Sure.NEAR) }
+        // The same name said in Arabic against the Latin label read aloud: «اوبر» for Uber,
+        // «ديليفرو» for Deliveroo, «تليجرام» for Telegram - without an entry for each.
+        val wantSkel = skeleton(want)
+        if (wantSkel.length >= 3) {
+            val spoken = apps
+                .map { it to distance(wantSkel, skeleton(arabicReading(it.label))) }
+                .filter { (hit, d) -> d <= maxOf(1, skeleton(arabicReading(hit.label)).length / 4) }
+                .minByOrNull { it.second }
+            if (spoken != null) return spoken.first.copy(sure = Sure.NEAR)
+        }
         return apps
             .map { it to distance(want, fold(it.label)) }
             .filter { (hit, d) -> d <= 2 && d < fold(hit.label).length }
             .minByOrNull { it.second }
-            ?.first
+            ?.first?.copy(sure = Sure.NEAR)
     }
 
     /** The three names closest to what he said, for an answer that helps instead of denying. */

@@ -11,6 +11,17 @@ export type Notes = {
 
 export const NOTES: Notes[] = [
   {
+    version: '1.0.16',
+    items: [
+      ['It opens the app you meant, whatever you call it', 'The name you say is now compared with the labels actually installed on the phone, read aloud in Arabic: «اوبر» finds Uber, «ديليفرو» finds Deliveroo, «تليجرام» finds Telegram - without a list entry for every app. When it is not sure, it opens the closest and tells you which one, so one word corrects it.'],
+      ['It follows the way you actually talk', 'Long, run-on Egyptian sentences with the fillers in them - «يا عتريس كده بصلي على الواتساب لو فيه حاجة جديدة» - are understood as the request inside them, not as a puzzle. «كده» و«بص» و«يعني» و«بقى» and their friends are treated as noise around the command, not part of it.'],
+    ],
+    itemsAr: [
+      ['بيفتح التطبيق اللي تقصده، مهما سميته', 'الاسم اللي بتقوله بقى بيتقارن بأسماء التطبيقات المتثبتة على الموبايل، مقروءة بالعربي: «اوبر» بيلاقي Uber، و«ديليفرو» بيلاقي Deliveroo، و«تليجرام» بيلاقي Telegram - من غير لستة لكل تطبيق. ولو مش متأكد، بيفتح الأقرب ويقولك فتح إيه، فكلمة واحدة تصلّحه.'],
+      ['بيفهم طريقتك في الكلام', 'الجمل الطويلة الموصولة بحشو مصري - «يا عتريس كده بصلي على الواتساب لو فيه حاجة جديدة» - بيفهم الطلب اللي جواها، مش بيعتبرها لغز. «كده» و«بص» و«يعني» و«بقى» وأصحابهم حشو حوالين الأمر، مش جزء منه.'],
+    ],
+  },
+  {
     version: '1.0.15',
     items: [
       ['Your command by voice, run at once', 'Say «نفّذ الأمر ...» and the command after it runs in Termux immediately, exactly as transcribed, and the answer comes back with the real output and the exit code. The log keeps the line that was heard next to the line that ran, so a misheard word is visible afterwards.'],

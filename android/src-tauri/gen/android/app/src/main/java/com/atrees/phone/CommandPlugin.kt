@@ -163,7 +163,13 @@ class CommandPlugin(private val activity: Activity) : Plugin(activity) {
             val launch = pm.getLaunchIntentForPackage(hit.id)
             if (launch != null) {
                 go(launch)
-                return if (arabicUi()) "بفتح ${hit.label}." else "Opening ${hit.label}."
+                // When it guessed, it says so and names what it opened, so one word corrects it.
+                return when {
+                    hit.sure == AppNames.Sure.NEAR && arabicUi() -> "مش متأكد، بس فتحت ${hit.label}. لو مش هو، قول الاسم تاني."
+                    hit.sure == AppNames.Sure.NEAR -> "Not certain, but I opened ${hit.label}. Say the name again if that was wrong."
+                    arabicUi() -> "بفتح ${hit.label}."
+                    else -> "Opening ${hit.label}."
+                }
             }
         }
         // Installed but with no launcher icon: saying "not installed" here would be a lie.

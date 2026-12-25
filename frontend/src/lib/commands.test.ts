@@ -14,6 +14,10 @@ it.each(['ليه الكشاف مش شغال', 'ازاي افتح البلوتو�
 
 it.each([
   ['Open WhatsApp.', { action: 'open', text: 'WhatsApp' }],
+  // He talks the way people talk: the discourse markers are noise around the command.
+  ['يا عتريس طيب يعني افتحلي اليوتيوب', { action: 'open', text: 'اليوتيوب' }],
+  ['كده بصلي كده افتح الكاميرا', { action: 'open', text: 'الكاميرا' }],
+  ['بقى على فكرة شغللي الكشاف', { action: 'torch', number: 1 }],
   ['hey Ultron, can you open the camera app please', { action: 'open', text: 'camera' }],
   ['Atrees, open WhatsApp', { action: 'open', text: 'WhatsApp' }],
   ['يا عتريس شغل الكشاف', { action: 'torch', number: 1 }],

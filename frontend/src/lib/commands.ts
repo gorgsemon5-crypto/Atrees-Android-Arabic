@@ -122,6 +122,13 @@ function normalizeArabicBody(input: string): string {
   // Speech arrives with vowels and a tatweel on long words, and with the wake word spelled the way it sounded.
   let s = input.replace(/[\u064B-\u0652\u0670\u0640]/g, '').trim().replace(new RegExp(String.raw`^(?:(?:hey|hi|يا)\s+)?(?:${WAKE})[\s,.!،؛]+`, 'iu'), '').replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).replace(/[۰-۹]/g, (d) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)));
   s = s.replace(ON_PHONE_AR, '').replace(/^من فضلك\s*/u, '').trim();
+  // How he actually talks: «كده بصلي على الواتساب»، «طيب يعني افتحلي اليوتيوب». The discourse
+  // markers are noise around the command, not part of it, and they repeat.
+  for (let i = 0; i < 4; i++) {
+    const before = s;
+    s = s.replace(/^(?:كده|كدا|بص|بصلي|بصلى|يعني|طيب|بقى|بقا|خلاص|يلا|يالا|على فكرة|لو سمحت|معلش|انت|انتي)\s+/u, '').trim();
+    if (s === before) break;
+  }
   // Egyptians glue the pronoun onto the verb and open with politeness: «افتحلي الواي فاي»،
   // «شغللي الكشاف»، «ممكن تشغل البلوتوث». Strip it here so the tested rules still apply,
   // instead of every phrasing needing a rule of its own.
