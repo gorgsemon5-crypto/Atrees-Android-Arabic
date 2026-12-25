@@ -1,0 +1,253 @@
+== npm ci
+npm warn EBADENGINE Unsupported engine {
+npm warn EBADENGINE   package: 'ultron-chat@1.0.1',
+npm warn EBADENGINE   required: { node: '>=22.22', npm: '>=11.19.0 <12' },
+npm warn EBADENGINE   current: { node: 'v22.24.0', npm: '10.9.9' }
+npm warn EBADENGINE }
+
+added 567 packages in 7s
+== tsc
+== vitest
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.0 [39m[90m/home/runner/work/Atrees-Android-Arabic/Atrees-Android-Arabic/frontend[39m
+
+ [32m✓[39m src/lib/tts.test.ts [2m([22m[2m17 tests[22m[2m)[22m[32m 16[2mms[22m[39m
+ [31m❯[39m src/lib/commands.test.ts [2m([22m[2m115 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[32m 98[2mms[22m[39m
+   [32m✓[39m a question is not a switch: ليه الكشاف مش شغال[32m 25[2mms[22m[39m
+   [32m✓[39m a question is not a switch: ازاي افتح البلوتوث[32m 9[2mms[22m[39m
+   [32m✓[39m a question is not a switch: ايه احسن تطبيق للصور[32m 0[2mms[22m[39m
+   [32m✓[39m Open WhatsApp.[32m 13[2mms[22m[39m
+   [32m✓[39m إيه النتيجة[32m 1[2mms[22m[39m
+   [32m✓[39m نفّذ الأمر nmap -sV example.com[32m 0[2mms[22m[39m
+   [32m✓[39m يا عتريس طيب يعني افتحلي اليوتيوب[32m 1[2mms[22m[39m
+   [32m✓[39m كده بصلي كده افتح الكاميرا[32m 0[2mms[22m[39m
+   [32m✓[39m بقى على فكرة شغللي الكشاف[32m 1[2mms[22m[39m
+   [32m✓[39m hey Ultron, can you open the camera app please[32m 1[2mms[22m[39m
+   [32m✓[39m Atrees, open WhatsApp[32m 0[2mms[22m[39m
+   [32m✓[39m يا عتريس شغل الكشاف[32m 0[2mms[22m[39m
+   [32m✓[39m افتحلي الواي فاي[32m 0[2mms[22m[39m
+   [32m✓[39m شغللي الكشاف[32m 0[2mms[22m[39m
+   [32m✓[39m ممكن تشغل البلوتوث[32m 0[2mms[22m[39m
+   [32m✓[39m وريني السطوع[32m 0[2mms[22m[39m
+   [32m✓[39m يا عتريس افتحلي الصوت[32m 0[2mms[22m[39m
+   [32m✓[39m لو سمحت افتح البطارية[32m 0[2mms[22m[39m
+   [32m✓[39m افتح النت[32m 0[2mms[22m[39m
+   [32m✓[39m شغل النور[32m 1[2mms[22m[39m
+   [32m✓[39m شوريني التطبيقات[32m 0[2mms[22m[39m
+   [32m✓[39m وريني السطوع شوية[32m 0[2mms[22m[39m
+   [32m✓[39m شغل اغنية[32m 0[2mms[22m[39m
+   [32m✓[39m فكرني الساعة 9[32m 1[2mms[22m[39m
+   [32m✓[39m عتريس افتح إعدادات الواي فاي[32m 0[2mms[22m[39m
+   [32m✓[39m open माय जियो[32m 0[2mms[22m[39m
+   [32m✓[39m open settings[32m 0[2mms[22m[39m
+   [32m✓[39m open Wi-Fi settings[32m 0[2mms[22m[39m
+   [32m✓[39m Set an alarm for 7:30 am[32m 0[2mms[22m[39m
+   [32m✓[39m set alarm at 6 p.m. called gym[32m 0[2mms[22m[39m
+   [32m✓[39m wake me up at 7[32m 0[2mms[22m[39m
+   [32m✓[39m set a timer for 10 minutes[32m 0[2mms[22m[39m
+   [32m✓[39m start a 2 hour timer[32m 0[2mms[22m[39m
+   [32m✓[39m remind me in 20 minutes to check the oven[32m 0[2mms[22m[39m
+   [32m✓[39m remind me to stretch in an hour[32m 0[2mms[22m[39m
+   [32m✓[39m remind me to call mom at 5 pm[32m 0[2mms[22m[39m
+   [32m✓[39m remind me at 9 pm to lock the door[32m 0[2mms[22m[39m
+   [32m✓[39m remind me tomorrow at 9 to pay the rent[32m 0[2mms[22m[39m
+   [32m✓[39m remind me to pay the rent tomorrow at 6 pm[32m 2[2mms[22m[39m
+   [32m✓[39m pause the music[32m 0[2mms[22m[39m
+   [32m✓[39m play the next song[32m 0[2mms[22m[39m
+   [32m✓[39m volume 40%[32m 0[2mms[22m[39m
+   [32m✓[39m turn the volume up[32m 0[2mms[22m[39m
+   [32m✓[39m turn on the flashlight[32m 0[2mms[22m[39m
+   [32m✓[39m torch off[32m 0[2mms[22m[39m
+   [32m✓[39m what's my battery[32m 0[2mms[22m[39m
+   [32m✓[39m call +91 98765 43210[32m 0[2mms[22m[39m
+   [32m✓[39m call Mom[32m 0[2mms[22m[39m
+   [32m✓[39m خد سكرين شوت[32m 0[2mms[22m[39m
+   [32m✓[39m اقفل التطبيق يوتيوب[32m 0[2mms[22m[39m
+   [32m✓[39m اقفل الكشاف[32m 0[2mms[22m[39m
+   [32m✓[39m اتصل بماما[32m 0[2mms[22m[39m
+   [32m✓[39m play Lonely by Akon[32m 1[2mms[22m[39m
+   [32m✓[39m play a song called Kesariya on YouTube[32m 0[2mms[22m[39m
+   [32m✓[39m شغل الكشاف[32m 0[2mms[22m[39m
+   [32m✓[39m اقفل الكشاف[32m 0[2mms[22m[39m
+   [32m✓[39m افتح إعدادات الواي فاي[32m 0[2mms[22m[39m
+   [32m✓[39m البطارية كام[32m 0[2mms[22m[39m
+   [32m✓[39m اضبط منبه الساعة 7 صباحا[32m 0[2mms[22m[39m
+   [32m✓[39m اضبط مؤقت 5 دقائق[32m 0[2mms[22m[39m
+   [32m✓[39m يعني أنا كنت بقول لو سمحت افتح النت وشغل الكشاف lands on every order in it[32m 2[2mms[22m[39m
+   [32m✓[39m طيب بص يا عتريس، خد سكرين شوت lands on every order in it[32m 1[2mms[22m[39m
+[31m   [31m×[31m اقفل التطبيق يوتيوب وكمان فكرني الساعة 9 lands on every order in it[39m[32m 16[2mms[22m[39m
+   [32m✓[39m leaves "قلت له إن الجو حر" to the AI[32m 0[2mms[22m[39m
+   [32m✓[39m leaves "مش عارف أعمل إيه النهارده خالص" to the AI[32m 0[2mms[22m[39m
+   [32m✓[39m leaves "هو أنا ليه بنسى كل حاجة" to the AI[32m 0[2mms[22m[39m
+   [32m✓[39m leaves "open whatsapp and message Ravi, then call him back in the evening" to the AI[32m 0[2mms[22m[39m
+   [32m✓[39m leaves "turn on the lights" to the AI[32m 0[2mms[22m[39m
+   [32m✓[39m leaves "call me boss" to the AI[32m 0[2mms[22m[39m
+   [32m✓[39m leaves "call it a day" to the AI[32m 0[2mms[22m[39m
+   [32m✓[39m leaves "set an alarm" to the AI[32m 0[2mms[22m[39m
+   [32m✓[39m leaves "remind me about the meeting" to the AI[32m 0[2mms[22m[39m
+   [32m✓[39m leaves "remind me to be kind" to the AI[32m 3[2mms[22m[39m
+   [32m✓[39m leaves "set an alarm for 25" to the AI[32m 0[2mms[22m[39m
+   [32m✓[39m leaves "what is the time" to the AI[32m 0[2mms[22m[39m
+   [32m✓[39m leaves "how does a battery work" to the AI[32m 0[2mms[22m[39m
+   [32m✓[39m leaves "play a game with me" to the AI[32m 0[2mms[22m[39m
+   [32m✓[39m leaves "play chess" to the AI[32m 0[2mms[22m[39m
+   [32m✓[39m leaves "play" to the AI[32m 0[2mms[22m[39m
+   [32m✓[39m leaves "volume 400" to the AI[32m 0[2mms[22m[39m
+   [32m✓[39m leaves "set a timer for 0 seconds" to the AI[32m 0[2mms[22m[39m
+   [32m✓[39m leaves "" to the AI[32m 0[2mms[22m[39m
+   [32m✓[39m linked to the PC, the PC does them unless you say "on my phone"[32m 1[2mms[22m[39m
+   [32m✓[39m reads clock times as the next moment they can mean[32m 1[2mms[22m[39m
+   [32m✓[39m hands back what the phone cannot do[32m 0[2mms[22m[39m
+   [32m✓[39m افتح إعدادات البلوتوث[32m 0[2mms[22m[39m
+   [32m✓[39m روح على إعدادات الإشعارات[32m 0[2mms[22m[39m
+   [32m✓[39m افتح اعدادات البطارية[32m 0[2mms[22m[39m
+   [32m✓[39m شغل الكشاف[32m 0[2mms[22m[39m
+   [32m✓[39m اقفل الكشاف[32m 0[2mms[22m[39m
+   [32m✓[39m ارفع الصوت[32m 0[2mms[22m[39m
+   [32m✓[39m وطي الصوت[32m 0[2mms[22m[39m
+   [32m✓[39m خلي الصوت على ٥٠[32m 0[2mms[22m[39m
+   [32m✓[39m اكتم الصوت[32m 0[2mms[22m[39m
+   [32m✓[39m اللي بعده[32m 0[2mms[22m[39m
+   [32m✓[39m وقف المزيكا[32m 0[2mms[22m[39m
+   [32m✓[39m حط منبه ٧ الصبح[32m 0[2mms[22m[39m
+   [32m✓[39m صحيني ٧ الصبح[32m 0[2mms[22m[39m
+   [32m✓[39m صحيني الساعة ٦:٣٠ مساءً[32m 0[2mms[22m[39m
+   [32m✓[39m حط مؤقت ١٠ دقايق[32m 0[2mms[22m[39m
+   [32m✓[39m فكرني بعد ساعة أتصل بماما[32m 0[2mms[22m[39m
+   [32m✓[39m ذكرني بعد ٢٠ دقيقة أشرب مياه[32m 0[2mms[22m[39m
+   [32m✓[39m فكرني الساعة ٥ مساءً أتصل بماما[32m 0[2mms[22m[39m
+   [32m✓[39m البطارية كام[32m 0[2mms[22m[39m
+   [32m✓[39m شغل أغنية اسمها ماما[32m 2[2mms[22m[39m
+   [32m✓[39m افتح واتساب[32m 0[2mms[22m[39m
+   [32m✓[39m عتريص، شغل الكشاف[32m 0[2mms[22m[39m
+   [32m✓[39m اتريس افتح واتساب[32m 1[2mms[22m[39m
+   [32m✓[39m يا أتريس وقف المزيكا[32m 0[2mms[22m[39m
+   [32m✓[39m حطّ منبّه ٧ الصبح[32m 0[2mms[22m[39m
+   [32m✓[39m صَحّيني الساعة ٦:٣٠ مساءً[32m 0[2mms[22m[39m
+   [32m✓[39m شغّل الكشّاف[32m 0[2mms[22m[39m
+   [32m✓[39m شغل الكشاف على هاتفي[32m 0[2mms[22m[39m
+   [32m✓[39m حط منبه ٧ الصبح على هاتفي[32m 0[2mms[22m[39m
+   [32m✓[39m وقف المزيكا على الموبايل[32m 0[2mms[22m[39m
+ [32m✓[39m src/lib/brain.test.ts [2m([22m[2m24 tests[22m[2m)[22m[32m 43[2mms[22m[39m
+ [32m✓[39m src/lib/voiceCheck.test.ts [2m([22m[2m12 tests[22m[2m)[22m[32m 18[2mms[22m[39m
+ [32m✓[39m src/lib/vault.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 33[2mms[22m[39m
+ [32m✓[39m src/lib/connectors-api.auth.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 107[2mms[22m[39m
+ [32m✓[39m src/lib/api.auth.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 60[2mms[22m[39m
+ [32m✓[39m src/lib/skills.test.ts [2m([22m[2m22 tests[22m[2m)[22m[32m 23[2mms[22m[39m
+ [32m✓[39m src/lib/phone.test.ts [2m([22m[2m68 tests[22m[2m)[22m[32m 12[2mms[22m[39m
+ [32m✓[39m src/components/InferenceSourceSetup.test.tsx [2m([22m[2m10 tests[22m[2m)[22m[32m 33[2mms[22m[39m
+ [31m❯[39m src/lib/update.test.ts [2m([22m[2m8 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[32m 15[2mms[22m[39m
+   [32m✓[39m compares versions as numbers[32m 2[2mms[22m[39m
+   [32m✓[39m takes the newest Android version, whatever the order[32m 2[2mms[22m[39m
+   [32m✓[39m offers nothing older, unfinished, for another chip or without a fingerprint[32m 1[2mms[22m[39m
+   [32m✓[39m an unusable newest version does not hide a good one[32m 0[2mms[22m[39m
+   [32m✓[39m prefers the phone’s own chip[32m 1[2mms[22m[39m
+   [32m✓[39m reads what is new as short plain text[32m 1[2mms[22m[39m
+   [32m✓[39m looks by itself every six hours, and asks again a day after "Later"[32m 1[2mms[22m[39m
+[31m   [31m×[31m a failed look is not remembered as done[39m[32m 7[2mms[22m[39m
+ [32m✓[39m src/lib/orbStates.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m src/lib/store.tool-call-repair.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 49[2mms[22m[39m
+ [32m✓[39m src/components/PhoneLink.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[32m 20[2mms[22m[39m
+ [32m✓[39m src/lib/qr.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 12[2mms[22m[39m
+ [32m✓[39m src/components/PhoneSettings.test.tsx [2m([22m[2m5 tests[22m[2m)[22m[32m 292[2mms[22m[39m
+ [32m✓[39m src/lib/prayer.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 17[2mms[22m[39m
+ [32m✓[39m src/lib/echo.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 9[2mms[22m[39m
+ [32m✓[39m src/lib/agent-schedule.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m src/lib/store.stream-ownership.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 23[2mms[22m[39m
+ [32m✓[39m src/lib/api.memory.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 37[2mms[22m[39m
+ [32m✓[39m src/lib/useAgentEvents.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m src/lib/license.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 26[2mms[22m[39m
+ [32m✓[39m src/lib/language.test.ts [2m([22m[2m26 tests[22m[2m)[22m[32m 13[2mms[22m[39m
+ [32m✓[39m src/lib/handsFree.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m src/lib/chat-telemetry.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m src/lib/pilot.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m src/lib/store.models.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 17[2mms[22m[39m
+ [32m✓[39m src/components/UltronTour.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[32m 15[2mms[22m[39m
+ [32m✓[39m src/components/UltronTour.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 13[2mms[22m[39m
+ [32m✓[39m src/components/Chat/MessageBubble.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[32m 208[2mms[22m[39m
+ [32m✓[39m src/pages/SettingsPage.memory.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[32m 16[2mms[22m[39m
+ [32m✓[39m src/lib/orb.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m src/lib/timezone.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 20[2mms[22m[39m
+ [32m✓[39m src/lib/polyfills.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m src/lib/releaseNotes.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m src/lib/analytics.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 9[2mms[22m[39m
+ [32m✓[39m src/lib/weather.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m src/lib/message-text.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m src/lib/assistantIdentity.test.ts [2m([22m[2m14 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m src/components/Chat/SpeakMessageButton.test.tsx [2m([22m[2m1 test[22m[2m)[22m[32m 12[2mms[22m[39m
+ [32m✓[39m src/pages/DataSourcesPage.lifecycle.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[32m 13[2mms[22m[39m
+ [32m✓[39m src/lib/oldWebView.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 3[2mms[22m[39m
+ [32m✓[39m src/lib/refusal.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m src/lib/markdown-math.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[32m 43[2mms[22m[39m
+ [32m✓[39m src/lib/stopWords.test.ts [2m([22m[2m20 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m src/pages/SettingsPage.cloud-providers.test.tsx [2m([22m[2m1 test[22m[2m)[22m[32m 169[2mms[22m[39m
+ [32m✓[39m src/lib/neuralShaders.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m src/lib/early.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m src/lib/tool-call.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m src/lib/model-capabilities.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 3[2mms[22m[39m
+ [32m✓[39m src/lib/supportStats.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 3[2mms[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 2 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m src/lib/commands.test.ts[2m > [22mاقفل التطبيق يوتيوب وكمان فكرني الساعة 9 lands on every order in it
+[31m[1mAssertionError[22m: expected [ { action: 'closeapp', …(1) } ] to deeply equal [ { action: 'closeapp', …(1) }, …(1) ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[2m    {[22m
+[2m      "action": "closeapp",[22m
+[32m-     "text": "يوتيوب",[39m
+[32m-   },[39m
+[32m-   {[39m
+[32m-     "action": "remindat",[39m
+[32m-     "hour": 21,[39m
+[32m-     "minute": 0,[39m
+[32m-     "text": "تذكير",[39m
+[31m+     "text": "يوتيوب وكمان فكرني الساعة 9",[39m
+[2m    },[22m
+[2m  ][22m
+
+[36m [2m❯[22m src/lib/commands.test.ts:[2m88:93[22m[39m
+    [90m 86|[39m   [[32m'طيب بص يا عتريس، خد سكرين شوت'[39m[33m,[39m [{ action[33m:[39m [32m'shot'[39m }]][33m,[39m
+    [90m 87|[39m   ['اقفل التطبيق يوتيوب وكمان فكرني الساعة 9', [{ action: 'closeapp', …
+    [90m 88|[39m ])('%s lands on every order in it', (text, want) => expect(parseComman…
+    [90m   |[39m                                                                                             [31m^[39m
+    [90m 89|[39m
+    [90m 90|[39m [90m// A sentence that only sounds like orders stays a sentence for the AI.[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/lib/update.test.ts[2m > [22ma failed look is not remembered as done
+[31m[1mAssertionError[22m: expected true to be false // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- false[39m
+[31m+ true[39m
+
+[36m [2m❯[22m src/lib/update.test.ts:[2m76:24[22m[39m
+    [90m 74|[39m   vi.stubGlobal('fetch', async () => ({ ok: true, json: async () => [r…
+    [90m 75|[39m   expect((await findUpdate({ ...phone, ready: '' }))?.version).toBe('1…
+    [90m 76|[39m   [34mexpect[39m([34mcheckIsDue[39m())[33m.[39m[34mtoBe[39m([35mfalse[39m)[33m;[39m
+    [90m   |[39m                        [31m^[39m
+    [90m 77|[39m   expect(lastFound(phone)?.version).toBe('1.0.5'); // after a restart …
+    [90m 78|[39m   [34mexpect[39m([34mlastFound[39m({ version[33m:[39m [32m'1.0.5-test'[39m }))[33m.[39m[34mtoBeNull[39m()[33m;[39m [90m// installed[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m2 failed[39m[22m[2m | [22m[1m[32m50 passed[39m[22m[90m (52)[39m
+[2m      Tests [22m [1m[31m2 failed[39m[22m[2m | [22m[1m[32m523 passed[39m[22m[90m (525)[39m
+[2m   Start at [22m 20:24:14
+[2m   Duration [22m 3.83s[2m (import 44%, tests 27%, transform 25%, worker 3%)[22m
+
+[2m    Isolate [22m [33m52 workers spawned[39m[2m · ~96ms startup each (spawn + environment, per file)[22m
+[2m            [22m [2mat least ~1.57s faster with [22m[33misolate: false[39m[2m — reuses workers across files instead of one per file[22m
+
+
+::error file=/home/runner/work/Atrees-Android-Arabic/Atrees-Android-Arabic/frontend/src/lib/commands.test.ts,title=src/lib/commands.test.ts > اقفل التطبيق يوتيوب وكمان فكرني الساعة 9 lands on every order in it,line=88,column=93::AssertionError: expected [ { action: 'closeapp', …(1) } ] to deeply equal [ { action: 'closeapp', …(1) }, …(1) ]%0A%0A- Expected%0A+ Received%0A%0A  [%0A    {%0A      "action": "closeapp",%0A-     "text": "يوتيوب",%0A-   },%0A-   {%0A-     "action": "remindat",%0A-     "hour": 21,%0A-     "minute": 0,%0A-     "text": "تذكير",%0A+     "text": "يوتيوب وكمان فكرني الساعة 9",%0A    },%0A  ]%0A%0A ❯ src/lib/commands.test.ts:88:93%0A%0A
+
+::error file=/home/runner/work/Atrees-Android-Arabic/Atrees-Android-Arabic/frontend/src/lib/update.test.ts,title=src/lib/update.test.ts > a failed look is not remembered as done,line=76,column=24::AssertionError: expected true to be false // Object.is equality%0A%0A- Expected%0A+ Received%0A%0A- false%0A+ true%0A%0A ❯ src/lib/update.test.ts:76:24%0A%0A
