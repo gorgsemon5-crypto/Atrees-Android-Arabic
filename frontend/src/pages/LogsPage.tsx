@@ -1,6 +1,7 @@
 import { useRef, useEffect } from 'react';
 import { Copy, Trash2 } from 'lucide-react';
 import { useAppStore } from '../lib/store';
+import { pcIsArabic } from '../lib/pcLanguage';
 
 const LEVEL_COLORS: Record<string, string> = {
   info: 'var(--color-text)',
@@ -14,6 +15,8 @@ function formatTime(ts: number): string {
 }
 
 export function LogsPage() {
+  const ar = pcIsArabic();
+  const L = (en: string, arabic: string) => (ar ? arabic : en);
   const logEntries = useAppStore((s) => s.logEntries);
   const clearLogs = useAppStore((s) => s.clearLogs);
   const bottomRef = useRef<HTMLDivElement>(null);
@@ -30,35 +33,36 @@ export function LogsPage() {
   };
 
   return (
-    <div className="flex-1 flex flex-col overflow-hidden px-6 py-10">
+    <div className="flex-1 flex flex-col overflow-hidden px-6 py-10" dir={ar ? 'rtl' : 'ltr'}>
       <div className="max-w-4xl mx-auto w-full flex flex-col flex-1 overflow-hidden">
         <header className="mb-6 shrink-0">
           <div className="flex items-center justify-between gap-3">
             <h1 className="text-lg font-semibold" style={{ color: 'var(--color-text)' }}>
-              Logs
+              {L('Logs', 'السجلّات')}
             </h1>
             <div className="flex items-center gap-2">
               <span className="text-xs" style={{ color: 'var(--color-text-tertiary)' }}>
-                {logEntries.length} entries
+                {logEntries.length} {L('entries', 'سطر')}
               </span>
               <button
                 onClick={handleCopy}
                 className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer"
                 style={{ background: 'var(--color-bg-secondary)', color: 'var(--color-text-secondary)', border: '1px solid var(--color-border)' }}
               >
-                <Copy size={12} /> Copy All
+                <Copy size={12} /> {L('Copy All', 'انسخ الكل')}
               </button>
               <button
                 onClick={clearLogs}
                 className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer"
                 style={{ background: 'var(--color-bg-secondary)', color: 'var(--color-text-secondary)', border: '1px solid var(--color-border)' }}
               >
-                <Trash2 size={12} /> Clear
+                <Trash2 size={12} /> {L('Clear', 'امسح')}
               </button>
             </div>
           </div>
           <p className="text-sm mt-2 max-w-2xl" style={{ color: 'var(--color-text-secondary)' }}>
-            Recent activity — chat events, model switches, tool calls, and system messages from this session.
+            {L('Recent activity — chat events, model switches, tool calls, and system messages from this session.',
+               'آخر اللي حصل: أحداث المحادثة، وتغيير الموديل، واستخدام الأدوات، ورسائل النظام من الجلسة دي.')}
           </p>
         </header>
 
@@ -69,7 +73,8 @@ export function LogsPage() {
         >
           {logEntries.length === 0 ? (
             <div className="text-center py-12" style={{ color: 'var(--color-text-tertiary)' }}>
-              No log entries yet. Logs appear as you chat, switch models, and interact with the app.
+              {L('No log entries yet. Logs appear as you chat, switch models, and interact with the app.',
+                 'مفيش سطور لسه. السجلّات بتظهر وأنت بتتكلم وبتغيّر الموديل وبتستخدم التطبيق.')}
             </div>
           ) : (
             logEntries.map((entry, i) => (
