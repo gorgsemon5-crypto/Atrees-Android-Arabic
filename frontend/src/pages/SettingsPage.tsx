@@ -19,6 +19,7 @@ import {
   RefreshCw,
 } from 'lucide-react';
 import { useAppStore, type ThemeMode } from '../lib/store';
+import { pcIsArabic } from '../lib/pcLanguage';
 import { authHeaders } from '../lib/api';
 import { deviceTimeZone, listTimeZones, resolveTimeZone, utcOffsetLabel } from '../lib/timezone';
 import {
@@ -288,6 +289,8 @@ const themeOptions: { value: ThemeMode; label: string; icon: typeof Sun }[] = [
 ];
 
 export function SettingsPage() {
+  const ar = pcIsArabic();
+  const L = (en: string, arabic: string) => (ar ? arabic : en);
   const settings = useAppStore((s) => s.settings);
   const timeZones = useMemo(listTimeZones, []);
   const updateSettings = useAppStore((s) => s.updateSettings);
@@ -469,33 +472,40 @@ export function SettingsPage() {
   };
 
   return (
-    <div className="flex-1 overflow-y-auto px-6 py-10">
+    <div className="flex-1 overflow-y-auto px-6 py-10" dir={ar ? 'rtl' : 'ltr'}>
       <div className="max-w-2xl mx-auto">
         <header className="mb-6">
           <div className="flex items-center justify-between gap-3">
             <h1 className="text-lg font-semibold" style={{ color: 'var(--color-text)' }}>
-              Settings
+              {L('Settings', 'الإعدادات')}
             </h1>
             {saved && (
               <span className="flex items-center gap-1 text-xs px-2 py-1 rounded-full" style={{
                 background: 'var(--color-accent-subtle)',
                 color: 'var(--color-success)',
               }}>
-                <Check size={12} /> Saved
+                <Check size={12} /> {L('Saved', 'اتحفظ')}
               </span>
             )}
           </div>
           <p className="text-sm mt-2 max-w-2xl" style={{ color: 'var(--color-text-secondary)' }}>
-            App preferences — appearance, model defaults, keyboard shortcuts, and data management.
+            {L('App preferences — appearance, model defaults, keyboard shortcuts, and data management.',
+               'تفضيلات التطبيق: الشكل، وإعدادات الموديل الافتراضية، واختصارات الكيبورد، وإدارة البيانات.')}
           </p>
         </header>
 
         <div className="flex flex-col gap-4">
           {/* Appearance */}
-          <Section title="Appearance">
-            <SettingRow label="Ultron's look" description="The orb, or the humanoid 3D hologram (Sentinel mode). Shown in the Ultron window. You can also just say “change to humanoid” or “back to the orb”.">
+          <Section title={L('Appearance', 'الشكل')}>
+            <SettingRow
+              label={L("Ultron's look", 'شكل عتريس')}
+              description={L(
+                'The orb, or the humanoid 3D hologram (Sentinel mode). Shown in the Ultron window. You can also just say “change to humanoid” or “back to the orb”.',
+                'الكورة، أو الهيومانويد ثلاثي الأبعاد (وضع Sentinel). بيظهر في نافذة عتريس. وتقدر تقول «حوّل للهيومانويد» أو «رجّع الكورة».',
+              )}
+            >
               <div className="flex gap-1 p-0.5 rounded-lg" style={{ background: 'var(--color-bg-secondary)' }}>
-                {[['orb', 'Orb'], ['humanoid', 'Humanoid']].map(([value, label]) => (
+                {[['orb', L('Orb', 'كورة')], ['humanoid', L('Humanoid', 'هيومانويد')]].map(([value, label]) => (
                   <button
                     key={value}
                     onClick={() => switchAvatar(value)}
@@ -511,7 +521,7 @@ export function SettingsPage() {
                 ))}
               </div>
             </SettingRow>
-            <SettingRow label="Theme" description="Choose how Ultron looks">
+            <SettingRow label={L('Theme', 'الثيم')} description={L('Choose how Ultron looks', 'اختار شكل عتريس')}>
               <div className="flex gap-1 p-0.5 rounded-lg" style={{ background: 'var(--color-bg-secondary)' }}>
                 {themeOptions.map((opt) => {
                   const isActive = settings.theme === opt.value;
@@ -527,13 +537,13 @@ export function SettingsPage() {
                       }}
                     >
                       <opt.icon size={14} />
-                      {opt.label}
+                      {ar ? ({ light: 'نهاري', dark: 'ليلي', system: 'حسب النظام' } as Record<string, string>)[opt.value] ?? opt.label : opt.label}
                     </button>
                   );
                 })}
               </div>
             </SettingRow>
-            <SettingRow label="Font size">
+            <SettingRow label={L('Font size', 'حجم الخط')}>
               <select
                 value={settings.fontSize}
                 onChange={(e) => { updateSettings({ fontSize: e.target.value as any }); showSaved(); }}
@@ -544,17 +554,17 @@ export function SettingsPage() {
                   border: '1px solid var(--color-border)',
                 }}
               >
-                <option value="small">Small</option>
-                <option value="default">Default</option>
-                <option value="large">Large</option>
+                <option value="small">{L('Small', 'صغير')}</option>
+                <option value="default">{L('Default', 'افتراضي')}</option>
+                <option value="large">{L('Large', 'كبير')}</option>
               </select>
             </SettingRow>
             <SettingRow
-              label="Time zone"
-              description={`Dates and times in answers use this zone. Now: ${resolveTimeZone(settings.timeZone)} (${utcOffsetLabel(resolveTimeZone(settings.timeZone))})`}
+              label={L('Time zone', 'المنطقة الزمنية')}
+              description={`${L('Dates and times in answers use this zone.', 'التواريخ والأوقات في الردود بتستخدم المنطقة دي.')} ${L('Now', 'دلوقتي')}: ${resolveTimeZone(settings.timeZone)} (${utcOffsetLabel(resolveTimeZone(settings.timeZone))})`}
             >
               <select
-                aria-label="Time zone"
+                aria-label={L('Time zone', 'المنطقة الزمنية')}
                 value={settings.timeZone}
                 onChange={(e) => { updateSettings({ timeZone: e.target.value }); showSaved(); }}
                 className="text-sm px-3 py-1.5 rounded-lg outline-none cursor-pointer max-w-[14rem]"
