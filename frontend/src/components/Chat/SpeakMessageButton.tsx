@@ -1,6 +1,7 @@
 import { Volume2, Square } from 'lucide-react';
 import { useTts } from '../../hooks/useTts';
 import { useAppStore } from '../../lib/store';
+import { pcIsArabic } from '../../lib/pcLanguage';
 
 interface Props {
   messageId: string;
@@ -11,6 +12,7 @@ interface Props {
 export function SpeakMessageButton({ messageId, content }: Props) {
   const voiceOutputEnabled = useAppStore((s) => s.settings.voiceOutputEnabled);
   const { speak, stop, speakingId, available, state, error, errorId } = useTts();
+  const L = (en: string, arabic: string) => (pcIsArabic() ? arabic : en);
 
   if (!voiceOutputEnabled || !available) return null;
 
@@ -32,12 +34,12 @@ export function SpeakMessageButton({ messageId, content }: Props) {
         title={
           messageError ||
           (isMine && state === 'loading'
-            ? 'Synthesizing...'
+            ? L('Synthesizing...', 'بيجهّز الصوت...')
             : isMine && state === 'speaking'
-              ? 'Stop'
-              : 'Read aloud')
+              ? L('Stop', 'أوقف')
+              : L('Read aloud', 'اقرأ بصوت عالي'))
         }
-        aria-label={busy ? 'Stop reading message' : 'Read message aloud'}
+        aria-label={busy ? L('Stop reading message', 'أوقف قراءة الرسالة') : L('Read message aloud', 'اقرأ الرسالة بصوت عالي')}
       >
         {busy ? <Square size={14} /> : <Volume2 size={14} />}
       </button>

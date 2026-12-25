@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { SpeechState } from '../../hooks/useSpeech';
+import { pcIsArabic } from '../../lib/pcLanguage';
 
 interface MicButtonProps {
   state: SpeechState;
@@ -10,19 +11,20 @@ interface MicButtonProps {
 
 export function MicButton({ state, onClick, disabled, reason }: MicButtonProps) {
   const [showTooltip, setShowTooltip] = useState(false);
+  const L = (en: string, arabic: string) => (pcIsArabic() ? arabic : en);
 
   const tooltipText =
     reason === 'not-enabled'
-      ? 'Enable in Settings'
+      ? L('Enable in Settings', 'شغّله من الإعدادات')
       : reason === 'no-backend'
-        ? 'Speech backend not configured'
+        ? L('Speech backend not configured', 'محرك الصوت مش متظبط')
         : reason === 'streaming'
-          ? 'Wait for response'
+          ? L('Wait for response', 'استنى الرد')
           : state === 'recording'
-            ? 'Stop recording'
+            ? L('Stop recording', 'أوقف التسجيل')
             : state === 'transcribing'
-              ? 'Transcribing...'
-              : 'Voice input';
+              ? L('Transcribing...', 'بيحوّل الكلام لنص...')
+              : L('Voice input', 'إدخال بالصوت');
 
   const isInactive = disabled || state === 'transcribing';
 
