@@ -10,14 +10,15 @@ import {
 import { useAppStore } from '../lib/store';
 import { isEmbedOnlyModel } from '../lib/model-capabilities';
 import { InferenceRecoveryButton, InferenceSourceSetup } from './InferenceSourceSetup';
+import { pcIsArabic } from '../lib/pcLanguage';
 
-const STEPS = [
-  { key: 'ollama_ready', label: 'Inference Engine', icon: Cpu, detail: 'Starting Ollama...' },
-  { key: 'model_ready', label: 'AI Model', icon: Database, detail: 'Loading model...' },
-  { key: 'server_ready', label: 'API Server', icon: Server, detail: 'Starting server...' },
+const steps = (ar: boolean) => [
+  { key: 'ollama_ready', label: ar ? 'محرك التشغيل' : 'Inference Engine', icon: Cpu, detail: ar ? 'بنشغّل Ollama...' : 'Starting Ollama...' },
+  { key: 'model_ready', label: ar ? 'موديل الذكاء الاصطناعي' : 'AI Model', icon: Database, detail: ar ? 'بنحمّل الموديل...' : 'Loading model...' },
+  { key: 'server_ready', label: ar ? 'سيرفر الـ API' : 'API Server', icon: Server, detail: ar ? 'بنشغّل السيرفر...' : 'Starting server...' },
 ] as const;
 
-type StepKey = (typeof STEPS)[number]['key'];
+type StepKey = 'ollama_ready' | 'model_ready' | 'server_ready';
 
 function StepRow({
   icon: Icon,
@@ -78,6 +79,8 @@ function StepRow({
 }
 
 export function SetupScreen({ onReady }: { onReady: () => void }) {
+  const arabic = pcIsArabic();
+  const L = (en: string, arabicText: string) => (arabic ? arabicText : en);
   const [status, setStatus] = useState<SetupStatus | null>(null);
   const [statusChecked, setStatusChecked] = useState(false);
   const [setupInitiated, setSetupInitiated] = useState(false);
@@ -159,10 +162,20 @@ export function SetupScreen({ onReady }: { onReady: () => void }) {
           ? 'server_ready'
           : null;
 
+  const rows: { key: StepKey; label: string; icon: typeof Cpu; detail: string }[] =
+    status?.source === 'custom'
+      ? [
+          { key: 'ollama_ready', label: L('Inference Engine', 'محرك التشغيل'), icon: Cpu, detail: L('Connecting to your server...', 'بنتوصل بسيرفرك...') },
+          { key: 'model_ready', label: L('Endpoint', 'العنوان'), icon: Database, detail: L('Checking endpoint...', 'بنفحص العنوان...') },
+          { key: 'server_ready', label: L('API Server', 'سيرفر الـ API'), icon: Server, detail: L('Starting server...', 'بنشغّل السيرفر...') },
+        ]
+      : steps(arabic).map((row) => ({ ...row }));
+
   return (
     <div
       className="fixed inset-0 flex items-center justify-center"
       style={{ background: 'var(--color-bg)' }}
+      dir={arabic ? 'rtl' : 'ltr'}
     >
       <div className="w-full max-w-md px-6">
         {/* Logo */}
@@ -178,23 +191,16 @@ export function SetupScreen({ onReady }: { onReady: () => void }) {
           </h1>
           <p className="text-sm" style={{ color: 'var(--color-text-secondary)' }}>
             {!statusChecked
-              ? 'Checking your saved setup...'
+              ? L('Checking your saved setup...', 'بنتحقق من الإعداد المحفوظ...')
               : status?.source === 'custom'
-                ? 'Connecting to your AI server...'
-                : 'Setting up your local AI...'}
+                ? L('Connecting to your AI server...', 'بنتوصل بسيرفر الذكاء الاصطناعي بتاعك...')
+                : L('Setting up your local AI...', 'بنظبط الذكاء الاصطناعي على الجهاز...')}
           </p>
         </div>
 
         {/* Steps */}
         <div className="flex flex-col gap-2 mb-8">
-          {(status?.source === 'custom'
-            ? [
-                { key: 'ollama_ready' as const, label: 'Inference Engine', icon: Cpu, detail: 'Connecting to your server...' },
-                { key: 'model_ready' as const, label: 'Endpoint', icon: Database, detail: 'Checking endpoint...' },
-                { key: 'server_ready' as const, label: 'API Server', icon: Server, detail: 'Starting server...' },
-              ]
-            : STEPS
-          ).map((step) => (
+          {rows.map((step) => (
             <StepRow
               key={step.key}
               icon={step.icon}
