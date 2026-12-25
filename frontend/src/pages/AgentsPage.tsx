@@ -99,6 +99,16 @@ function statusColor(s: string): string {
   return STATUS_COLOR[s as AgentStatus] || 'var(--color-text-tertiary)';
 }
 
+const STATUS_AR: Record<string, string> = {
+  running: 'شغال',
+  idle: 'مستني',
+  paused: 'متوقف',
+  error: 'فيه مشكلة',
+  stalled: 'واقف',
+  needs_attention: 'محتاج مراجعة',
+  completed: 'خلص',
+};
+
 function StatusBadge({ status }: { status: string }) {
   const color = statusColor(status);
   return (
@@ -106,7 +116,7 @@ function StatusBadge({ status }: { status: string }) {
       className="px-2 py-0.5 rounded-full text-xs font-medium"
       style={{ background: color + '20', color }}
     >
-      {status.replace('_', ' ')}
+      {pcIsArabic() ? (STATUS_AR[status] ?? status) : status.replace('_', ' ')}
     </span>
   );
 }
@@ -117,7 +127,7 @@ function StatusDot({ status }: { status: string }) {
     <span
       className="w-2 h-2 rounded-full inline-block flex-shrink-0"
       style={{ background: color }}
-      title={status}
+      title={pcIsArabic() ? (STATUS_AR[status] ?? status) : status}
     />
   );
 }
@@ -128,18 +138,20 @@ function formatCost(cost?: number): string {
 }
 
 function formatRelativeTime(ts?: number | null): string {
-  if (!ts) return 'Never';
+  const ar = pcIsArabic();
+  if (!ts) return ar ? 'ولا مرة' : 'Never';
   const diff = Date.now() - ts * 1000;
   const mins = Math.floor(diff / 60000);
-  if (mins < 1) return 'Just now';
-  if (mins < 60) return `${mins}m ago`;
+  if (mins < 1) return ar ? 'دلوقتي' : 'Just now';
+  if (mins < 60) return ar ? `من ${mins} دقيقة` : `${mins}m ago`;
   const hours = Math.floor(mins / 60);
-  if (hours < 24) return `${hours}h ago`;
-  return `${Math.floor(hours / 24)}d ago`;
+  if (hours < 24) return ar ? `من ${hours} ساعة` : `${hours}h ago`;
+  return ar ? `من ${Math.floor(hours / 24)} يوم` : `${Math.floor(hours / 24)}d ago`;
 }
 
 function formatSchedule(type?: string, value?: string): string {
-  if (!type || type === 'manual') return 'Manual';
+  const ar = pcIsArabic();
+  if (!type || type === 'manual') return ar ? 'يدوي' : 'Manual';
   if (type === 'cron' && value) {
     // Try to display human-readable for common cron patterns
     const parts = value.trim().split(/\s+/);
@@ -154,18 +166,20 @@ function formatSchedule(type?: string, value?: string): string {
       };
       // Daily pattern: 0 H * * *
       if (min === '0' && !isNaN(hourNum) && parts[2] === '*' && parts[3] === '*' && dow === '*') {
-        return `Daily at ${formatHour(hourNum)}`;
+        return ar ? `كل يوم الساعة ${formatHour(hourNum)}` : `Daily at ${formatHour(hourNum)}`;
       }
       // Weekly pattern: 0 H * * days
       if (min === '0' && !isNaN(hourNum) && parts[2] === '*' && parts[3] === '*' && dow !== '*') {
-        const DAY_NAMES: Record<string, string> = { '1': 'Mon', '2': 'Tue', '3': 'Wed', '4': 'Thu', '5': 'Fri', '6': 'Sat', '7': 'Sun' };
+        const DAY_NAMES: Record<string, string> = ar
+          ? { '1': 'الاتنين', '2': 'التلات', '3': 'الأربع', '4': 'الخميس', '5': 'الجمعة', '6': 'السبت', '7': 'الحد' }
+          : { '1': 'Mon', '2': 'Tue', '3': 'Wed', '4': 'Thu', '5': 'Fri', '6': 'Sat', '7': 'Sun' };
         const dayList = dow.split(',').map(d => DAY_NAMES[d] || d).join(', ');
-        return `Weekly on ${dayList} at ${formatHour(hourNum)}`;
+        return ar ? `كل ${dayList} الساعة ${formatHour(hourNum)}` : `Weekly on ${dayList} at ${formatHour(hourNum)}`;
       }
     }
-    return `Cron: ${value}`;
+    return ar ? `كرون: ${value}` : `Cron: ${value}`;
   }
-  if (type === 'cron') return 'Cron';
+  if (type === 'cron') return ar ? 'كرون' : 'Cron';
   if (type === 'interval' && value) {
     const total = parseInt(value);
     if (!isNaN(total) && total > 0) {
@@ -176,11 +190,11 @@ function formatSchedule(type?: string, value?: string): string {
       if (h > 0) parts.push(`${h}h`);
       if (m > 0) parts.push(`${m}m`);
       if (s > 0) parts.push(`${s}s`);
-      return `Every ${parts.join(' ') || '0s'}`;
+      return ar ? `كل ${parts.join(' ') || '0s'}` : `Every ${parts.join(' ') || '0s'}`;
     }
-    return `Every ${value}`;
+    return ar ? `كل ${value}` : `Every ${value}`;
   }
-  return type || 'Manual';
+  return type || (ar ? 'يدوي' : 'Manual');
 }
 
 function formatAgentSchedule(agent: ManagedAgent): string {
@@ -1228,14 +1242,14 @@ function AgentCard({
       <div className="text-xs mb-2 flex items-center gap-3" style={{ color: 'var(--color-text-tertiary)' }}>
         <span>{formatAgentSchedule(agent)}</span>
         <span>·</span>
-        <span>Last run: {formatRelativeTime(agent.last_run_at)}</span>
+        <span>{pcIsArabic() ? 'آخر تشغيل' : 'Last run'}: {formatRelativeTime(agent.last_run_at)}</span>
       </div>
 
       {/* Row 3: Stats */}
       <div className="flex items-center gap-4 mb-3 text-xs" style={{ color: 'var(--color-text-secondary)' }}>
         <span className="flex items-center gap-1">
           <Activity size={11} />
-          {agent.total_runs ?? 0} runs
+          {agent.total_runs ?? 0} {pcIsArabic() ? 'تشغيل' : 'runs'}
         </span>
         <span className="flex items-center gap-1">
           <DollarSign size={11} />
@@ -1247,7 +1261,7 @@ function AgentCard({
       {(agent.config?.max_cost as number) > 0 && (
         <div className="mb-3">
           <div className="flex justify-between text-xs mb-1" style={{ color: 'var(--color-text-tertiary)' }}>
-            <span>Budget</span>
+            <span>{pcIsArabic() ? 'الميزانية' : 'Budget'}</span>
             <span>
               {formatCost(agent.total_cost)} / ${(agent.config?.max_cost as number).toFixed(0)}
             </span>
