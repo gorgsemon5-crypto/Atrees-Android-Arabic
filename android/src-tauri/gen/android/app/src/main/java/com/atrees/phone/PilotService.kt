@@ -414,7 +414,7 @@ class PilotService : AccessibilityService() {
             bar = this
         }
         box.removeAllViews()
-        box.addView(TextView(this).apply { this.text = "Ultron: $text"; setTextColor(Color.WHITE); textSize = 14f; maxLines = 4 }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+        box.addView(TextView(this).apply { this.text = "عتريس: $text"; setTextColor(Color.WHITE); textSize = 14f; maxLines = 4 }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
         for (b in buttons ?: emptyList()) box.addView(Button(this).apply {
             this.text = b
             isAllCaps = false

@@ -66,7 +66,7 @@ export function ignoredNote(said: string, v: Verdict, ar = false): string {
       ? `مسمعتكش كويس في «${said}»: قصيرة أوي عشان أتأكد إنه انت. قول جملة أطول شوية، زي «أيوه يا عتريس» أو «لأ بلاش»، أو اكتبها.`
       : `مسألتش على «${said}» (مش صوتك).`;
   return v.short
-    ? `Didn't act on “${said}”: too short to tell it's you. Say a bit more, like “yes, please, Ultron” or “no, cancel that”, or type it.`
+    ? `Didn't act on “${said}”: too short to tell it's you. Say a bit more, like “yes, please, Atrees” or “no, cancel that”, or type it.`
     : `Ignored “${said}” (not your voice).`;
 }
 

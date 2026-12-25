@@ -198,7 +198,20 @@ class VoicePlugin(private val activity: Activity) : Plugin(activity) {
     /** The voice you chose in Settings. Where the phone has none, its usual one, lowered or raised. */
     private fun choose(t: TextToSpeech, want: Locale, male: Boolean) {
         // Without that language Android silently keeps the last one: English read by a Hindi voice.
-        val locale = if (t.setLanguage(want) >= TextToSpeech.LANG_AVAILABLE) want else Locale.US.also { t.language = it }
+        var locale = if (t.setLanguage(want) >= TextToSpeech.LANG_AVAILABLE) want else Locale.US.also { t.language = it }
+        // An Arabic sentence read by an English voice is unintelligible. If Android says the
+        // exact locale is missing, take any voice that is Arabic before giving up on it.
+        if (want.language == "ar" && locale.language != "ar") {
+            val arabicVoice = runCatching {
+                t.voices.orEmpty().filterNotNull()
+                    .filter { it.locale.language == "ar" && it.name !in broken }
+                    .sortedBy { it.name }
+                    .maxWithOrNull(compareBy({ it.locale.country == want.country }, { !it.isNetworkConnectionRequired }, { it.quality }))
+            }.getOrNull()
+            if (arabicVoice != null && t.setVoice(arabicVoice) == TextToSpeech.SUCCESS) {
+                locale = arabicVoice.locale
+            }
+        }
         val key = "$locale $male"
         val voice = chosen[key] ?: find(t, locale, male)?.also { if (!it.isNetworkConnectionRequired) chosen[key] = it }
         using = voice?.takeIf { t.setVoice(it) == TextToSpeech.SUCCESS }

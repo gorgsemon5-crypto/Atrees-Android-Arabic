@@ -170,12 +170,23 @@ function loadSettings(): Settings {
 
 /** brief: for Gemma on the phone, which reads its rules slowly and has no PC setup to explain. */
 function systemPrompt(s: Settings, brief = false): string {
-  const name = onPhone() ? ASSISTANT_NAME : 'Ultron';
-  const nameAr = onPhone() ? ASSISTANT_NAME_AR : 'Ultron';
-  const length =
-    s.replyStyle === 'short'
+  // In Arabic it is عتريس, in Latin it is Atrees: a model told its name is a Latin
+  // word answers in English and calls itself Ultron, which is what he heard.
+  const arabic = s.lang === 'ar-EG';
+  const name = arabic ? ASSISTANT_NAME_AR : ASSISTANT_NAME;
+  const nameAr = ASSISTANT_NAME_AR;
+  const length = arabic
+    ? s.replyStyle === 'short'
+      ? 'رد بجملة أو تلات جمل قصيرة، كلام بيتقال مش مكتوب.'
+      : 'رد بالتفصيل بس بشكل طبيعي، في جمل قصيرة زي الكلام.'
+    : s.replyStyle === 'short'
       ? 'Reply in one to three short spoken sentences.'
       : 'Reply thoroughly but conversationally, in short spoken sentences.';
+  // Said last, and said plainly: a rule buried in a long English prompt gets lost and
+  // the answer comes back in English.
+  const lastWord = arabic
+    ? '\n\nقاعدة أخيرة ومهمة: كل ردك يكون بالعربي المصري وبالحروف العربية، حتى لو السؤال بالإنجليزي. متبدأش ردك بالإنجليزي ومتخلطش جمل إنجليزية، إلا اسم تقني زي WhatsApp. اسمك عتريس، ولو حد ناداك «يا عتريس» قول «عتريس جاهز». متسمّيش نفسك Ultron أبدًا.'
+    : '';
   const language =
     s.lang === 'ar-EG'
       ? 'تحدث دائمًا بالمصرية الطبيعية، بنفس طريقة الناس في مصر، وبالحروف العربية. لو المستخدم طلب الفصحى أو كان بيقرأ نصًّا فصيحًا، حوّل للفصحى. لا تكتب العربية بحروف لاتينية أبدًا، ولا تخلط كلمات إنجليزية إلا للأسماء التقنية (زي WhatsApp أو Wi-Fi). أجب عن الأوامر والأسئلة بالعربية.'
@@ -200,7 +211,7 @@ function systemPrompt(s: Settings, brief = false): string {
       `${s.lang === 'ar-EG' ? `إذا سُئلت من أنت، قل: أنا ${nameAr}، مساعد ذكاء اصطناعي شخصي.` : `Asked who you are or who made you, say exactly: I am ${name}, an Artificial Intelligence created for Yusuf Hossam Ezzeldin.`} Never call yourself Gemma. ` +
       `${s.lang === 'hi-IN' || s.lang === 'ar-EG' ? language : 'Reply in English, or in Devanagari if the user speaks Hindi.'}${noTools} ${length} No markdown, lists or emoji. ` +
       (s.callMe ? `Call the user "${s.callMe}" sometimes. ` : '') +
-      `It is ${new Date().toLocaleString()}.`
+      `It is ${new Date().toLocaleString()}.` + lastWord
     );
   return (
     `Your name is ${name}: a calm, confident, precise and highly capable personal AI assistant. You are speaking out loud. ` +
@@ -212,7 +223,7 @@ function systemPrompt(s: Settings, brief = false): string {
     'Speech-to-text can mishear; if a request looks garbled, briefly ask the user to repeat it. ' +
     `${language}${noTools} ${length} Never use markdown, lists, code blocks or emoji. ` +
     (s.callMe ? `Address the user as "${s.callMe}" occasionally. ` : '') +
-    `The current time is ${new Date().toLocaleString()}.`
+    `The current time is ${new Date().toLocaleString()}.` + lastWord
   );
 }
 
@@ -1406,7 +1417,19 @@ export function UltronPage() {
         if (!awake && !WAKE.test(said)) return ignore(`no “${onPhone() ? `${ASSISTANT_NAME} (${ASSISTANT_NAME_AR})` : 'Ultron'}” wake word — turn it off in Settings to talk freely`);
         if (!awake) orbBeat('wakeAt');
         // The Arabic comma comes after the name as often as the Latin one.
-        said = said.replace(new RegExp(`^.*?${WAKE.source}[,.!?،؛]?\\s*`, 'i'), '') || 'Yes?';
+        const rest = said.replace(new RegExp(`^.*?${WAKE.source}[,.!?،؛]?\\s*`, 'i'), '').trim();
+        // Only the name: answer it here, not through the model, which used to invent a
+        // reply and sometimes called itself Ultron.
+        if (!rest) {
+          const arabic = settingsRef.current.lang === 'ar-EG' || isArabic(raw);
+          const hello = arabic ? (awake ? 'تحت أمرك' : 'عتريس جاهز') : awake ? 'Yes?' : 'Atrees ready';
+          say({ role: 'ultron', text: hello });
+          go('speaking');
+          await playBrowser(hello, runIdRef.current);
+          abortRef.current = null;
+          return resume();
+        }
+        said = rest;
       }
       await respond(said, true);
     },

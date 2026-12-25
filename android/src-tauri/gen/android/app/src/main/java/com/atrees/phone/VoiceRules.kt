@@ -26,8 +26,13 @@ object VoiceRules {
      * The best voice of that language and sex: the same country first, then offline, then quality.
      * An offline voice still to be downloaded stays silent; its online twin speaks meanwhile.
      */
-    fun pick(voices: List<VoiceInfo>, lang: String, country: String, male: Boolean): VoiceInfo? =
-        voices.filter { it.lang == lang && isMale(it.name) == male && (it.installed || it.network) }
+    fun pick(voices: List<VoiceInfo>, lang: String, country: String, male: Boolean): VoiceInfo? {
+        val ofLanguage = voices.filter { it.lang == lang && (it.installed || it.network) }
+        val sameSex = ofLanguage.filter { isMale(it.name) == male }
+        // A voice of the right sex is nicer, a voice of the right language is essential:
+        // an English voice reading Arabic is what "it speaks English" sounds like.
+        return (if (sameSex.isNotEmpty()) sameSex else ofLanguage)
             .sortedBy { it.name }
             .maxWithOrNull(compareBy({ it.country == country }, { !it.network }, { it.quality }))
+    }
 }
