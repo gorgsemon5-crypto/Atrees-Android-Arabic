@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useRef, useState } from 'react';
 import type React from 'react';
 import { useNavigate } from 'react-router';
 import { ChevronDown, Crosshair, Eye, History, LayoutGrid, Mic, MicOff, Send, Settings2, Square, X } from 'lucide-react';
@@ -22,7 +22,7 @@ import { weatherAnswer } from '../lib/weather';
 import { prayerAnswer, prayerLine } from '../lib/prayer';
 import { PhoneSettings, pageBefore, WhatsNew, type SettingsPage } from '../components/PhoneSettings';
 import { hideOrb, orbLevel, orbPhase, orbStatus, showOrb } from '../lib/orb';
-import { markAnswered, markFirstChar, markFirstScreen, markHeard, markTurnEnd } from '../lib/perf';
+import { markAnswered, markFirstChar, markFirstScreen, markHeard, markScreen, markTap, markTurnEnd } from '../lib/perf';
 import { ASKING_AGAIN_AR, ASKING_AGAIN_EN, looksLikeRefusal } from '../lib/refusal';
 import { UpdateSheet, useUpdate } from '../components/PhoneUpdate';
 import { LinkQr, PhoneScan } from '../components/PhoneLink';
@@ -61,6 +61,22 @@ const CUPS = ['coffee', 'chai', 'tea', 'café', 'Kaffee', 'té', 'चाय']; /
 type Phase = 'idle' | 'listening' | 'thinking' | 'speaking';
 type Look = 'orb' | 'humanoid';
 type Line = { role: 'user' | 'ultron' | 'system'; text: string; meta?: string };
+
+/** The transcript. Memoised: opening Settings or any other state change on the page must not
+    rebuild a hundred message nodes for a screen that is not even on top. */
+const LogLines = memo(function LogLines({ lines, hint }: { lines: Line[]; hint: string | null }) {
+  return (
+    <>
+      {hint !== null && <p className="jv-hint">{hint}</p>}
+      {lines.map((l, i) => (l.role !== 'system' || isIgnoredNote(l.text)) && (
+        <p key={i} className={`jv-line jv-${l.role}`}>
+          <b>{l.role === 'user' ? 'You' : l.role === 'ultron' ? 'Ultron' : 'System'}</b>
+          <span dir="auto">{l.text || <span className="jv-dots" aria-label="thinking">···</span>}</span>
+        </p>
+      ))}
+    </>
+  );
+});
 
 const ACCENTS = {
   ultron: { label: 'Ultron red', c: '#ff2a1f' },
@@ -1804,7 +1820,15 @@ export function UltronPage() {
   }, [updates.mine]);
   const showNews = !!news && quiet && !updates.open;
   const closeNews = () => (notesSeen(updates.mine), setNews(null));
-  const goSettings = (page: SettingsPage | null) => (page ? setSettingsPage(page) : setShowSettings(false));
+  const goSettings = (page: SettingsPage | null) => (markTap(), page ? setSettingsPage(page) : setShowSettings(false));
+  // The moment a screen he asked for is on top is the moment he can see it: that is what the
+  // numbers page reports as "screen opens after a tap".
+  useEffect(() => {
+    if (showSettings) markScreen();
+  }, [showSettings, settingsPage]);
+  useEffect(() => {
+    if (sheet) markScreen();
+  }, [sheet]);
   useBack(onPhone() && (updates.open || showNews || !!pilotCard || support || vision || !!sheet || showSettings || scan || !!setup), () =>
     updates.open ? updates.close() : showNews ? closeNews() : support ? closeSupport() : pilotCard ? setPilotCard(null) : scan ? setScan(false) : setup === 'start' ? closeSetup() : setup ? setSetup('start') : showSettings ? goSettings(pageBefore(settingsPage)) : sheet ? setSheet(null) : setVision(false),
   );
@@ -2139,7 +2163,7 @@ export function UltronPage() {
           update={!!updates.update}
           onLook={() => setLook(look === 'orb' ? 'humanoid' : 'orb')}
           onVision={() => setVision((v) => !v)}
-          onSettings={() => (setSettingsPage('menu'), setShowSettings(true))}
+          onSettings={() => (markTap(), setSettingsPage('menu'), setShowSettings(true))}
           onCore={onCore}
           onDraft={setDraft}
           onAsk={ask}
@@ -2208,7 +2232,7 @@ export function UltronPage() {
           <button className="jv-icon" onClick={openActions} aria-label={pcIsArabic() ? 'سجل النشاط' : 'Activity log'} title={pcIsArabic() ? 'كل حاجة عملها أتريس' : 'Everything Ultron did'}>
             <History size={18} />
           </button>
-          <button className="jv-icon" onClick={() => setShowSettings(true)} aria-label={pcIsArabic() ? 'الإعدادات' : 'Settings'}>
+          <button className="jv-icon" onClick={() => (markTap(), setShowSettings(true))} aria-label={pcIsArabic() ? 'الإعدادات' : 'Settings'}>
             <Settings2 size={18} />
           </button>
           <button
@@ -2233,13 +2257,10 @@ export function UltronPage() {
           </button>
           <div className="jv-body" inert={folded.log}>
           <div ref={logRef} className="jv-log-body" aria-live="polite">
-            {!log.some((l) => l.role !== 'system') && <p className="jv-hint">{transcriptStandbyHint(!!settings.autoListen, !!settings.wakeWord)}</p>}
-            {log.map((l, i) => (l.role !== 'system' || isIgnoredNote(l.text)) && (
-              <p key={i} className={`jv-line jv-${l.role}`}>
-                <b>{l.role === 'user' ? 'You' : l.role === 'ultron' ? 'Ultron' : 'System'}</b>
-                <span dir="auto">{l.text || <span className="jv-dots" aria-label="thinking">···</span>}</span>
-              </p>
-            ))}
+            <LogLines
+              lines={log}
+              hint={log.some((l) => l.role !== 'system') ? null : transcriptStandbyHint(!!settings.autoListen, !!settings.wakeWord)}
+            />
           </div>
           </div>
         </aside>
@@ -3208,6 +3229,15 @@ const CSS = `
   .jv-log{position:static;order:2;width:100%;max-height:28vh}
   .jv-core{width:min(70vw,46vh)}
   .jv-clock{display:none}
+  /* The rings turn at 22 to 120 seconds a revolution, so a one-degree step is invisible
+     and the WebView stops repainting the SVG sixty times a second for it. */
+  .jv-rings g.r1,.jv-rings g.r2,.jv-rings g.r3,.jv-rings g.r4,.jv-rings g.r5{animation-timing-function:steps(360,end)}
+  /* This panel is the biggest blurred surface in the app and it sits over a flat backdrop,
+     where a blur shows nothing. The dock and the input bar keep theirs: there, content
+     really does pass behind and the frosted look is the look. */
+  .jv-panel{backdrop-filter:none!important}
+  /* A press looks answered at once, in CSS, before anything else has to happen. */
+  .jv-icon:active,.jv-mic:active,.jv-vis-pill:active,.jv-folded:active,.ph-dock button:active,.ph-dock a:active{transform:scale(.96);opacity:.85;transition:none}
 }
 @media (prefers-reduced-motion:reduce){
   .jv-rings g,.jv-dots,.jv-dot{animation:none!important}

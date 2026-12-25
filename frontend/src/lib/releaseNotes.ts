@@ -11,6 +11,21 @@ export type Notes = {
 
 export const NOTES: Notes[] = [
   {
+    version: '1.0.30',
+    items: [
+      ['The app moves faster, and looks the same', 'The grain over every screen was a live noise filter the phone redrew constantly; it is a baked tile now, same colour, same strength. The turning rings step a degree at a time instead of repainting sixty times a second, which at their speed you cannot see. The biggest blurred panel lost a blur that showed nothing, because on the phone it sits over a flat background. The dock and the input bar keep their frosted glass.'],
+      ['A tap answers at once', 'Every control now reacts the instant your finger lands, in CSS, before the next screen has to be ready.'],
+      ['Settings stops rebuilding the conversation', 'Opening Settings used to re-render every message on the page behind it. The transcript is drawn on its own now, so it is left alone.'],
+      ['The numbers page counts what you feel when you move', 'Two new lines: how long after a tap until the screen you asked for is on screen, and the longest frame while that change is happening.'],
+    ],
+    itemsAr: [
+      ['التطبيق بقى أسرع، وشكله زي ما هو', 'الحبيبات اللي كانت على كل شاشة كانت فلتر ضوضاء حيّ الموبايل بيعيد رسمه طول الوقت؛ بقت مربع جاهز بنفس اللون ونفس القوة. والحلقات اللي بتلف بقت بتلف درجة درجة بدل ما تعيد رسم الشاشة ستين مرة في الثانية، وده مش باين من سرعتها. وأكبر لوحة فيها ضبابية خدت الضبابية اللي مكانت بتبيّن حاجة، لأنها على الموبايل قاعدة على خلفية سادة. الشريط اللي تحت وخانة الكتابة لسه فيهم الضبابية.'],
+      ['الضغطة بقت بترد على طول', 'كل زرار بقى بيتحرك في نفس لحظة ما صباعك يلمسه، في الستايل نفسه، قبل ما الشاشة اللي بعديه تكون جاهزة.'],
+      ['الإعدادات بطلت تعيد بناء المحادثة', 'فتح الإعدادات كان بيعيد رسم كل رسالة في الصفحة اللي وراها. المحادثة بقت بترسم لوحدها، فبقت بتتساب في حالها.'],
+      ['صفحة الأرقام بقت بتعد اللي إنت حاسسه وإنت بتتحرك', 'سطرين جداد: بعد الضغط قد إيه لحد ما الشاشة اللي طلبتها تظهر، وأطول فريم وإنت بتتنقل.'],
+    ],
+  },
+  {
     version: '1.0.29',
     items: [
       ['Every wait now has a name', 'The numbers page says what you actually feel: how long after you stop talking until the first letter appears, how long until the first sound, and how long the whole reply took - each on its own line, with the unit written out.'],

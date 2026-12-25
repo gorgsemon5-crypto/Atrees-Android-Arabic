@@ -11,6 +11,9 @@ const started = typeof performance !== 'undefined' ? performance.now() : 0;
 let firstScreen: number | null = null;
 let spokenAt: number | null = null;
 let turnStart: number | null = null;
+let tapAt: number | null = null;
+let tapMs: number | null = null;
+let moveMs: number | null = null;
 let firstCharMs: number | null = null;
 let turnMs: number | null = null;
 let answerAfter = 0;
@@ -37,6 +40,34 @@ export function markHeard(): void {
 export function markFirstChar(): void {
   if (turnStart === null || firstCharMs !== null) return;
   firstCharMs = performance.now() - turnStart;
+}
+
+/** A finger went down on a control. */
+export function markTap(): void {
+  tapAt = performance.now();
+}
+
+/** The screen he asked for is painted: two frames, one for React to commit and one to draw. */
+export function markScreen(): void {
+  if (tapAt === null) return;
+  const at = tapAt;
+  tapAt = null;
+  requestAnimationFrame(() =>
+    requestAnimationFrame(() => {
+      tapMs = performance.now() - at;
+      // The worst frame while the new screen settles: what a stutter actually is.
+      const from = performance.now();
+      let last = from;
+      let worst = 0;
+      const step = (t: number) => {
+        worst = Math.max(worst, t - last);
+        last = t;
+        if (t - from < 450) requestAnimationFrame(step);
+        else moveMs = Math.round(worst);
+      };
+      requestAnimationFrame(step);
+    }),
+  );
 }
 
 /** The whole turn is over: the last sound has played. */
@@ -83,7 +114,7 @@ const pct = (list: number[], p: number) => {
   return sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * p))];
 };
 
-export type Perf = { startMs: number; screenMs: number | null; answerMs: number | null; firstCharMs: number | null; turnMs: number | null; frameMs: number; slowFrames: number };
+export type Perf = { startMs: number; screenMs: number | null; answerMs: number | null; firstCharMs: number | null; turnMs: number | null; tapMs: number | null; moveMs: number | null; frameMs: number; slowFrames: number };
 
 export function perf(): Perf {
   return {
@@ -92,6 +123,8 @@ export function perf(): Perf {
     answerMs: answerMs === null ? null : Math.round(answerMs),
     firstCharMs: firstCharMs === null ? null : Math.round(firstCharMs),
     turnMs: turnMs === null ? null : Math.round(turnMs),
+    tapMs: tapMs === null ? null : Math.round(tapMs),
+    moveMs,
     frameMs: Math.round(pct(frames, 0.5) * 10) / 10,
     slowFrames: frames.filter((d) => d > 33).length,
   };
@@ -112,6 +145,8 @@ export function perfRows(arabic = true): [string, string][] {
     [arabic ? 'أول حرف بعد ما تسكت' : 'First letter after you stop', p.firstCharMs === null ? (arabic ? 'لسه' : 'not yet') : seconds(p.firstCharMs)],
     [arabic ? 'أول صوت' : 'First sound', p.answerMs === null ? (arabic ? 'لسه' : 'not yet') : seconds(p.answerMs)],
     [arabic ? 'الرد كله' : 'The whole reply', p.turnMs === null ? (arabic ? 'لسه' : 'not yet') : seconds(p.turnMs)],
+    [arabic ? 'الشاشة بتفتح بعد الضغط' : 'Screen opens after a tap', p.tapMs === null ? (arabic ? 'لسه' : 'not yet') : seconds(p.tapMs)],
+    [arabic ? 'أطول فريم في الحركة' : 'Longest frame while moving', p.moveMs === null ? (arabic ? 'لسه' : 'not yet') : seconds(p.moveMs)],
     [arabic ? 'الفريمات' : 'Frames', fps ? n(`${fps}`) + (arabic ? ' في الثانية' : ' per second') : (arabic ? 'لسه' : 'not yet')],
     [arabic ? 'فريمات بطيئة' : 'Slow frames', n(`${p.slowFrames}`) + (arabic ? ` من ${n(`${frames.length}`)} فريم` : ` of ${frames.length}`)],
   ];
