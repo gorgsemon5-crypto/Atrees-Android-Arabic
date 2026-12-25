@@ -31,8 +31,11 @@ object VoiceRules {
         val sameSex = ofLanguage.filter { isMale(it.name) == male }
         // A voice of the right sex is nicer, a voice of the right language is essential:
         // an English voice reading Arabic is what "it speaks English" sounds like.
+        // Quality before offline: Google's Arabic voices are network voices and sound far
+        // better than the phone's own, and he judges the app by how it sounds. Offline
+        // only wins when the network is down, which `find` already filters for.
         return (if (sameSex.isNotEmpty()) sameSex else ofLanguage)
             .sortedBy { it.name }
-            .maxWithOrNull(compareBy({ it.country == country }, { !it.network }, { it.quality }))
+            .maxWithOrNull(compareBy({ it.country == country }, { it.quality }, { !it.network }))
     }
 }

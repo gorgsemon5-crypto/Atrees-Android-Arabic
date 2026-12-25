@@ -280,10 +280,16 @@ export function PhoneSettings(p: Props) {
           <>
             <UpdateRow s={p.updates} arabic={ar} />
             <Card>
+              <Row
+                name={L('Made by Youssef Hossam Ezzeldin', 'من تطوير يوسف حسام عزالدين')}
+                now={L('The Arabic edition of Atrees, built for Egyptian phones', 'النسخة العربية من عتريس، معمولة للموبايلات المصرية')}
+              />
+            </Card>
+            <Card>
               <Row name={L('What’s new', 'الجديد في النسخة')} now={L('What changed in each version', 'اللي اتغير في كل نسخة')} onClick={() => go('notes')} />
               <Row name={L('What you can say', 'تقدر تقول إيه')} now={L('Examples for everything Atrees does', 'أمثلة لكل حاجة عتريس بيعملها')} onClick={() => go('help')} />
             </Card>
-            <Links from={[['problem', L('Report a problem', 'بلّغ عن مشكلة'), L('Opens GitHub. Never post your AI keys', 'بيفتح GitHub. متكتبش مفاتيحك هناك أبدًا')], ['privacy', L('Privacy', 'الخصوصية'), L('What leaves your phone, and where it goes', 'إيه اللي بيطلع من هاتفك ويروح فين')], ['star', L('Source code', 'الكود المصدري'), L('Open source, by Nitish and contributors', 'مفتوح المصدر، من Nitish والمشاركين')], ['credits', L('Credits', 'الاعتمادات'), L('The projects Pilot builds on', 'المشاريع اللي بنى عليها Pilot')]]} />
+            <Links from={[['problem', L('Report a problem', 'بلّغ عن مشكلة'), L('Opens GitHub. Never post your AI keys', 'بيفتح GitHub. متكتبش مفاتيحك هناك أبدًا')], ['privacy', L('Privacy', 'الخصوصية'), L('What leaves your phone, and where it goes', 'إيه اللي بيطلع من هاتفك ويروح فين')], ['star', L('Source code', 'الكود المصدري'), L('Open source, by Youssef Hossam Ezzeldin', 'مفتوح المصدر، من يوسف حسام عزالدين')], ['credits', L('Credits', 'الاعتمادات'), L('The projects Pilot builds on', 'المشاريع اللي بنى عليها Pilot')]]} />
             <Reset onReset={p.onReset} arabic={ar} />
           </>
         )}
