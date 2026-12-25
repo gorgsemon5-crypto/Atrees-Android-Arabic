@@ -11,6 +11,21 @@ export type Notes = {
 
 export const NOTES: Notes[] = [
   {
+    version: '1.0.12',
+    items: [
+      ['It opens the apps you actually have', 'Say the Arabic name - واتساب، تيك توك، فيسبوك، انستجرام، تلجرام، يوتيوب، سناب، خرايط، كاميرا - and it opens it, even when the app is stored under a Latin name. One letter off still works.'],
+      ['It stops saying “not installed”', 'If the app is on the phone it says so, even without a launcher icon. If it cannot find it, it names the three closest apps it can see instead of denying it exists.'],
+      ['مواعيد الصلاة على شاشتك', 'The next prayer and the hijri date sit under the name, worked out on the phone with the Egyptian calculation - no internet, no key.'],
+      ['اسأله عن الصلاة', '«مواعيد الصلاة» tells you the next one and how long is left; «صلاة الفجر كام» answers that one.'],
+    ],
+    itemsAr: [
+      ['بيفتح التطبيقات اللي عندك فعلًا', 'قول الاسم بالمصري - واتساب، تيك توك، فيسبوك، انستجرام، تلجرام، يوتيوب، سناب، خرايط، كاميرا - وهيفتحه، حتى لو التطبيق متسجل باسم لاتيني. وحرف غلط واحد مش مشكلة.'],
+      ['بطّل يقول «مش متثبت»', 'لو التطبيق على الموبايل بيقولك كده، حتى لو مفيش ليه أيقونة. ولو مش لاقيه، بيقولك أقرب تلات تطبيقات شايفها بدل ما ينكر.'],
+      ['مواعيد الصلاة على شاشتك', 'الصلاة الجاية والتاريخ الهجري تحت الاسم، محسوبين على الموبايل بالحساب المصري - من غير نت ومن غير مفتاح.'],
+      ['اسأله عن الصلاة', '«مواعيد الصلاة» يقولك الجاية امتى وفاضل قد إيه، و«صلاة الفجر كام» يجاوب على دي.'],
+    ],
+  },
+  {
     version: '1.0.11',
     items: [
       ['It hears you without internet', 'When the network is gone it now asks Android for on-device recognition instead of failing at once. If the phone has no Arabic pack, it tells you exactly where to install it.'],
