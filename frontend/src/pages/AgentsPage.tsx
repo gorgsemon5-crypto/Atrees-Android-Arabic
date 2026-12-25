@@ -1070,69 +1070,69 @@ function LaunchWizard({
             <div className="px-3 pb-3 pt-1 space-y-3" style={{ borderTop: '1px solid var(--color-border)' }}>
               <div className="grid grid-cols-2 gap-3 text-sm">
                 <div>
-                  <label className="block text-xs mb-1" style={{ color: 'var(--color-text-tertiary)' }}>Memory Extraction<Tooltip text="How the agent remembers context between runs" /></label>
+                  <label className="block text-xs mb-1" style={{ color: 'var(--color-text-tertiary)' }}>{pcIsArabic() ? 'استخراج الذاكرة' : 'Memory Extraction'}<Tooltip text={pcIsArabic() ? 'إزاي الوكيل يفتكر السياق بين التشغيلات' : 'How the agent remembers context between runs'} /></label>
                   <select value={wizard.memoryExtraction} onChange={(e) => setWizard((w) => ({ ...w, memoryExtraction: e.target.value }))}
                     className="w-full px-2 py-1 rounded text-xs" style={{ background: 'var(--color-bg)', border: '1px solid var(--color-border)', color: 'var(--color-text)' }}>
-                    <option value="structured_json">Structured JSON</option>
-                    <option value="causality_graph">Causality Graph</option>
-                    <option value="scratchpad">Scratchpad</option>
-                    <option value="none">None</option>
+                    <option value="structured_json">{pcIsArabic() ? 'JSON منظّم' : 'Structured JSON'}</option>
+                    <option value="causality_graph">{pcIsArabic() ? 'خريطة الأسباب' : 'Causality Graph'}</option>
+                    <option value="scratchpad">{pcIsArabic() ? 'ورقة مسودة' : 'Scratchpad'}</option>
+                    <option value="none">{pcIsArabic() ? 'من غير' : 'None'}</option>
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs mb-1" style={{ color: 'var(--color-text-tertiary)' }}>Observation Compression<Tooltip text="How the agent summarizes long tool outputs" /></label>
+                  <label className="block text-xs mb-1" style={{ color: 'var(--color-text-tertiary)' }}>{pcIsArabic() ? 'ضغط الملاحظات' : 'Observation Compression'}<Tooltip text={pcIsArabic() ? 'إزاي الوكيل يلخّص نتايج الأدوات الطويلة' : 'How the agent summarizes long tool outputs'} /></label>
                   <select value={wizard.observationCompression} onChange={(e) => setWizard((w) => ({ ...w, observationCompression: e.target.value }))}
                     className="w-full px-2 py-1 rounded text-xs" style={{ background: 'var(--color-bg)', border: '1px solid var(--color-border)', color: 'var(--color-text)' }}>
-                    <option value="summarize">Summarize</option>
-                    <option value="truncate">Truncate</option>
-                    <option value="none">None</option>
+                    <option value="summarize">{pcIsArabic() ? 'تلخيص' : 'Summarize'}</option>
+                    <option value="truncate">{pcIsArabic() ? 'قص' : 'Truncate'}</option>
+                    <option value="none">{pcIsArabic() ? 'من غير' : 'None'}</option>
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs mb-1" style={{ color: 'var(--color-text-tertiary)' }}>Retrieval Strategy<Tooltip text="How the agent searches your knowledge base" /></label>
+                  <label className="block text-xs mb-1" style={{ color: 'var(--color-text-tertiary)' }}>{pcIsArabic() ? 'طريقة البحث' : 'Retrieval Strategy'}<Tooltip text={pcIsArabic() ? 'إزاي الوكيل يدوّر في المعرفة بتاعتك' : 'How the agent searches your knowledge base'} /></label>
                   <select value={wizard.retrievalStrategy} onChange={(e) => setWizard((w) => ({ ...w, retrievalStrategy: e.target.value }))}
                     className="w-full px-2 py-1 rounded text-xs" style={{ background: 'var(--color-bg)', border: '1px solid var(--color-border)', color: 'var(--color-text)' }}>
                     <option value="sqlite">BM25 (SQLite FTS5)</option>
-                    <option value="hybrid">Hybrid (BM25 + Semantic)</option>
+                    <option value="hybrid">{pcIsArabic() ? 'مختلط (BM25 + معنى)' : 'Hybrid (BM25 + Semantic)'}</option>
                     <option value="colbert">ColBERTv2</option>
-                    <option value="none">None</option>
+                    <option value="none">{pcIsArabic() ? 'من غير' : 'None'}</option>
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs mb-1" style={{ color: 'var(--color-text-tertiary)' }}>Task Decomposition<Tooltip text="How the agent breaks complex tasks into steps" /></label>
+                  <label className="block text-xs mb-1" style={{ color: 'var(--color-text-tertiary)' }}>{pcIsArabic() ? 'تقسيم المهام' : 'Task Decomposition'}<Tooltip text={pcIsArabic() ? 'إزاي الوكيل يقسّم المهمة الكبيرة لخطوات' : 'How the agent breaks complex tasks into steps'} /></label>
                   <select value={wizard.taskDecomposition} onChange={(e) => setWizard((w) => ({ ...w, taskDecomposition: e.target.value }))}
                     className="w-full px-2 py-1 rounded text-xs" style={{ background: 'var(--color-bg)', border: '1px solid var(--color-border)', color: 'var(--color-text)' }}>
-                    <option value="hierarchical">Hierarchical</option>
-                    <option value="phased">Phased</option>
-                    <option value="monolithic">Monolithic</option>
+                    <option value="hierarchical">{pcIsArabic() ? 'هرمي' : 'Hierarchical'}</option>
+                    <option value="phased">{pcIsArabic() ? 'على مراحل' : 'Phased'}</option>
+                    <option value="monolithic">{pcIsArabic() ? 'مرة واحدة' : 'Monolithic'}</option>
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs mb-1" style={{ color: 'var(--color-text-tertiary)' }}>Max Turns</label>
+                  <label className="block text-xs mb-1" style={{ color: 'var(--color-text-tertiary)' }}>{pcIsArabic() ? 'أقصى عدد دورات' : 'Max Turns'}</label>
                   <input type="number" value={wizard.maxTurns} onChange={(e) => setWizard((w) => ({ ...w, maxTurns: parseInt(e.target.value, 10) || 25 }))}
                     className="w-full px-2 py-1 rounded text-xs" style={{ background: 'var(--color-bg)', border: '1px solid var(--color-border)', color: 'var(--color-text)' }} />
                 </div>
                 <div>
-                  <label className="block text-xs mb-1" style={{ color: 'var(--color-text-tertiary)' }}>Temperature</label>
+                  <label className="block text-xs mb-1" style={{ color: 'var(--color-text-tertiary)' }}>{pcIsArabic() ? 'درجة العشوائية' : 'Temperature'}</label>
                   <input type="number" step="0.1" min="0" max="2" value={wizard.temperature}
                     onChange={(e) => setWizard((w) => ({ ...w, temperature: parseFloat(e.target.value) || 0.3 }))}
                     className="w-full px-2 py-1 rounded text-xs" style={{ background: 'var(--color-bg)', border: '1px solid var(--color-border)', color: 'var(--color-text)' }} />
                 </div>
                 <div>
-                  <label className="block text-xs mb-1" style={{ color: 'var(--color-text-tertiary)' }}>Budget ($)</label>
+                  <label className="block text-xs mb-1" style={{ color: 'var(--color-text-tertiary)' }}>{pcIsArabic() ? 'الميزانية (دولار)' : 'Budget ($)'}</label>
                   <input type="number" step="0.01" value={wizard.budget} onChange={(e) => setWizard((w) => ({ ...w, budget: e.target.value }))}
                     placeholder={pcIsArabic() ? 'من غير حد' : 'Unlimited'}
                     className="w-full px-2 py-1 rounded text-xs" style={{ background: 'var(--color-bg)', border: '1px solid var(--color-border)', color: 'var(--color-text)' }} />
                 </div>
                 <div>
-                  <label className="block text-xs mb-1" style={{ color: 'var(--color-text-tertiary)' }}>Schedule Type</label>
+                  <label className="block text-xs mb-1" style={{ color: 'var(--color-text-tertiary)' }}>{pcIsArabic() ? 'نوع الجدول' : 'Schedule Type'}</label>
                   <select value={wizard.scheduleType} onChange={(e) => setWizard((w) => ({ ...w, scheduleType: e.target.value, scheduleValue: e.target.value === 'manual' ? '' : w.scheduleValue }))}
                     className="w-full px-2 py-1 rounded text-xs" style={{ background: 'var(--color-bg)', border: '1px solid var(--color-border)', color: 'var(--color-text)' }}>
-                    <option value="manual">Manual</option>
-                    <option value="daily">Daily</option>
-                    <option value="weekly">Weekly</option>
-                    <option value="hourly">Every N hours</option>
-                    <option value="cron">Custom (cron)</option>
+                    <option value="manual">{pcIsArabic() ? 'بإيدي' : 'Manual'}</option>
+                    <option value="daily">{pcIsArabic() ? 'كل يوم' : 'Daily'}</option>
+                    <option value="weekly">{pcIsArabic() ? 'كل أسبوع' : 'Weekly'}</option>
+                    <option value="hourly">{pcIsArabic() ? 'كل كام ساعة' : 'Every N hours'}</option>
+                    <option value="cron">{pcIsArabic() ? 'مخصص (cron)' : 'Custom (cron)'}</option>
                   </select>
                 </div>
               </div>
