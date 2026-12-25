@@ -2697,7 +2697,7 @@ function SendBlueWizard({
           </div>
           <div style={{ display: 'flex', gap: 8 }}>
             <button onClick={() => setExpanded(false)} style={btnSecondary}>Collapse</button>
-            <button onClick={() => onRemove(binding!.id)} style={{ ...btnSecondary, color: 'var(--color-error)' }}>Remove</button>
+            <button onClick={() => onRemove(binding!.id)} style={{ ...btnSecondary, color: 'var(--color-error)' }}>{pcIsArabic() ? 'شيله' : 'Remove'}</button>
           </div>
         </div>
         <div style={{ borderTop: '1px solid var(--color-border)', padding: 14, background: 'var(--color-bg)' }}>
@@ -2749,7 +2749,7 @@ function SendBlueWizard({
           onClick={(e) => { e.stopPropagation(); setStep(step === 'idle' ? 'creds' : 'idle'); }}
           style={{ fontSize: 10, padding: '3px 12px', background: 'var(--color-accent-purple)', color: 'var(--color-on-accent)', border: 'none', borderRadius: 5, cursor: 'pointer', fontWeight: 600 }}
         >
-          {step === 'idle' ? 'Set Up' : 'Cancel'}
+          {step === 'idle' ? (pcIsArabic() ? 'ظبطه' : 'Set Up') : (pcIsArabic() ? 'إلغاء' : 'Cancel')}
         </button>
       </div>
 
@@ -3010,7 +3010,7 @@ function MessagingTab({ agentId }: { agentId: string }) {
                     background: 'color-mix(in srgb, var(--color-success) 22%, transparent)', color: 'var(--color-success)',
                     padding: '2px 8px', borderRadius: 10,
                     fontSize: 10, fontWeight: 600,
-                  }}>Active</span>
+                  }}>{pcIsArabic() ? 'شغال' : 'Active'}</span>
                   <button
                     onClick={() => handleRemove(binding.id)}
                     style={{
@@ -3020,7 +3020,7 @@ function MessagingTab({ agentId }: { agentId: string }) {
                       border: '1px solid var(--color-border)',
                       borderRadius: 4, cursor: 'pointer',
                     }}
-                  >Remove</button>
+                  >{pcIsArabic() ? 'شيله' : 'Remove'}</button>
                 </div>
               ) : (
                 <button
@@ -3035,7 +3035,7 @@ function MessagingTab({ agentId }: { agentId: string }) {
                     cursor: 'pointer', fontWeight: 600,
                   }}
                 >
-                  {isSetup ? 'Cancel' : 'Set Up'}
+                  {isSetup ? (pcIsArabic() ? 'إلغاء' : 'Cancel') : (pcIsArabic() ? 'ظبطه' : 'Set Up')}
                 </button>
               )}
             </div>
