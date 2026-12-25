@@ -1116,7 +1116,9 @@ export function UltronPage() {
       if (runId !== runIdRef.current) return;
       if (!isSynced() && !alone.length) {
         historyRef.current.pop();
-        say({ role: 'system', text: 'I need a brain first: link your PC, add a free AI key, or use Gemma on this phone.' });
+        say({ role: 'system', text: s.lang === 'ar-EG'
+          ? 'محتاج مخ الأول: اربط حاسوبك، أو ضيف مفتاح ذكاء اصطناعي مجاني، أو شغّل Gemma على الموبايل.'
+          : 'I need a brain first: link your PC, add a free AI key, or use Gemma on this phone.' });
         setSetup('start');
         abortRef.current = null;
         return resume();
@@ -1201,7 +1203,9 @@ export function UltronPage() {
           if (runId !== runIdRef.current) return;
           if (full) break; // never splice a reply from two models
           // Insert the notice above the (still empty) reply line that deltas fill.
-          const note: Line = { role: 'system', text: `Cloud unavailable, using local model (${(e as Error).message}).` };
+          const note: Line = { role: 'system', text: s.lang === 'ar-EG'
+            ? `السحابة مش متاحة، فهستخدم الموديل على الجهاز (${(e as Error).message}).`
+            : `Cloud unavailable, using local model (${(e as Error).message}).` };
           setLog((l) => [...l.slice(0, -1), note, l[l.length - 1]]);
         }
       }
@@ -1217,14 +1221,17 @@ export function UltronPage() {
             feed(delta);
           }
           if (full) break;
-          reasons.push(`${route.name} had no answer.`);
+          reasons.push(s.lang === 'ar-EG' ? `${route.name} مردّش.` : `${route.name} had no answer.`);
         } catch (e) {
           if (runId !== runIdRef.current) return;
           if (full) break; // never splice a reply from two models
           reasons.push(why(route.name, e, s.lang === 'ar-EG'));
         }
       }
-      if (image && reasons.length && !loadLink().google) reasons.push('A free Google key helps with photos: Settings, AI and keys.');
+      if (image && reasons.length && !loadLink().google)
+        reasons.push(s.lang === 'ar-EG'
+          ? 'مفتاح Google المجاني بيساعد في الصور: الإعدادات، الذكاء الاصطناعي والمفاتيح.'
+          : 'A free Google key helps with photos: Settings, AI and keys.');
       if (alone.length && !full)
         setLog((l) => [...l.slice(0, -1), { role: 'system', text: [...new Set(reasons)].join(' ') }, l[l.length - 1]]);
       if (!full && runId === runIdRef.current) {
@@ -1233,7 +1240,9 @@ export function UltronPage() {
         // (Real failures never come back empty: they say sorry or use the local model.)
         historyRef.current.pop();
         if (!isSynced()) setLog((l) => l.slice(0, -1)); // standalone: keep the note saying why
-        else setLog((l) => [...l.slice(0, -2), { role: 'system', text: `Ignored “${text}” (my own voice).` }]);
+        else setLog((l) => [...l.slice(0, -2), { role: 'system', text: s.lang === 'ar-EG'
+          ? `مسألتش على «${text}» (صوتي أنا).`
+          : `Ignored “${text}” (my own voice).` }]);
       }
       speak(pending);
       await playing;
