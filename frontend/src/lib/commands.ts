@@ -5,7 +5,7 @@
  */
 import { invoke } from '@tauri-apps/api/core';
 
-export type Command = { action: string; text?: string; number?: number; hour?: number; minute?: number };
+export type Command = { action: string; text?: string; site?: string; number?: number; hour?: number; minute?: number };
 
 /** "7", "7:30 am", "19:05", "noon": the next time the clock shows that. */
 export function nextClock(text: string, now: Date, morning = false): Date | null {
@@ -103,6 +103,10 @@ const RULES: Rule[] = [
     const on = what.match(/^(.{2,}) (?:on|in|with) (youtube|spotify)$/i);
     return what.split(/\s+/).length > 10 ? null : { action: 'playthis', text: on ? on[1] : what };
   }],
+  // A search inside an app or a site: the app opens on the search itself, so this needs no model
+  // and no key - «ابحث عن قناة في اليوتيوب» used to be sent to an AI that was not there.
+  ['search (?:for )?(.{1,60}?) (?:on|in) (youtube|google|play store)', (m) => ({ action: 'search', text: m[1].trim(), site: m[2].toLowerCase().replace('play store', 'play') })],
+  ['search (?:for )?(?!my site)(.{1,60})', (m) => ({ action: 'search', text: m[1].trim(), site: 'google' })],
   // Last, and only when the phone really has such an app: "open the door" goes to the AI.
   [`(?:open|launch|start) (?:the |my )?${NAME}`, (m) => ({ action: 'open', text: m[1].trim() })],
 ];
@@ -205,7 +209,13 @@ function normalizeArabicBody(input: string): string {
     (_m, what: string) => `play ${what}`);
   s = s.replace(/^(?:افتح|شغل|شغّل) (?:تطبيق )?(.+)$/u, 'open $1');
   // «خد سكرين شوت»، «صور الشاشة».
-  s = s.replace(/^(?:خد|خود|اعمل|هات)?\s*(?:سكرين ?شوت|سكرين ?شوط|صورة (?:من )?الشاشة|صور الشاشة|صور الشاشه)$/u, 'screenshot');
+  s = s.replace(/^(?:خد|خود|خدلي|هات|هاتلي|اعمل|اعملي|صور|صورلي)?\s*(?:لي\s+)?(?:ا?سكرين ?شوت|ا?سكرين ?شوط|سكرين شو?ت|صورة (?:من )?الشاشة|صور الشاشة|صور الشاشه|شاشة سكرين)$/u, 'screenshot');
+  // «ابحث عن قناة في اليوتيوب»، «دور في جوجل عن ...»، «ابحث عن ...»: the app's own search box.
+  const SITE: Record<string, string> = { يوتيوب: 'youtube', جوجل: 'google', 'جوجل بلاي': 'play store', 'بلاي ستور': 'play store', المتجر: 'play store', 'متجر بلاي': 'play store' };
+  const site = (w: string) => SITE[w.replace(/^ال/, '')] ?? 'google';
+  s = s.replace(/^(?:ابحث|ابحثلي|دور|دورلي|فتش|فتشلي|شوفلي) (?:عن |على )?(.{1,60}?) (?:في|على|جوه) (?:ال)?(يوتيوب|جوجل|جوجل بلاي|بلاي ستور|متجر بلاي|المتجر)$/u, (_m, q: string, w: string) => `search ${q} on ${site(w)}`);
+  s = s.replace(/^(?:ابحث|ابحثلي|دور|دورلي|فتش|فتشلي) (?:في|على|جوه) (?:ال)?(يوتيوب|جوجل|جوجل بلاي|بلاي ستور|متجر بلاي|المتجر) (?:عن|على) (.{1,60})$/u, (_m, w: string, q: string) => `search ${q} on ${site(w)}`);
+  s = s.replace(/^(?:ابحث|ابحثلي|دور|دورلي|فتش|فتشلي) (?:عن|على) (.{1,60})$/u, (_m, q: string) => `search ${q}`);
   // «اقفل التطبيق يوتيوب»، «اقفل يوتيوب». Not the torch and not the sound: those are their own commands.
   s = s.replace(/^(?:اقفل|قفل|غلق|سكّر|سكر) (?:التطبيق |تطبيق )?(?!(?:الكشاف|النور|الصوت|الشاشة|الواي فاي|البلوتوث|النت)\b)(.{2,40})$/u, 'close app $1');
   s = s.replace(/^(?:اتصل|كلم|رن) (?:على )?(\+?[\d\s()-]{3,20})$/u, 'call $1');
@@ -256,6 +266,13 @@ export function localizeCommandReply(text: string, lang: string): string {
     [/^Playing (.+)\.$/i, (m) => `بشغّل ${m[1]}.`],
     [/^Pick the app that should play (.+)\.$/i, (m) => `اختار التطبيق اللي يشغّل ${m[1]}.`],
     [/^Here is (.+) on YouTube\.$/i, (m) => `دي ${m[1]} على يوتيوب.`],
+    [/^Searching youtube for (.+)\.$/i, (m) => `بفتح يوتيوب على البحث عن ${m[1]}.`],
+    [/^Searching play for (.+)\.$/i, (m) => `بفتح متجر بلاي على البحث عن ${m[1]}.`],
+    [/^Searching google for (.+)\.$/i, (m) => `بفتح جوجل على البحث عن ${m[1]}.`],
+    [/^I opened youtube - search in it\.$/i, () => 'بفتحلك يوتيوب، دوّر فيه اللي عايزه.'],
+    [/^I opened play - search in it\.$/i, () => 'بفتحلك متجر بلاي، دوّر فيه اللي عايزه.'],
+    [/^I opened google - search in it\.$/i, () => 'بفتحلك جوجل، دوّر فيه اللي عايزه.'],
+    [/^Searching the web for (.+)\.$/i, (m) => `بدوّر على ${m[1]} على النت.`],
     [/^Nothing started playing\. Open your music app first\.$/i, () => 'مفيش حاجة بدأت تشتغل. افتح تطبيق المزيكا الأول.'],
     [/^It's still playing\. Please pause it in its app\.$/i, () => 'لسه شغال. وقفه من تطبيقه.'],
     [/^Your phone didn't allow that\.$/i, () => 'الموبايل مش سامح بكده.'],

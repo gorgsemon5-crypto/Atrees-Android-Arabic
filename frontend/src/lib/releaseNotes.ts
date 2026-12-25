@@ -11,6 +11,19 @@ export type Notes = {
 
 export const NOTES: Notes[] = [
   {
+    version: '1.0.42',
+    items: [
+      ['A search works with no key at all', '\u00ab\u0627\u0628\u062d\u062b \u0639\u0646 \u0642\u0646\u0627\u0629 \u0641\u064a \u0627\u0644\u064a\u0648\u062a\u064a\u0648\u0628\u00bb went to an AI that was not there and came back as a failure. It is a local command now: YouTube opens on the search itself, and the same for Google and Play.'],
+      ['The screenshot is not sent to an AI either', 'It only needs the control service, never a model. The ways you actually say it - \u00ab\u062e\u062f \u0627\u0633\u0643\u0631\u064a\u0646 \u0634\u0648\u062a\u00bb, \u00ab\u0647\u0627\u062a\u0644\u064a \u0635\u0648\u0631\u0629 \u0645\u0646 \u0627\u0644\u0634\u0627\u0634\u0629\u00bb - were not all matched, so the request fell through to the AI and failed with it.'],
+      ['When no brain is available it says what to do', 'It names the three ways out - add a free key, download the on-device model, or ask for something the phone does alone - instead of a dead end.'],
+    ],
+    itemsAr: [
+      ['البحث بقى يشتغل من غير مفتاح خالص', '«ابحث عن قناة في اليوتيوب» كان بيروح لذكاء اصطناعي مش موجود ويرجع بفشل. دلوقت أمر محلي: يوتيوب بيفتح على البحث نفسه، ونفس الكلام لجوجل ومتجر بلاي.'],
+      ['السكرين شوت كمان مبيروحش لذكاء اصطناعي', 'محتاج خدمة التحكم بس، ومش محتاج موديل خالص. الطرق اللي بتقولها بها - «خد اسكرين شوت»، «هاتلي صورة من الشاشة» - ماكانتش كلها متطابقة، فالطلب كان بيروح للذكاء ويفشل معاه.'],
+      ['لما مفيش عقل متاح بيقول تعمل إيه', 'بيقول التلات حلول: ضيف مفتاح مجاني، ولا نزّل الموديل اللي على الموبايل، ولا اطلب حاجة الموبايل يعملها لوحده.'],
+    ],
+  },
+  {
     version: '1.0.41',
     items: [
       ['The reason reaches you even when it arrives wrapped', 'The message about the control service compared the phone\'s answer letter for letter, so a wrapped answer fell through to the same generic sentence. It is matched loosely now, and the raw reason is named when it is one we do not know.'],

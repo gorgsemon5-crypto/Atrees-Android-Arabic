@@ -39,6 +39,8 @@ import kotlin.math.roundToInt
 class CommandArgs {
     var action: String = ""
     var text: String = ""
+    /** Where to search: youtube, google or play. Empty for everything else. */
+    var site: String = ""
     var number: Int = -1
     var hour: Int = -1
     var minute: Int = -1
@@ -166,6 +168,7 @@ class CommandPlugin(private val activity: Activity) : Plugin(activity) {
             if (arabicUi()) "الرقم جاهز، اضغط اتصال لما تكون جاهز." else "Press call when you're ready."
         } else contactCall(a.text, invoke)
         "playthis" -> play(a.text.take(100))
+        "search" -> search(a.site, a.text.take(100))
         else -> null
     }
 
@@ -338,6 +341,42 @@ class CommandPlugin(private val activity: Activity) : Plugin(activity) {
         val left = b.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)
         return if (arabicUi()) "البطارية ${left} في المية${if (b.isCharging) "، وبتتشحن" else ""}."
         else "Your battery is at $left percent${if (b.isCharging) ", and charging" else ""}."
+    }
+
+    /**
+     * «ابحث عن قناة في اليوتيوب»: the app opens on its own search, so this needs no model and no
+     * key - which is what made an everyday request fail when the free keys ran out.
+     */
+    private fun search(site: String, query: String): String? {
+        val q = query.trim()
+        val ar = arabicUi()
+        val name = when (site) {
+            "youtube" -> "youtube"
+            "play" -> "play"
+            else -> "google"
+        }
+        val intent = when (name) {
+            "youtube" -> if (q.isEmpty()) null else Intent(Intent.ACTION_VIEW, Uri.parse("https://www.youtube.com/results?search_query=${Uri.encode(q)}")).setPackage("com.google.android.youtube")
+            "play" -> if (q.isEmpty()) null else Intent(Intent.ACTION_VIEW, Uri.parse("market://search?q=${Uri.encode(q)}"))
+            else -> if (q.isEmpty()) null else Intent(Intent.ACTION_WEB_SEARCH).putExtra(SearchManager.QUERY, q)
+        }
+        if (intent == null) {
+            // Nothing to search for yet: open the app itself, which is the honest half of it.
+            val pkg = when (name) { "youtube" -> "com.google.android.youtube"; "play" -> "com.android.vending"; else -> null }
+            val launch = pkg?.let { activity.packageManager.getLaunchIntentForPackage(it) }
+            if (launch != null) {
+                go(launch)
+                return if (ar) "بفتحلك $name، دوّر فيه اللي عايزه." else "I opened $name - search in it."
+            }
+            return null
+        }
+        return try {
+            go(intent)
+            if (ar) "بفتح $name على البحث عن $q." else "Searching $name for $q."
+        } catch (_: ActivityNotFoundException) {
+            go(Intent(Intent.ACTION_VIEW, Uri.parse("https://www.google.com/search?q=${Uri.encode("$q $name")}")))
+            if (ar) "بفتح البحث عن $q على جوجل." else "Searching the web for $q."
+        }
     }
 
     /** Your music app plays it; without one that takes a search, YouTube shows it. */
