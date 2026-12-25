@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { ArrowLeft, AudioLines, ChevronRight, CircleHelp, ExternalLink, Heart, KeyRound, MessageSquareText, Monitor, Palette, type LucideIcon } from 'lucide-react';
+import { ArrowLeft, AudioLines, ChevronRight, CircleDot, CircleHelp, ExternalLink, Heart, KeyRound, MessageSquareText, Monitor, Palette, type LucideIcon } from 'lucide-react';
 import { cloudNames, errorText, openKeyPage } from '../lib/brain';
 import type { PhoneLink } from '../lib/phone';
 import { NOTES, type Notes } from '../lib/releaseNotes';
@@ -8,12 +8,13 @@ import type { Settings } from '../pages/UltronPage';
 import { OtherAi, PhoneLinkSettings } from './PhoneLink';
 import { GemmaStep, KeyStep, SETUP_CSS, useGemma } from './PhoneSetup';
 import { UpdateRow, type UpdateState } from './PhoneUpdate';
+import { askOrb, hideOrb, orbStatus, orbWanted, showOrb, wantOrb, type OrbStatus } from '../lib/orb';
 
 /**
  * Settings on the phone, laid out like Android's own: a short menu with the current value under
  * each name, every topic on its own page, and "About and help" last. The PC keeps its drawer.
  */
-export type SettingsPage = 'menu' | 'ai' | 'gemma' | 'other' | 'pc' | 'voice' | 'talk' | 'look' | 'support' | 'about' | 'help' | 'notes';
+export type SettingsPage = 'menu' | 'ai' | 'gemma' | 'other' | 'pc' | 'voice' | 'talk' | 'look' | 'orb' | 'support' | 'about' | 'help' | 'notes';
 const PARENT: Partial<Record<SettingsPage, SettingsPage>> = { gemma: 'ai', other: 'ai', help: 'about', notes: 'about' };
 /** Where "back" goes; null closes Settings. */
 export const pageBefore = (page: SettingsPage): SettingsPage | null => (page === 'menu' ? null : PARENT[page] ?? 'menu');
@@ -27,6 +28,7 @@ const TITLES: Record<SettingsPage, string> = {
   voice: 'Voice and language',
   talk: 'Conversation',
   look: 'Look and theme',
+  orb: 'The floating orb',
   support: 'Support Atrees',
   about: 'About and help',
   help: 'What you can say',
@@ -41,6 +43,7 @@ const TITLES_AR: Record<SettingsPage, string> = {
   voice: 'الصوت واللغة',
   talk: 'طريقة الكلام',
   look: 'الشكل والألوان',
+  orb: 'الكورة العائمة',
   support: 'ادعم عتريس',
   about: 'عن التطبيق والمساعدة',
   help: 'تقدر تقول إيه',
@@ -146,6 +149,7 @@ export function PhoneSettings(p: Props) {
               <Row icon={AudioLines} name={L('Voice and language', 'الصوت واللغة')} now={`${voiceName}, ${LANGS[s.lang]}`} onClick={() => go('voice')} />
               <Row icon={MessageSquareText} name={L('Conversation', 'طريقة الكلام')} now={ar ? `${s.replyStyle === 'short' ? 'ردود قصيرة' : 'ردود مفصلة'}${s.callMe ? `، بيناديك ${s.callMe}` : ''}` : `${s.replyStyle === 'short' ? 'Short' : 'Detailed'} replies${s.callMe ? `, calls you ${s.callMe}` : ''}`} onClick={() => go('talk')} />
               <Row icon={Palette} name={L('Look and theme', 'الشكل والألوان')} now={`${LOOKS.find(([l]) => l === lookOf(s))?.[1]}, ${s.accent === 'ultron' ? 'Atrees red' : p.accents[s.accent].label}`} onClick={() => go('look')} />
+              <Row icon={CircleDot} name={L('The floating orb', 'الكورة العائمة')} now={orbWanted() ? L('Over your other apps', 'فوق تطبيقاتك') : L('Off', 'مقفولة')} onClick={() => go('orb')} />
             </Card>
             <Card>
               <Row icon={Heart} name={L('Support Atrees', 'ادعم عتريس')} now={p.supporter ? L(`Thank you, ${p.supporter.who}`, `شكرًا يا ${p.supporter.who}`) : L('Atrees is free. Help keep it going', 'عتريس مجاني. ساعدنا يكمل')} onClick={() => go('support')} />
@@ -274,6 +278,7 @@ export function PhoneSettings(p: Props) {
           </>
         )}
 
+        {page === 'orb' && <OrbSettings arabic={ar} />}
         {page === 'support' && <Support supporter={p.supporter} onKey={p.onKey} onSupport={p.onSupport} arabic={ar} />}
 
         {page === 'about' && (
@@ -451,3 +456,59 @@ const CSS = `
 .jv-phone .ps .jv-swatches{flex-wrap:wrap;justify-content:flex-start;gap:12px}
 @media (prefers-reduced-motion:reduce){.jv-phone .jv-drawer.ps,.ps-page{animation:none}}
 `;
+
+/** The orb that stays over other apps: off until he turns it on, and Android owns the switch. */
+function OrbSettings({ arabic }: { arabic: boolean }) {
+  const L = (en: string, arabicText: string) => (arabic ? arabicText : en);
+  const [on, setOn] = useState(orbWanted());
+  const [status, setStatus] = useState<OrbStatus | null>(null);
+  useEffect(() => {
+    void orbStatus().then(setStatus);
+  }, [on]);
+  const ask = async () => {
+    const ok = await askOrb();
+    setStatus(await orbStatus());
+    if (ok) {
+      wantOrb(true);
+      setOn(true);
+      await showOrb();
+    }
+  };
+  const flip = async (want: boolean) => {
+    if (!want) {
+      wantOrb(false);
+      setOn(false);
+      await hideOrb();
+      return;
+    }
+    if (!status?.canDraw) {
+      await ask();
+      return;
+    }
+    wantOrb(true);
+    setOn(true);
+    await showOrb();
+  };
+  return (
+    <>
+      <Card>
+        <label className="ps-row">
+          <span>
+            <b>{L('Show the orb over other apps', 'ورّي الكورة فوق التطبيقات')}</b>
+            <small>{L('A small red orb stays on your screen while you use other apps. Tap it to open Atrees, hold it to close it.', 'كورة صغيرة حمرا تفضل على الشاشة وانت في أي تطبيق. دوس عليها تفتح عتريس، وامسكها شوية تقفلها.')}</small>
+          </span>
+          <input type="checkbox" checked={on && !!status?.canDraw} onChange={(e) => void flip(e.target.checked)} />
+        </label>
+      </Card>
+      {!status?.canDraw && (
+        <Card>
+          <Row name={L('Allow it over other apps', 'اسمحلها تظهر فوق التطبيقات')} now={L('Android owns this switch. Tap to open it', 'أندرويد هو اللي بيمسك المفتاح ده. دوس تفتحه')} onClick={() => void ask()} />
+        </Card>
+      )}
+      <p className="jv-hint">{L(
+        'It only moves when you talk to it. It does not listen in the background, and it hides itself after a few quiet minutes.',
+        'الكورة بتتحرك بس لما تكلمها. مش بتسمع في الخلفية، وبتختفي لوحدها بعد كام دقيقة هادية.',
+      )}</p>
+    </>
+  );
+}
