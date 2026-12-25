@@ -2345,38 +2345,39 @@ export function UltronPage() {
             </label>
 
             <label>
-              Brain
+              {pcIsArabic() ? 'المخ' : 'Brain'}
               <select value={settings.model} onChange={(e) => update({ model: e.target.value as Settings['model'] })}>
-                <option value="ultron-free">Cloud first (fast, free, auto-fallback)</option>
-                <option value="qwen3.5:2b">Local only (private, slower)</option>
+                <option value="ultron-free">{pcIsArabic() ? 'السحابة الأول (أسرع، مجاني، وبيرجع لوحده)' : 'Cloud first (fast, free, auto-fallback)'}</option>
+                <option value="qwen3.5:2b">{pcIsArabic() ? 'على الجهاز بس (خصوصية، أبطأ)' : 'Local only (private, slower)'}</option>
               </select>
             </label>
 
             <label>
-              Speech recognition
+              {pcIsArabic() ? 'التعرف على الكلام' : 'Speech recognition'}
               <select value={settings.ears} onChange={(e) => update({ ears: e.target.value as Settings['ears'] })}>
-                <option value="browser">Instant (browser, live captions; audio goes to Microsoft/Google)</option>
-                <option value="whisper">Private (local Whisper, ~2–4 s slower)</option>
+                <option value="browser">{pcIsArabic() ? 'فوري (في المتصفح، والصوت بيروح لمايكروسوفت/جوجل)' : 'Instant (browser, live captions; audio goes to Microsoft/Google)'}</option>
+                <option value="whisper">{pcIsArabic() ? 'خصوصية (Whisper على الجهاز، أبطأ ٢–٤ ثواني)' : 'Private (local Whisper, ~2–4 s slower)'}</option>
               </select>
             </label>
 
             <label>
-              Language you speak
+              {pcIsArabic() ? 'اللغة اللي بتتكلمها' : 'Language you speak'}
               <select value={settings.lang} onChange={(e) => update({ lang: e.target.value as Settings['lang'] })}>
+                <option value="ar-EG">{pcIsArabic() ? 'العربية (مصر)' : 'Arabic (Egypt)'}</option>
                 <option value="en-IN">English (India)</option>
                 <option value="en-GB">English (UK)</option>
                 <option value="en-US">English (US)</option>
-                <option value="hi-IN">Hindi (Ultron replies in Hindi)</option>
+                <option value="hi-IN">{pcIsArabic() ? 'هندي (بيرد بالهندي)' : 'Hindi (Ultron replies in Hindi)'}</option>
                 <option value="pt-BR">Português (Brasil)</option>
               </select>
             </label>
 
             <label>
-              Voice engine
+              {pcIsArabic() ? 'محرّك الصوت' : 'Voice engine'}
               <select value={settings.engine} onChange={(e) => update({ engine: e.target.value as Settings['engine'] })}>
-                <option value="ultron">Ultron (deep, metallic)</option>
-                <option value="browser">Instant (browser neural voices)</option>
-                <option value="kokoro">Kokoro (local, ~3 s per sentence)</option>
+                <option value="ultron">{pcIsArabic() ? 'أتريس (صوت عميق معدني)' : 'Ultron (deep, metallic)'}</option>
+                <option value="browser">{pcIsArabic() ? 'فوري (أصوات المتصفح)' : 'Instant (browser neural voices)'}</option>
+                <option value="kokoro">{pcIsArabic() ? 'كوكورو (على الجهاز، ٣ ثواني للجملة)' : 'Kokoro (local, ~3 s per sentence)'}</option>
               </select>
             </label>
 
@@ -2384,7 +2385,7 @@ export function UltronPage() {
               <label>
                 Voice
                 <select value={settings.browserVoice} onChange={(e) => update({ browserVoice: e.target.value })}>
-                  <option value="">Auto (best British voice)</option>
+                  <option value="">{pcIsArabic() ? 'تلقائي (أحسن صوت)' : 'Auto (best British voice)'}</option>
                   {voices
                     .filter((v) => /^en/i.test(v.lang))
                     .map((v) => (
