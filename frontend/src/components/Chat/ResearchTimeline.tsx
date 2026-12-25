@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import type { ResearchSearchTrace, TimeRange } from '../../types';
+import { pcIsArabic } from '../../lib/pcLanguage';
 
 interface Props {
   traces: ResearchSearchTrace[];
@@ -30,12 +31,12 @@ function formatTimeRange(tr: TimeRange | string | undefined): string | null {
   return null;
 }
 
-function summarizeTraces(traces: ResearchSearchTrace[]): string {
+function summarizeTraces(traces: ResearchSearchTrace[], ar = false): string {
   const n = traces.length;
   const hits = traces.reduce((s, t) => s + (t.numHits ?? 0), 0);
-  const searchLabel = `${n} ${n === 1 ? 'search' : 'searches'}`;
+  const searchLabel = ar ? `${n} بحث` : `${n} ${n === 1 ? 'search' : 'searches'}`;
   if (hits === 0) return searchLabel;
-  return `${searchLabel} · ${hits} ${hits === 1 ? 'result' : 'results'}`;
+  return ar ? `${searchLabel} · ${hits} نتيجة` : `${searchLabel} · ${hits} ${hits === 1 ? 'result' : 'results'}`;
 }
 
 function StatusLine({ text }: { text: string }) {
@@ -87,7 +88,7 @@ function TimelineStep({
           color: active ? 'var(--color-accent)' : 'var(--color-text-tertiary)',
         }}
       >
-        Search {index}
+        {pcIsArabic() ? `بحث ${index}` : `Search ${index}`}
       </div>
 
       <div
@@ -121,7 +122,7 @@ function TimelineStep({
           className="text-[11px] mt-1"
           style={{ color: 'var(--color-text-tertiary)' }}
         >
-          {trace.numHits} {trace.numHits === 1 ? 'result' : 'results'}
+          {pcIsArabic() ? `${trace.numHits} نتيجة` : `${trace.numHits} ${trace.numHits === 1 ? 'result' : 'results'}`}
         </div>
       ) : null}
 
@@ -171,13 +172,13 @@ export function ResearchTimeline({ traces, isLive, hasContent }: Props) {
               boxShadow: '0 0 0 3px var(--color-accent-subtle)',
             }}
           />
-          <StatusLine text="Analyzing query" />
+          <StatusLine text={pcIsArabic() ? 'بيحلّل السؤال' : 'Analyzing query'} />
         </div>
       </div>
     );
   }
 
-  const summary = summarizeTraces(traces);
+  const summary = summarizeTraces(traces, pcIsArabic());
   const Chevron = expanded ? ChevronUp : ChevronDown;
 
   return (
@@ -192,7 +193,9 @@ export function ResearchTimeline({ traces, isLive, hasContent }: Props) {
           border: 'none',
           padding: 0,
         }}
-        title={expanded ? 'Collapse search trace' : 'Expand search trace'}
+        title={expanded
+          ? (pcIsArabic() ? 'اقفل مسار البحث' : 'Collapse search trace')
+          : (pcIsArabic() ? 'افتح مسار البحث' : 'Expand search trace')}
       >
         <span>{summary}</span>
         <Chevron size={12} />
@@ -225,7 +228,7 @@ export function ResearchTimeline({ traces, isLive, hasContent }: Props) {
                     boxShadow: '0 0 0 3px var(--color-accent-subtle)',
                   }}
                 />
-                <StatusLine text="Synthesizing findings" />
+                <StatusLine text={pcIsArabic() ? 'بيجمّع النتايج' : 'Synthesizing findings'} />
               </div>
             )}
           </div>
