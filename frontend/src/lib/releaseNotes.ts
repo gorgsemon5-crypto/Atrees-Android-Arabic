@@ -15,12 +15,13 @@ export const NOTES: Notes[] = [
     items: [
       ['الكورة بقت خلايا عصبية زي اللي جوه التطبيق', 'The orb that floats over your other apps is now the app\'s own neural orb, drawn on the phone: the red dust cloud, the web of neurons firing, the same colours and the same motion. It breathes when idle, swells with your voice while you talk, folds into sheets while it thinks, and moves with every reply.'],
       ['Termux: شغل حقيقي على الموبايل', 'A new screen walks you through it in two steps: install Termux from F-Droid, paste one line that lets Atrees hand it commands, then try it. Without root this is the honest ceiling - Termux runs the command, Atrees only asks.'],
-      ['أدوات أمان على دوميناتك', 'nmap وnikto وnuclei وffuf وsqlmap وشهادة https والهيدرز - تشتغل من Termux على الدومينات اللي تضيفها بنفسك وتقول إنها ملكك. مفيش أداة بتلمس أي حاجة تانية، وكل أمر بيتسجل.'],
+      ['Security tools on your own domains', 'nmap, nikto, nuclei, ffuf, sqlmap, the https certificate and the response headers - run from Termux against the domains you add and declare yours. No tool touches anything else, and every command is logged.'],
       ['افحص موقعي', 'Give it your site\'s address and it reads it the way a visitor\'s phone meets it: does it open, is it on https, how fast, does it have a title, does it fit a phone screen, are the images described, and are its own pages answering. It answers with what needs work, in your dialect.'],
     ],
     itemsAr: [
       ['الكورة بقت خلايا عصبية زي اللي جوه التطبيق', 'الكورة اللي بتفضل فوق تطبيقاتك بقت هي كورَة التطبيق نفسها، مرسومة على الموبايل: سحابة الغبار الحمرا، وشبكة الخلايا اللي بتنوّر، نفس الألوان ونفس الحركة. بتتنفس وهي هادية، وبتكبر مع صوتك وانت بتتكلم، وبتتطبق شرايط وهي بتفكر، وبتتحرك مع كل رد.'],
       ['Termux: شغل حقيقي على الموبايل', 'شاشة جديدة بتمشيك على خطوتين: نزّل Termux من F-Droid، والصق سطر واحد بيخلي عتريس يبعتله أوامر، وبعدين جرّب. من غير روت ده آخر حدودنا - Termux بينفّذ، وعتريس بيطلب بس.'],
+      ['أدوات أمان على دوميناتك', 'nmap وnikto وnuclei وffuf وsqlmap وشهادة https والهيدرز - تشتغل من Termux على الدومينات اللي تضيفها بنفسك وتقول إنها ملكك. مفيش أداة بتلمس أي حاجة تانية، وكل أمر بيتسجل.'],
       ['افحص موقعي', 'إدّيه عنوان موقعك، وهيقراه زي ما موبايل الزائر بيشوفه: بيفتح ولا لأ، على https ولا لأ، سرعته، فيه عنوان للصفحة ولا لأ، بيظبط عرضه على الموبايل ولا لأ، الصور موصوفة ولا لأ، وصفحاته بترد ولا لأ. وبيقولك اللي محتاج شغل بالمصري.'],
     ],
   },
