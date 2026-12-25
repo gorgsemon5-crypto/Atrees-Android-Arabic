@@ -35,6 +35,8 @@ class AppNamesTest {
         assertEquals("com.facebook.katana", AppNames.find("فيس بوك", phone)?.id)
         assertEquals("com.instagram.android", AppNames.find("انستقرام", phone)?.id)
         assertEquals("org.telegram.messenger", AppNames.find("تلجرام", phone)?.id)
+        // A word, not a package: the vendor's camera package name is its own.
+        assertEquals("com.sec.android.app.camera", AppNames.find("كاميرا", phone)?.id)
     }
 
     @Test fun aNearMissStillOpensTheApp() {

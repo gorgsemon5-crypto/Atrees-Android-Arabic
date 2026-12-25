@@ -66,11 +66,10 @@ object AppNames {
         "سبوتيفاي" to "com.spotify.music",
         "spotify" to "com.spotify.music",
         "كاميرا" to "camera",
-        "الكاميرا" to "camera",
         "جيمنج" to "com.google.android.play.games",
         "بلاي ستور" to "com.android.vending",
         "play store" to "com.android.vending",
-        "الاعدادات" to "settings",
+        "اعدادات" to "settings",
     )
 
     /** Smallest number of single-character edits that turn a into b. */
@@ -101,13 +100,17 @@ object AppNames {
         val want = fold(spoken)
         if (want.length < 2) return null
         apps.firstOrNull { fold(it.label) == want }?.let { return it }
-        ALIASES[want]?.let { id -> apps.firstOrNull { it.id.startsWith(id) }?.let { return it } }
+        // An alias is either a package (com.whatsapp) or a plain word that has to meet the
+        // label (camera, settings), because vendors ship their own package names for those.
+        fun byAlias(id: String): Hit? =
+            apps.firstOrNull { if (id.contains('.')) it.id.startsWith(id) else fold(it.label).startsWith(id) }
+        ALIASES[want]?.let { id -> byAlias(id)?.let { return it } }
         // One letter off the Arabic name he says («يوتيب» for يوتيوب) is still that app.
         ALIASES.entries
             .map { it to distance(want, it.key) }
             .filter { (entry, d) -> d <= 1 && d < entry.key.length }
             .minByOrNull { it.second }
-            ?.let { (entry, _) -> apps.firstOrNull { it.id.startsWith(entry.value) }?.let { return it } }
+            ?.let { (entry, _) -> byAlias(entry.value)?.let { return it } }
         apps.firstOrNull { fold(it.label).replace(" ", "") == want.replace(" ", "") }?.let { return it }
         apps.firstOrNull { fold(it.label).startsWith("$want ") }?.let { return it }
         apps.firstOrNull { it.id.substringAfterLast('.').replace("_", "").contains(want) }?.let { return it }
@@ -126,7 +129,10 @@ object AppNames {
         // Latin label it belongs to: «انستجرام» is nowhere near the letters of "Instagram".
         fun score(hit: Hit): Int {
             var best = distance(want, fold(hit.label))
-            for ((said, id) in ALIASES) if (hit.id.startsWith(id)) best = minOf(best, distance(want, said))
+            for ((said, id) in ALIASES) {
+                val same = if (id.contains('.')) hit.id.startsWith(id) else fold(hit.label).startsWith(id)
+                if (same) best = minOf(best, distance(want, said))
+            }
             return best
         }
         return apps
