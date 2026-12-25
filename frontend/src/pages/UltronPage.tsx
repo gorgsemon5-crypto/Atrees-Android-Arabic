@@ -2453,13 +2453,13 @@ export function UltronPage() {
             </label>
             <label className="jv-check">
               <input type="checkbox" checked={settings.wakeWord} onChange={(e) => update({ wakeWord: e.target.checked })} />
-              Say “Ultron” to start (follow-ups within 30 s don’t need it)
+              {pcIsArabic() ? 'قول «يا أتريس» عشان يبدأ (والأسئلة اللي بعدها في خلال ٣٠ ثانية مش محتاجة)' : 'Say “Ultron” to start (follow-ups within 30 s don’t need it)'}
             </label>
 
             <fieldset>
-              <legend>Your voice</legend>
+              <legend>{pcIsArabic() ? 'صوتك' : 'Your voice'}</legend>
               <button className="jv-reset" onClick={() => (setShowSettings(false), setTour(VOICE))}>
-                Record my voice
+                {pcIsArabic() ? 'سجّل صوتي' : 'Record my voice'}
               </button>
               <button
                 className="jv-reset"
@@ -2470,18 +2470,19 @@ export function UltronPage() {
                     .then(() => (setShowSettings(false), setTour(VOICE)));
                 }}
               >
-                Reset my voice and start fresh
+                {pcIsArabic() ? 'امسح صوتي وابدأ من الأول' : 'Reset my voice and start fresh'}
               </button>
             </fieldset>
             <fieldset>
-              <legend>Owner lock</legend>
+              <legend>{pcIsArabic() ? 'قفل المالك' : 'Owner lock'}</legend>
               <label className="jv-check">
                 <input type="checkbox" checked={locked} onChange={(e) => toggleOwner(e.target.checked)} />
-                Lock this Ultron to me
+                {pcIsArabic() ? 'اقفل أتريس ده عليّا' : 'Lock this Ultron to me'}
               </label>
               <p className="jv-hint">
-                On, only this window can change or restart Ultron. A copied build has no key, so it
-                can’t claim to be yours. Off, Ultron runs open for anyone.
+                {pcIsArabic()
+                  ? 'لما يكون مقفول، الشباك ده بس هو اللي يقدر يغيّر أو يعيد تشغيل أتريس. أي نسخة متنسّخة ملهاش مفتاح، فمش هتقدر تدّعي إنها بتاعتك. ولما يكون مفتوح، أتريس بيشتغل لأي حد.'
+                  : 'On, only this window can change or restart Ultron. A copied build has no key, so it can’t claim to be yours. Off, Ultron runs open for anyone.'}
               </p>
             </fieldset>
             <fieldset>
