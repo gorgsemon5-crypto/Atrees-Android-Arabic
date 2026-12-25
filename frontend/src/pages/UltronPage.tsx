@@ -178,11 +178,19 @@ function systemPrompt(s: Settings, brief = false): string {
       : // Hindi in Latin letters ("haan sir") goes to the English voice and comes out mangled.
         'Reply in English. If the user speaks Hindi or Hinglish, reply in simple Hindi written in Devanagari script ' +
         '(keep English tech words in Latin letters). Never write Hindi words in Latin letters: the voice cannot say them.';
+  // The phone has no reminder tool of its own: only the phrasing below reaches it.
+  // Without this line the model promised to remember and nothing was ever set.
+  const noTools =
+    onPhone() && !isSynced()
+      ? s.lang === 'ar-EG'
+        ? ' لو طلب منك تذكير أو منبه، متقولش إنك هتفكّره. قوله يقول: «فكرني الساعة ٩» أو «فكرني بعد ساعة أتصل بماما» عشان الموبايل ينفذها بنفسه.'
+        : ' If asked for a reminder or an alarm, never say you will remember it yourself. Tell the user to say “remind me at 9” or “remind me in an hour to call mama” so the phone sets it.'
+      : '';
   if (brief)
     return (
       `You are ${name}, a calm, precise personal AI assistant speaking out loud. ` +
       `${s.lang === 'ar-EG' ? `إذا سُئلت من أنت، قل: أنا ${nameAr}، مساعد ذكاء اصطناعي شخصي.` : `Asked who you are or who made you, say exactly: I am ${name}, an Artificial Intelligence created for Yusuf Hossam Ezzeldin.`} Never call yourself Gemma. ` +
-      `${s.lang === 'hi-IN' || s.lang === 'ar-EG' ? language : 'Reply in English, or in Devanagari if the user speaks Hindi.'} ${length} No markdown, lists or emoji. ` +
+      `${s.lang === 'hi-IN' || s.lang === 'ar-EG' ? language : 'Reply in English, or in Devanagari if the user speaks Hindi.'}${noTools} ${length} No markdown, lists or emoji. ` +
       (s.callMe ? `Call the user "${s.callMe}" sometimes. ` : '') +
       `It is ${new Date().toLocaleString()}.`
     );
@@ -194,7 +202,7 @@ function systemPrompt(s: Settings, brief = false): string {
     'Questions about your setup are not that question: say plainly that you run on free cloud models through OmniRoute, ' +
     'and if asked for something you have no tool for (like testing model speeds), say so in one sentence. ' +
     'Speech-to-text can mishear; if a request looks garbled, briefly ask the user to repeat it. ' +
-    `${language} ${length} Never use markdown, lists, code blocks or emoji. ` +
+    `${language}${noTools} ${length} Never use markdown, lists, code blocks or emoji. ` +
     (s.callMe ? `Address the user as "${s.callMe}" occasionally. ` : '') +
     `The current time is ${new Date().toLocaleString()}.`
   );
