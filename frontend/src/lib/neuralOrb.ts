@@ -48,7 +48,7 @@ export type OrbFrame = {
 
 // ------------------------------------------------------------------ shaders
 
-const GRAIN_VS = `#version 300 es
+export const GRAIN_VS = `#version 300 es
 precision highp float;
 layout(location=0) in vec4 a0;
 layout(location=1) in vec4 a1;
@@ -174,14 +174,14 @@ void main() {
   place(P, 1.0);
 }`;
 
-const ADD_FS = `#version 300 es
+export const ADD_FS = `#version 300 es
 precision highp float;
 in vec4 vW;
 out vec4 o;
 void main() { o = vW; }`;
 
 // synapse strands, pulses and neurons, positioned on the CPU: (x px, y px, density, heat)
-const POINT_VS = `#version 300 es
+export const POINT_VS = `#version 300 es
 precision highp float;
 layout(location=0) in vec4 a;
 uniform vec2 uRes;
@@ -193,7 +193,7 @@ void main() {
   vW = vec4(a.z, a.w, 0.0, 0.0);
 }`;
 
-const QUAD_VS = `#version 300 es
+export const QUAD_VS = `#version 300 es
 out vec2 vUv;
 void main() {
   vec2 p = vec2(float((gl_VertexID << 1) & 2), float(gl_VertexID & 2));
@@ -201,14 +201,14 @@ void main() {
   gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0);
 }`;
 
-const COPY_FS = `#version 300 es
+export const COPY_FS = `#version 300 es
 precision highp float;
 in vec2 vUv;
 uniform sampler2D uT;
 out vec4 o;
 void main() { o = texture(uT, vUv); }`;
 
-const BLUR_FS = `#version 300 es
+export const BLUR_FS = `#version 300 es
 precision highp float;
 in vec2 vUv;
 uniform sampler2D uT;
@@ -228,7 +228,7 @@ void main() {
   o = acc / tot;
 }`;
 
-const COMPOSITE_FS = `#version 300 es
+export const COMPOSITE_FS = `#version 300 es
 precision highp float;
 uniform sampler2D uA, uM, uW;
 uniform vec2 uRes, uC;
