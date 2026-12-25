@@ -161,7 +161,7 @@ describe('checkNoAudio', () => {
 describe('ignoredNote', () => {
   it('asks the owner for a longer answer only when the clip was too short', () => {
     expect(ignoredNote('yes', { owner: false, short: false })).toBe('Ignored “yes” (not your voice).');
-    expect(ignoredNote('yes', { owner: false, short: true })).toContain('yes, please, Ultron');
+    expect(ignoredNote('yes', { owner: false, short: true })).toContain('yes, please, Atrees');
     expect(ignoredNote('yes', { owner: false, short: true })).toContain('type it');
     expect(ignoredNote('أيوه', { owner: false, short: false }, true)).toContain('مش صوتك');
     expect(ignoredNote('أيوه', { owner: false, short: true }, true)).toContain('أيوه يا عتريس');
