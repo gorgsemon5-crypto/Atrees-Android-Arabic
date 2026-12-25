@@ -11,6 +11,15 @@ export type Notes = {
 
 export const NOTES: Notes[] = [
   {
+    version: '1.0.34',
+    items: [
+      ['One opening, not two', 'The hooded figure was still Android\'s launch window behind the app, so two pictures showed at once. The launch window is the app\'s own near-black ground now and the hooded art is deleted from the app entirely, not just unused. What opens is the orb and «عتريس»، once.'],
+    ],
+    itemsAr: [
+      ['بداية واحدة، مش اتنين', 'الصورة القديمة كانت لسه خلفية شاشة البداية بتاعة أندرويد ورا التطبيق، فكانوا صورتين بيظهروا مع بعض. خلفية شاشة البداية بقت لون التطبيق الغامق نفسه، والصورة القديمة اتشالت من التطبيق خلاص، مش سايبة مكانها. اللي بيفتح بقى الكورة و«عتريس»، مرة واحدة.'],
+    ],
+  },
+  {
     version: '1.0.33',
     items: [
       ['«اتصل بماما» works, not just a number', 'Say a name and it finds that person in your contacts and opens the dialer with their number. If two people share the name it says who it found and asks for the rest; if nobody does, it says so. It never guesses, and it only asks for contacts permission the first time you use a name.'],

@@ -2,6 +2,6 @@
     <!-- Base application theme. -->
     <style name="Theme.ultron_phone" parent="Theme.Material3.Dark.NoActionBar">
         <!-- No white flash before Ultron draws. -->
-        <item name="android:windowBackground">@drawable/launch_background</item>
+        <item name="android:windowBackground">@color/launch_ground</item>
     </style>
 </resources>

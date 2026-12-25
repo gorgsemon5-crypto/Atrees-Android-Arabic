@@ -10,7 +10,7 @@ import { pcIsArabic } from '../lib/pcLanguage';
 import { isBargeIn, isPastEcho } from '../lib/echo';
 import { checkNoAudio, checkOwnerPcm, ignoredNote, isIgnoredNote, isOwnerBlob, type Verdict } from '../lib/voiceCheck';
 import { monthStats } from '../lib/supportStats';
-import splashHood from '../assets/splash-hood.png';
+import splashArt from '../assets/splash-art.png';
 import { shouldAutoStartMic, transcriptStandbyHint } from '../lib/handsFree';
 import { useSupporter } from '../lib/early';
 import { checkKey, saveKey } from '../lib/license';
@@ -2118,16 +2118,7 @@ export function UltronPage() {
           so it never stands between him and the app. */}
       {onPhone() ? (
         <div className="jv-splash jv-splash-phone" aria-hidden>
-          <div className="jv-splash-art" style={{ backgroundImage: `url(${splashHood})` }} />
-          <div className="jv-splash-scrim" />
-          <div className="jv-splash-stack">
-            <div className="jv-splash-name">{settings.lang === 'ar-EG' ? 'عتريس' : 'ATREES'}</div>
-            <div className="jv-splash-rule" />
-            <div className="jv-splash-maker">
-              {settings.lang === 'ar-EG' ? 'من تطوير يوسف حسام عزالدين' : 'Built by Youssef Hossam Ezzeldin'}
-            </div>
-            <div className="jv-splash-tag">ATREES // ANDROID</div>
-          </div>
+          <div className="jv-splash-art" style={{ backgroundImage: `url(${splashArt})` }} />
         </div>
       ) : (
         <div className="jv-splash" aria-hidden>
