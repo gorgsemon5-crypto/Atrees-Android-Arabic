@@ -139,6 +139,9 @@ const HISTORY_LIMIT = 12;
 const FRESH_KEY = 'ultron.freshFrom'; // history before this (unix s) isn't sent to the model
 const NEW_CHAT = /^\W*(ultron\W+)?(start (a )?)?(new|fresh) (conversation|chat)\W*$|^\W*(ultron\W+)?forget (this|our) (conversation|chat)\W*$/i;
 const FOLLOW_UP_MS = 30000; // wake word needed again after 30 s of quiet
+// A reply that dies halfway is picked up by the next model, not left hanging.
+const CONTINUE_AR = 'كمّل الرد من النقطة اللي وقف عندها بالظبط، من غير ما تعيد أي جزء من اللي قلته.';
+const CONTINUE_EN = 'Continue the reply from exactly where it stopped, without repeating any of what you already said.';
 // Saying just one of these while Ultron talks stops it, with no reply.
 const LEARN_VOICE = /\b(learn|train on|record|set up|remember) my voice\b/i;
 const THRESHOLDS = [0.035, 0.026, 0.018, 0.012, 0.008];
@@ -489,6 +492,8 @@ export function UltronPage() {
   const [log, setLog] = useState<Line[]>([]);
   // Phone app: 'synced' = the PC answers (its brain, voice, history); else 'standalone'.
   const [link, setLinkState] = useState<'pc' | 'synced' | 'standalone'>(onPhone() ? 'standalone' : 'pc');
+  // Said once: when the clouds run out and the phone's own model answers instead.
+  const localNoteRef = useRef(false);
   const [phoneLink, setPhoneLink] = useState<PhoneLink>(loadLink);
   const [pairing, setPairing] = useState<{ key: string; address: string | null } | null>(null);
   // Sponsorware: a supporter key opens new features a few weeks before everyone gets them.
@@ -1381,37 +1386,63 @@ export function UltronPage() {
           setLog((l) => [...l.slice(0, -1), note, l[l.length - 1]]);
         }
       }
-      // Phone without the PC: each of its brains in turn, until one answers.
+      // Phone without the PC: each of its brains in turn until one answers. A brain that runs
+      // out of quota, has its key refused or drops the stream is left behind at once and the
+      // next one carries on from what it had said, so he never reads half a reply and never
+      // gets a dialog about a limit. Gemma on the phone is the last one, so the chain ends in
+      // something that cannot run out.
       const reasons: string[] = [];
-      let cutOff = false;
+      let usedGemma = false;
+      let cloudsFailed = false;
+      let finished = false;
       for (const route of alone) {
+        const before = full.length;
         setLocal(route.name === 'Gemma');
         try {
           // Gemma gets the short rules and no worked example: every word costs it time.
-          const asked = route.name === 'Gemma' ? [{ role: 'system', content: systemPrompt(s, true) + known + language }, ...historyRef.current.slice(-HISTORY_LIMIT)] : messages;
+          const base = route.name === 'Gemma'
+            ? [{ role: 'system' as const, content: systemPrompt(s, true) + known + language }, ...historyRef.current.slice(-HISTORY_LIMIT)]
+            : messages;
+          const asked = before
+            ? [...base, { role: 'assistant' as const, content: full }, { role: 'user' as const, content: s.lang === 'ar-EG' ? CONTINUE_AR : CONTINUE_EN }]
+            : base;
           for await (const delta of answer(route, asked, image, abort.signal)) {
             if (runId !== runIdRef.current) return;
             feed(delta);
           }
-          if (full) break;
+          if (full.length > before) {
+            usedGemma = route.name === 'Gemma';
+            finished = true;
+            break;
+          }
           reasons.push(s.lang === 'ar-EG' ? `${route.name} مردّش.` : `${route.name} had no answer.`);
         } catch (e) {
           if (runId !== runIdRef.current) return;
-          if (full) {
-            cutOff = true; // a half answer is worse than a short one when nobody says it stopped
-            break; // never splice a reply from two models
-          }
           reasons.push(why(route.name, e, s.lang === 'ar-EG'));
+          if (route.name !== 'Gemma') cloudsFailed = true;
+          // What it did say stays on screen and the next brain is asked to carry on from it.
         }
       }
-      if (cutOff)
+      if (full && !finished)
         setLog((l) => [...l, { role: 'system', text: s.lang === 'ar-EG'
           ? 'الاتصال قطع والرد ناقص.'
           : 'The connection dropped; the answer is cut short.' }]);
+      // The clouds ran out and the phone answered instead: one quiet line, once, so a change
+      // in how it sounds has a reason he can see.
+      if (usedGemma && cloudsFailed && !localNoteRef.current) {
+        localNoteRef.current = true;
+        setLog((l) => [...l.slice(0, -1), { role: 'system', text: s.lang === 'ar-EG'
+          ? 'الحد المجاني للسحابة خلص، فجاوبت بالموديل اللي على الموبايل. تقدر تضيف مفتاح مجاني تاني من الإعدادات في أي وقت.'
+          : 'The free cloud limit is used up, so I answered with the model on this phone. You can add another free key in Settings any time.' }, l[l.length - 1]]);
+      }
       if (image && reasons.length && !loadLink().google)
         reasons.push(s.lang === 'ar-EG'
           ? 'مفتاح Google المجاني بيساعد في الصور: الإعدادات، الذكاء الاصطناعي والمفاتيح.'
           : 'A free Google key helps with photos: Settings, AI and keys.');
+      if (!full && !alone.some((r) => r.name === 'Gemma'))
+        reasons.push(s.lang === 'ar-EG'
+          ? 'ومفيش موديل على الموبايل. نزّل Gemma مرة واحدة من الإعدادات ← Gemma على الموبايل: بيشتغل من غير نت ومن غير حد مجاني.'
+          : 'And there is no model on this phone. Download Gemma once from Settings, Gemma on this phone: it works with no internet and no free limit.');
       if (alone.length && !full)
         setLog((l) => [...l.slice(0, -1), { role: 'system', text: [...new Set(reasons)].join(' ') }, l[l.length - 1]]);
       if (!full && runId === runIdRef.current) {

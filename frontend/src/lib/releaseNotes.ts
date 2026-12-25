@@ -11,6 +11,21 @@ export type Notes = {
 
 export const NOTES: Notes[] = [
   {
+    version: '1.0.21',
+    items: [
+      ['A limit never stops the answer', 'Every free AI he has is tried in turn, and the moment one runs out of quota, refuses the key or drops the connection, the next one answers instead. No dialog, no "the limit is gone".'],
+      ['And the phone answers when they all run out', 'When every cloud option is spent, the model on the phone answers instead, and one quiet line says so once so a change in how it sounds has a reason.'],
+      ['A reply is never cut in half', 'If a provider dies in the middle of an answer, the next one carries on from the same sentence instead of leaving half a reply on the screen.'],
+      ['Another free key joins the end', 'Paste a key for another provider and it is added at the end of the chain, behind the ones already working.'],
+    ],
+    itemsAr: [
+      ['الحد مبيوقفش الرد', 'كل مزود مجاني عندك بيتجرب بالترتيب، وأول ما واحد يخلص حده أو يرفض المفتاح أو يقطع الاتصال، اللي بعده بيرد مكانه. مفيش نافذة ومفيش «الحد خلص».'],
+      ['ولو كلهم خلصوا، الموبايل بيرد', 'لما كل الخيارات السحابية تخلص، الموديل اللي على الموبايل بيرد، وسطر واحد هادي بيقولك مرة واحدة عشان تعرف ليه الصوت أو الأسلوب اتغير.'],
+      ['والرد مبيتقطعش نصه', 'لو مزود قطع الرد في نصه، اللي بعده بيكمل من نفس الجملة بدل ما تسيب نص رد على الشاشة.'],
+      ['وأي مفتاح مجاني جديد بينضم لآخر الطابور', 'الصق مفتاح لمزود تاني، بيتضاف في آخر السلسلة، ورا اللي شغالين.'],
+    ],
+  },
+  {
     version: '1.0.20',
     items: [
       ['Arabic commands work the same as English ones', 'In Pilot, «افتح لي اليوتيوب» and «شغل تيرمكس» now take the same local road as "open youtube": the app opens with no AI in the middle, matched against the names actually installed on the phone.'],
