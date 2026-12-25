@@ -149,6 +149,21 @@ jobs:
       # A release build, only when a commit asks for one with [release-apk] in its
       # message. It is stripped and a third of the size, but it is a different build
       # type: it goes out as its own artifact for him to try, never as his download.
+      # The release file that closed on his phone comes off the release page before a
+      # replacement is built, so nobody installs it again in the meantime.
+      - name: Withdraw the previous release APK
+        if: contains(github.event.head_commit.message, '[release-apk]')
+        continue-on-error: true
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -o pipefail
+          {
+            VERSION=$(python3 -c "import json;print(json.load(open('android/src-tauri/tauri.conf.json'))['version'])")
+            gh release delete-asset "android-v$VERSION" "Atrees-$VERSION-arm64-release.apk" --yes && echo "withdrawn" || echo "nothing to withdraw"
+          } 2>&1 | tee -a /tmp/apk-build.log
+
       - name: Build a release APK too
         if: contains(github.event.head_commit.message, '[release-apk]')
         continue-on-error: true

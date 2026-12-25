@@ -63,9 +63,15 @@ android {
             // The phone talks to his PC over the local network as well as Tailscale, so the
             // release build allows the same traffic the debug build does.
             manifestPlaceholders["usesCleartextTraffic"] = "true"
-            optimization {
-               enable = true
-            }
+            // A minified build closed on the phone the moment it opened: R8 strips
+            // what the Tauri runtime, the WebView bridge and the plugins look up by
+            // name at runtime, and the debug build (unminified) is the only one that
+            // has ever run. Until the shrunk build is proven on a device, the release
+            // type is left unminified: a bigger APK that opens beats a small one that
+            // closes. The size win stays in the per-ABI split and the stripped native
+            // library.
+            isMinifyEnabled = false
+            isShrinkResources = false
             proguardFiles(
                 *fileTree(".") {
                   include("**/*.pro")

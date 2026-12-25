@@ -21,3 +21,15 @@
 #-renamesourcefileattribute SourceFile
 # Gemma: its native code looks these classes up by name.
 -keep class com.google.ai.edge.litertlm.** { *; }
+
+# The Tauri runtime, the WebView bridge and the plugins are looked up by name from
+# Java, Kotlin, JavaScript and Rust. If minification is ever turned back on, these
+# rules are what stops the app closing the moment it opens.
+-keep class app.tauri.** { *; }
+-keep class com.atrees.phone.** { *; }
+-keepclassmembers class * {
+    @android.webkit.JavascriptInterface <methods>;
+}
+-keepattributes JavascriptInterface
+-keepattributes *Annotation*
+-keep class com.google.ai.edge.litertlm.** { *; }
