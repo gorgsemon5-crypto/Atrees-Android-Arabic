@@ -87,7 +87,6 @@ class UpdatePlugin(private val activity: Activity) : Plugin(activity) {
                 if (sha.digest().joinToString("") { "%02x".format(it) } != a.sha256 || newer(part, mine) == null || !part.renameTo(file)) {
                     return@execute invoke.reject("الملف اتحمّل ناقص. جرب تاني.")
                 }
-                keepBase(file)
                 invoke.resolve()
             } catch (_: PhoneFull) {
                 invoke.reject("مساحة الموبايل قربت تخلص. فضّي شوية وجرب تاني.")
@@ -164,8 +163,7 @@ class UpdatePlugin(private val activity: Activity) : Plugin(activity) {
             try {
                 val mine = activity.packageManager.getPackageInfo(activity.packageName, 0)
                 // The base has to be the build he is running, or the result would be a mix of two.
-                val from = if (base.exists()) activity.packageManager.getPackageArchiveInfo(base.path, 0) else null
-                if (from == null || from.versionName != mine.versionName) return@execute invoke.reject("مفيش نسخة أساسية للباتش.")
+                val base = baseNow(mine) ?: return@execute invoke.reject("مفيش نسخة أساسية للباتش.")
                 val id = fetch(a.url, a.mb) { percent -> a.onData.send(JSObject().apply { put("percent", percent) }) }
                 part.parentFile?.mkdirs()
                 DigestInputStream(ParcelFileDescriptor.AutoCloseInputStream(downloads.openDownloadedFile(id)), MessageDigest.getInstance("SHA-256")).use { input ->
@@ -181,7 +179,6 @@ class UpdatePlugin(private val activity: Activity) : Plugin(activity) {
                 }
                 file.delete()
                 if (!out.renameTo(file)) return@execute invoke.reject("مش قادر أكتب التحديث.")
-                keepBase(file)
                 invoke.resolve()
             } catch (_: PhoneFull) {
                 invoke.reject("مساحة الموبايل قربت تخلص. فضّي شوية وجرب تاني.")
@@ -194,19 +191,33 @@ class UpdatePlugin(private val activity: Activity) : Plugin(activity) {
         }
     }
 
-    /** Keeps the file he is about to install, as the base the next patch is applied to. */
-    private fun keepBase(apk: File) {
-        try {
+    /**
+     * The APK he is running, copied into private storage: the file a patch is applied to. It is
+     * taken from the system - the installed package's own sourceDir - not from our downloads, so
+     * a build he installed by hand works exactly like one the updater fetched. Refreshed whenever
+     * it is not the version he is running, which is every time the app has just updated.
+     */
+    private fun baseNow(mine: PackageInfo): File? {
+        val kept = if (base.exists()) activity.packageManager.getPackageArchiveInfo(base.path, 0) else null
+        if (kept != null && kept.versionName == mine.versionName &&
+            PackageInfoCompat.getLongVersionCode(kept) == PackageInfoCompat.getLongVersionCode(mine)
+        ) return base
+        val from = activity.applicationInfo.sourceDir?.let { File(it) } ?: return null
+        if (!from.exists() || !from.canRead()) return null
+        val part = File(base.parentFile, "update-base.part")
+        return try {
             base.parentFile?.mkdirs()
-            val part = File(base.parentFile, "update-base.part")
-            apk.inputStream().use { from -> part.outputStream().use { from.copyTo(it) } }
-            if (part.length() == apk.length()) {
+            from.inputStream().use { i -> part.outputStream().use { o -> i.copyTo(o) } }
+            if (part.length() != from.length()) {
+                part.delete()
+                null
+            } else {
                 base.delete()
-                part.renameTo(base)
+                if (part.renameTo(base)) base else { part.delete(); null }
             }
-            part.delete()
         } catch (_: Exception) {
-            base.delete() // no base is better than a wrong one
+            part.delete()
+            null
         }
     }
 

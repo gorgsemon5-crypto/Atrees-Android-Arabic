@@ -11,6 +11,15 @@ export type Notes = {
 
 export const NOTES: Notes[] = [
   {
+    version: '1.0.35',
+    items: [
+      ['Updates are small even when you installed by hand', 'The patch needs the file you are running to build the new one from, and the app was only keeping files it downloaded itself - so every update so far fell back to the whole download. It now takes the file from the system, which knows exactly what is installed, so a build you installed yourself gets the small update too.'],
+    ],
+    itemsAr: [
+      ['التحديث بقى صغير حتى لو إنت اللي ثبّت النسخة بإيدك', 'الباتش محتاج الملف اللي إنت شغّال عليه عشان يبني منه الجديد، والتطبيق كان بيحتفظ بس بالملفات اللي حمّلها بنفسه - فأي تحديث لحد دلوقتي كان بيرجع للملف كله. بقى بياخد الملف من النظام نفسه، اللي عارف بالظبط اللي متثبت، فالنسخة اللي إنت ثبّتها بإيدك بتاخد التحديث الصغير هي كمان.'],
+    ],
+  },
+  {
     version: '1.0.34',
     items: [
       ['One opening, not two', 'The hooded figure was still Android\'s launch window behind the app, so two pictures showed at once. The launch window is the app\'s own near-black ground now and the hooded art is deleted from the app entirely, not just unused. What opens is the orb and «عتريس»، once.'],
