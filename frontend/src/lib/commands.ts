@@ -83,6 +83,7 @@ const RULES: Rule[] = [
   [`remind me (tomorrow )?at ${CLOCK}( tomorrow)? (?:to|about|that) (.{2,100})`, (m, now) => remindAt(m[4], m[2], !!(m[1] || m[3]), now)],
   [`remind me (tomorrow )?(?:to|about|that) (.{2,100}?)( tomorrow)? at ${CLOCK}( tomorrow)?`, (m, now) => remindAt(m[2], m[4], !!(m[1] || m[3] || m[5]), now)],
   ["what(?:'?s| is) (?:my |the )?battery(?: level| status| percentage)?|how much battery (?:do i have|is left)(?: left)?|(?:my )?battery (?:level|status|percentage)", () => ({ action: 'battery' })],
+  ['check (?:my )?site(?: (https?://\\S+|\\S+\\.\\S+))?', (m) => ({ action: 'sitecheck', text: m[1] })],
   ['(?:open|show|go to) (?:the |my )?(?:([\\p{L}-]+) )?settings', (m) => {
     const page = PAGES[(m[1] ?? '').toLowerCase()];
     return page ? { action: 'settings', text: page } : null;
@@ -158,6 +159,9 @@ function normalizeArabicBody(input: string): string {
     [/^(?:اللي بعده|الأغنية التالية|التالي)$/u, 'next song'],
     [/^(?:اللي قبله|الأغنية السابقة|السابق)$/u, 'previous song'],
     [/^(?:البطارية كام|كم نسبة البطارية|ما حالة البطارية|حالة البطارية)$/u, "what's my battery"],
+    // «افحص موقعي»: his own site, the way a visitor meets it.
+    [/^(?:افحص|افحصلي|شيك على|راجع) (?:موقعي|الموقع)$/u, 'check my site'],
+    [/^(?:افحص|افحصلي|شيك على|راجع) (?:موقع|الموقع) (https?:\/\/\S+|\S+\.\S+)$/u, 'check site $1'],
   ];
   for (const [pattern, replacement] of exact) if (pattern.test(s)) return s.replace(pattern, replacement);
 
@@ -282,5 +286,14 @@ export function parseCommand(said: string, linked = false, now = new Date()): Co
 
 /** Does it. What Ultron says, or null when the phone can't (no such app): then the AI gets the sentence. */
 export const runCommand = (c: Command): Promise<string | null> =>
+  c.action === 'sitecheck' ? checkMySite(c.text) :
   c.action === 'toofar' ? Promise.resolve('I can set reminders up to 24 hours ahead for now.') :
   invoke<{ said?: string }>('plugin:ultroncommand|run', c).then((r) => r.said || null, () => null);
+
+/** «افحص موقعي»: reads his own site on the phone and answers with what needs work. */
+async function checkMySite(given?: string): Promise<string> {
+  const { checkSite, mySite, reportInArabic } = await import('./sitecheck');
+  const url = (given ?? '').trim() || mySite();
+  if (!url) return 'قولي عنوان موقعك الأول من الإعدادات، وأنا أفحصه في ثانية.';
+  return reportInArabic(await checkSite(url));
+}

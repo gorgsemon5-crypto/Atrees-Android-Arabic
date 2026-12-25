@@ -431,14 +431,14 @@ class PilotService : AccessibilityService() {
     // ---------------------------------------------------------------- the orb
     // Pilot already owns a window over other apps, so when Pilot is on the orb rides on it:
     // no "appear on top" permission and no second foreground notification.
-    private var orbView: OrbView? = null
+    private var orbView: NeuralOrbView? = null
     private var orbLp: WindowManager.LayoutParams? = null
 
     fun orbShow() = main.post {
         if (orbView != null) return@post
         val d = resources.displayMetrics.density
         val size = (64 * d).toInt()
-        val view = OrbView(this)
+        val view = NeuralOrbView(this)
         val p = WindowManager.LayoutParams(size, size, WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS, PixelFormat.TRANSLUCENT)
         p.gravity = Gravity.TOP or Gravity.END
@@ -470,15 +470,17 @@ class PilotService : AccessibilityService() {
     }
 
     fun orbState(s: String) = main.post {
-        orbView?.state = when (s) {
-            "listening" -> OrbView.State.LISTENING
-            "thinking" -> OrbView.State.THINKING
-            "speaking" -> OrbView.State.SPEAKING
-            else -> OrbView.State.IDLE
-        }
+        orbView?.setPhase(
+            when (s) {
+                "listening" -> NeuralOrbView.Phase.LISTENING
+                "thinking" -> NeuralOrbView.Phase.THINKING
+                "speaking" -> NeuralOrbView.Phase.SPEAKING
+                else -> NeuralOrbView.Phase.IDLE
+            },
+        )
     }
 
-    fun orbLevel(l: Float) = main.post { orbView?.level = l }
+    fun orbLevel(l: Float) = main.post { orbView?.setLevel(l) }
 
     companion object {
         const val ROUNDS = 25 // screens looked at per request
