@@ -1668,7 +1668,7 @@ function SendBlueSection({
                   border: '1px solid var(--color-border)',
                   borderRadius: 5, cursor: 'pointer',
                 }}
-              >Back</button>
+              >{pcIsArabic() ? 'رجوع' : 'Back'}</button>
             )}
             {step < steps.length - 1 ? (
               <button
@@ -1681,7 +1681,7 @@ function SendBlueSection({
                   cursor: 'pointer', fontWeight: 600,
                   opacity: steps[step]?.canAdvance ? 1 : 0.5,
                 }}
-              >Next</button>
+              >{pcIsArabic() ? 'التالي' : 'Next'}</button>
             ) : (
               <button
                 onClick={handleFinish}
@@ -1693,7 +1693,7 @@ function SendBlueSection({
                   cursor: 'pointer', fontWeight: 600,
                   opacity: loading || !steps[step]?.canAdvance ? 0.5 : 1,
                 }}
-              >{loading ? 'Connecting...' : 'Connect'}</button>
+              >{loading ? (pcIsArabic() ? 'بنتوصل...' : 'Connecting...') : (pcIsArabic() ? 'اتوصل' : 'Connect')}</button>
             )}
           </div>
         </div>
@@ -1792,7 +1792,7 @@ function MessagingSection({ agentId }: { agentId: string }) {
                     background: 'color-mix(in srgb, var(--color-success) 22%, transparent)', color: 'var(--color-success)',
                     padding: '2px 8px', borderRadius: 10,
                     fontSize: 10, fontWeight: 600,
-                  }}>Active</span>
+                  }}>{pcIsArabic() ? 'شغال' : 'Active'}</span>
                   <button
                     onClick={() => handleRemove(binding.id)}
                     style={{
@@ -1801,7 +1801,7 @@ function MessagingSection({ agentId }: { agentId: string }) {
                       border: '1px solid var(--color-border)',
                       borderRadius: 4, cursor: 'pointer',
                     }}
-                  >Remove</button>
+                  >{pcIsArabic() ? 'شيله' : 'Remove'}</button>
                 </div>
               ) : (
                 <button
@@ -1864,7 +1864,7 @@ function MessagingSection({ agentId }: { agentId: string }) {
                                 border: 'none', borderRadius: 3,
                                 cursor: 'pointer', fontWeight: 600,
                               }}
-                            >Copy</button>
+                            >{pcIsArabic() ? 'انسخ' : 'Copy'}</button>
                           </div>
                         </div>
                       );
