@@ -41,9 +41,21 @@ class OrbPlugin(private val activity: android.app.Activity) : Plugin(activity) {
         invoke.resolve(o)
     }
 
+    /** Asks Android for the notification the orb's window needs, the first time he turns it on. */
+    private fun askNotifications() {
+        if (android.os.Build.VERSION.SDK_INT < 33) return
+        val perm = "android.permission.POST_NOTIFICATIONS"
+        if (activity.checkSelfPermission(perm) == android.content.pm.PackageManager.PERMISSION_GRANTED) return
+        try {
+            activity.requestPermissions(arrayOf(perm), 4402)
+        } catch (_: Exception) {
+        }
+    }
+
     /** Opens Android's own "appear on top" screen for عتريس. Android owns that switch, not us. */
     @Command
     fun ask(invoke: Invoke) {
+        askNotifications()
         if (!allowed()) {
             try {
                 activity.startActivity(
