@@ -3301,11 +3301,12 @@ function LogsTab({ agentId }: { agentId: string }) {
   };
 
   const learningEventLabel = (eventType: string) => {
-    if (eventType === 'query_start') return 'Query';
-    if (eventType === 'query_complete') return 'Complete';
-    if (eventType === 'tool_call') return 'Tool Call';
-    if (eventType === 'tool_result') return 'Tool Result';
-    if (eventType === 'query_error') return 'Error';
+    const ar = pcIsArabic();
+    if (eventType === 'query_start') return ar ? 'سؤال' : 'Query';
+    if (eventType === 'query_complete') return ar ? 'خلص' : 'Complete';
+    if (eventType === 'tool_call') return ar ? 'استخدام أداة' : 'Tool Call';
+    if (eventType === 'tool_result') return ar ? 'نتيجة الأداة' : 'Tool Result';
+    if (eventType === 'query_error') return ar ? 'خطأ' : 'Error';
     return eventType;
   };
 
@@ -3500,8 +3501,8 @@ export function AgentsPage() {
     try {
       await runManagedAgent(id);
     } catch (err: any) {
-      toast.error('Failed to start agent', {
-        description: err.message || 'Unknown error',
+      toast.error(pcIsArabic() ? 'الوكيل مبدأش' : 'Failed to start agent', {
+        description: err.message || (pcIsArabic() ? 'خطأ مش معروف' : 'Unknown error'),
       });
       await refresh();
       return;
@@ -3511,12 +3512,14 @@ export function AgentsPage() {
       try {
         const agent = await fetchManagedAgent(id);
         if (agent.status === 'error') {
-          toast.error(`Agent "${agent.name}" failed`, {
-            description: agent.summary_memory?.replace(/^ERROR: /, '') || 'Unknown error',
+          toast.error(pcIsArabic() ? `الوكيل "${agent.name}" فشل` : `Agent "${agent.name}" failed`, {
+            description: agent.summary_memory?.replace(/^ERROR: /, '') || (pcIsArabic() ? 'خطأ مش معروف' : 'Unknown error'),
           });
           useAppStore.getState().addLogEntry({
             timestamp: Date.now(), level: 'error', category: 'model',
-            message: `Agent "${agent.name}" failed: ${agent.summary_memory || 'Unknown error'}`,
+            message: pcIsArabic()
+              ? `الوكيل "${agent.name}" فشل: ${agent.summary_memory || 'خطأ مش معروف'}`
+              : `Agent "${agent.name}" failed: ${agent.summary_memory || 'Unknown error'}`,
           });
         }
       } catch {}
@@ -3528,14 +3531,14 @@ export function AgentsPage() {
     try {
       const result = await recoverManagedAgent(id);
       if (result.checkpoint) {
-        toast.success('Agent recovered from checkpoint');
+        toast.success(pcIsArabic() ? 'الوكيل رجع من نقطة الحفظ' : 'Agent recovered from checkpoint');
       } else {
-        toast.success('Agent reset to idle (no checkpoint available)');
+        toast.success(pcIsArabic() ? 'الوكيل رجع لوضع الانتظار (مفيش نقطة حفظ)' : 'Agent reset to idle (no checkpoint available)');
       }
       setDetailTab('overview');
     } catch (err: any) {
-      toast.error('Recovery failed', {
-        description: err.message || 'Unknown error',
+      toast.error(pcIsArabic() ? 'الاسترجاع فشل' : 'Recovery failed', {
+        description: err.message || (pcIsArabic() ? 'خطأ مش معروف' : 'Unknown error'),
       });
     }
     await refresh();
