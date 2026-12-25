@@ -30,5 +30,6 @@ it('says what is missing', async () => {
   expect(await fly('x', { ...link, nvidia: '' }, new AbortController().signal)).toContain('AI key');
   expect(native.calls).toEqual([]);
   native.fail = true;
-  expect(await fly('x', link, new AbortController().signal)).toContain('switched off');
+  // The whole Pilot path is Arabic now: the test was still waiting for the English sentence.
+  expect(await fly('x', link, new AbortController().signal)).toContain('مقفول');
 });
