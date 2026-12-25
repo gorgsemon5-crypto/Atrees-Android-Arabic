@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Check, Mic, Square } from 'lucide-react';
 import { authHeaders } from '../lib/api';
+import { pcIsArabic } from '../lib/pcLanguage';
 
 /** First-run tour of the Ultron window; step VOICE records the owner's voiceprint. */
 export const VOICE = 4;
@@ -20,6 +21,18 @@ const SKILLS: Array<[string, string, string]> = [
   ['Itself', 'Runs its own regression tests, checks the health of your PC, and restarts itself', '“Ultron, run a self test”'],
   ['Security', 'Bug-bounty recon on programs you are authorized for, with findings and a report', '“Ultron, start a bug bounty on example.com”'],
   ['Your voice', 'Answers only your voice once it has learned it. Reset it any time in Settings', '“Ultron, learn my voice” · “forget my voice”'],
+];
+
+const SKILLS_AR: Array<[string, string, string]> = [
+  ['كل يوم', 'الجو، البحث، الأخبار، التذكيرات، تقويم جوجل، وملخص الصبح', '«يا عتريس، فكرني الساعة ٦ أتصل بماما»'],
+  ['الإيميل', 'بيقرا الإيميلات اللي متقرتش في جيميل وبيجهز الردود، ومفيش حاجة بتتبعت غير لما تقول أيوه', '«يا عتريس، فيه إيميل جديد؟»'],
+  ['الكمبيوتر', 'بيفتح ويقفل البرامج والمواقع، بيلاقي وينقل الملفات، الصوت والسطوع، القفل، النوم، برامج البدء، وتنضيف الملفات المؤقتة', '«يا عتريس، افتح سبوتيفاي وعلي الصوت»'],
+  ['الشاشة والمتصفح', 'بيقرا اللي على شاشتك، وبيشتغل على المتصفح (يفتح، يدوس، يكتب، يقرا الصفحات)', '«يا عتريس، إيه اللي على شاشتي؟»'],
+  ['النظام', 'المعالج والذاكرة وكارت الشاشة استعمالهم لحظيًا، وفحص كامل للنظام بنسبة مئوية', '«يا عتريس، اعمل فحص للنظام»'],
+  ['الذاكرة', 'بيفتكر الحقائق اللي بتقوله، ويفتكرها أو ينساها', '«يا عتريس، افتكر إني ساكن في طنطا»'],
+  ['نفسه', 'بيشغّل اختباراته بنفسه، ويتأكد من حالة الكمبيوتر، ويعيد تشغيل نفسه', '«يا عتريس، اعمل اختبار ذاتي»'],
+  ['الأمان', 'فحص للثغرات على برامج مصرح لك بيها، مع النتايج والتقرير', '«يا عتريس، ابدأ فحص على example.com»'],
+  ['صوتك', 'بيرد على صوتك انت بس بعد ما يتعلمه، وتقدر تمسحه في أي وقت من الإعدادات', '«يا عتريس، اتعلم صوتي» · «انسى صوتي»'],
 ];
 
 /** Asks the server for the voice state until it answers: the window can open before the
@@ -51,7 +64,10 @@ export function UltronTour({ start, onClose }: { start: number; onClose: () => v
   const [voice, setVoice] = useState<Voice>(null);
   const [voiceErr, setVoiceErr] = useState('');
   useEffect(() => loadVoice((v) => (setVoice(v), setVoiceErr('')), setVoiceErr), []);
-  const steps = ['Welcome', 'Talking', 'What I can do', 'Your screen', 'Your voice', 'Ready'];
+  const ar = pcIsArabic();
+  const steps = ar
+    ? ['أهلاً', 'الكلام', 'أعمل إيه', 'شاشتك', 'صوتك', 'خلاص']
+    : ['Welcome', 'Talking', 'What I can do', 'Your screen', 'Your voice', 'Ready'];
   const last = step === steps.length - 1;
   // Skipping or finishing without a voiceprint still asks for one (it's what keeps
   // Ultron from obeying its own voice, videos and other people). "Later" on that step closes.
@@ -62,31 +78,47 @@ export function UltronTour({ start, onClose }: { start: number; onClose: () => v
         <div className="jv-tour-dots" aria-hidden>
           {steps.map((s, i) => <span key={s} className={i === step ? 'on' : i < step ? 'done' : ''} />)}
         </div>
-        <small className="jv-tour-count">Step {step + 1} of {steps.length} · {steps[step]}</small>
+        <small className="jv-tour-count">{ar ? `خطوة ${step + 1} من ${steps.length}` : `Step ${step + 1} of ${steps.length}`} · {steps[step]}</small>
         {step === 0 && (
           <>
-            <h2>I'm Ultron</h2>
-            <p>Your assistant on this PC. I answer questions, run your PC, read your mail, set reminders and check on your system, all by voice.</p>
-            <p>This quick setup shows you around and learns your voice, so I only take orders from you. It takes about a minute.</p>
+            <h2>{ar ? 'أنا عتريس' : "I'm Ultron"}</h2>
+            <p>{ar
+              ? 'مساعدك على الكمبيوتر ده. برد على أسئلتك، بشغّل الكمبيوتر، بقرا إيميلاتك، بظبط تذكيرات، وبتابع حالة الجهاز، وكله بالصوت.'
+              : 'Your assistant on this PC. I answer questions, run your PC, read your mail, set reminders and check on your system, all by voice.'}</p>
+            <p>{ar
+              ? 'الإعداد السريع ده هيفرّجك على كل حاجة ويتعلم صوتك، عشان آخد أوامر منك انت بس. بياخد دقيقة تقريبًا.'
+              : 'This quick setup shows you around and learns your voice, so I only take orders from you. It takes about a minute.'}</p>
           </>
         )}
         {step === 1 && (
           <>
-            <h2>Talking to me</h2>
+            <h2>{ar ? 'إزاي تكلمني' : 'Talking to me'}</h2>
             <ul>
-              <li>Start with <b>“Ultron”</b>, then ask. For a minute after I answer, just keep talking.</li>
-              <li>Press <kbd>Space</kbd>, click the orb, or toggle <b>Hands-free</b> to listen without pressing a button.</li>
-              <li>Talk over me, or say <b>“stop”</b>, to cut me off.</li>
-              <li>Prefer typing? Use the box at the bottom.</li>
-              <li>Anything that sends, deletes, pays or posts waits for your <b>“yes”</b>.</li>
+              {ar ? (
+                <>
+                  <li>ابدأ بـ <b>«يا عتريس»</b> وبعدين اسأل. ودقيقة بعد ما أرد، كمل كلامك عادي.</li>
+                  <li>دوس <kbd>Space</kbd>، أو دوس على الكورة، أو شغّل <b>من غير إيدين</b> عشان أسمع من غير ما تدوس زرار.</li>
+                  <li>اتكلم وأنا بتكلم، أو قول <b>«بس»</b>، عشان أسكت.</li>
+                  <li>بتحب تكتب؟ استخدم الصندوق اللي تحت.</li>
+                  <li>أي حاجة بتبعت أو بتمسح أو بتدفع أو بتنشر بتستنى <b>«أيوه»</b> منك.</li>
+                </>
+              ) : (
+                <>
+                  <li>Start with <b>“Ultron”</b>, then ask. For a minute after I answer, just keep talking.</li>
+                  <li>Press <kbd>Space</kbd>, click the orb, or toggle <b>Hands-free</b> to listen without pressing a button.</li>
+                  <li>Talk over me, or say <b>“stop”</b>, to cut me off.</li>
+                  <li>Prefer typing? Use the box at the bottom.</li>
+                  <li>Anything that sends, deletes, pays or posts waits for your <b>“yes”</b>.</li>
+                </>
+              )}
             </ul>
           </>
         )}
         {step === 2 && (
           <>
-            <h2>What I can do</h2>
+            <h2>{ar ? 'أقدر أعمل إيه' : 'What I can do'}</h2>
             <dl className="jv-skills">
-              {SKILLS.map(([name, what, ex]) => (
+              {(ar ? SKILLS_AR : SKILLS).map(([name, what, ex]) => (
                 <div key={name}>
                   <dt>{name}</dt>
                   <dd>{what}<small>{ex}</small></dd>
@@ -97,34 +129,57 @@ export function UltronTour({ start, onClose }: { start: number; onClose: () => v
         )}
         {step === 3 && (
           <>
-            <h2>Your screen</h2>
+            <h2>{ar ? 'شاشتك' : 'Your screen'}</h2>
             <ul>
-              <li><b>Left:</b> the transcript of what we said.</li>
-              <li><b>Right:</b> System (CPU, memory, graphics, brain speed), Now (what I'm doing) and Self test.</li>
-              <li>Click a card's title to fold it away.</li>
-              <li><b>Top right:</b> everything I did, and Settings. Settings can reset your voice and replay this tour.</li>
+              {ar ? (
+                <>
+                  <li><b>شمال:</b> كل الكلام اللي بينا.</li>
+                  <li><b>يمين:</b> الجهاز (المعالج، الذاكرة، كارت الشاشة، سرعة المخ)، دلوقتي (أنا بعمل إيه)، والاختبار الذاتي.</li>
+                  <li>دوس على عنوان أي كارت عشان تطويه.</li>
+                  <li><b>فوق على اليمين:</b> كل اللي عملته، والإعدادات. من الإعدادات تقدر تمسح صوتك وتشغّل الجولة دي تاني.</li>
+                </>
+              ) : (
+                <>
+                  <li><b>Left:</b> the transcript of what we said.</li>
+                  <li><b>Right:</b> System (CPU, memory, graphics, brain speed), Now (what I'm doing) and Self test.</li>
+                  <li>Click a card's title to fold it away.</li>
+                  <li><b>Top right:</b> everything I did, and Settings. Settings can reset your voice and replay this tour.</li>
+                </>
+              )}
             </ul>
           </>
         )}
         {step === VOICE && <VoiceSetup voice={voice} setVoice={setVoice} loadErr={voiceErr} />}
         {last && (
           <>
-            <h2>You're set</h2>
-            <p>Try saying:</p>
+            <h2>{ar ? 'كل حاجة جاهزة' : "You're set"}</h2>
+            <p>{ar ? 'جرّب تقول:' : 'Try saying:'}</p>
             <ul>
-              <li>“Ultron, what's the weather?”</li>
-              <li>“Ultron, system check please.”</li>
-              <li>“Ultron, remind me in ten minutes to stretch.”</li>
+              {ar ? (
+                <>
+                  <li>«يا عتريس، الجو عامل إيه؟»</li>
+                  <li>«يا عتريس، اعمل فحص للنظام»</li>
+                  <li>«يا عتريس، فكرني بعد عشر دقايق أتمدد»</li>
+                </>
+              ) : (
+                <>
+                  <li>“Ultron, what's the weather?”</li>
+                  <li>“Ultron, system check please.”</li>
+                  <li>“Ultron, remind me in ten minutes to stretch.”</li>
+                </>
+              )}
             </ul>
-            <p>Press <kbd>Space</kbd> or turn on <b>Hands-free</b> below the orb to start listening.</p>
+            <p>{ar
+              ? <>دوس <kbd>Space</kbd> أو شغّل <b>من غير إيدين</b> تحت الكورة عشان أبدأ أسمع.</>
+              : <>Press <kbd>Space</kbd> or turn on <b>Hands-free</b> below the orb to start listening.</>}</p>
           </>
         )}
         <footer className="jv-tour-foot">
-          {!last && <button className="jv-reset" onClick={step === VOICE ? onClose : close}>{step === VOICE ? 'Later' : 'Skip setup'}</button>}
+          {!last && <button className="jv-reset" onClick={step === VOICE ? onClose : close}>{step === VOICE ? (ar ? 'بعدين' : 'Later') : (ar ? 'عدّي الإعداد' : 'Skip setup')}</button>}
           <span />
-          {step > 0 && <button className="jv-reset" onClick={() => setStep(step - 1)}>Back</button>}
+          {step > 0 && <button className="jv-reset" onClick={() => setStep(step - 1)}>{ar ? 'رجوع' : 'Back'}</button>}
           <button className="jv-reset jv-go" onClick={() => (last ? close() : setStep(step + 1))} autoFocus>
-            {last ? 'Finish' : 'Next'}
+            {last ? (ar ? 'خلاص' : 'Finish') : (ar ? 'التالي' : 'Next')}
           </button>
         </footer>
       </section>
@@ -140,12 +195,15 @@ export function VoiceLines({
   lines: string[]; loadErr: string; clips: (Clip | null)[]; rec: number | null;
   secs: number; onRecord: (i: number) => void;
 }) {
+  const ar = pcIsArabic();
   if (!lines.length) {
     return (
       <p className="jv-voice-wait" role="status">
         {loadErr
-          ? `I can't reach my server yet (${loadErr}), so the sentences aren't here. Trying again every 2 seconds.`
-          : 'Fetching the sentences to read…'}
+          ? (ar
+            ? `لسه مش قادر أوصل للسيرفر (${loadErr})، فالجمَل مش موجودة. بحاول كل ثانيتين.`
+            : `I can't reach my server yet (${loadErr}), so the sentences aren't here. Trying again every 2 seconds.`)
+          : (ar ? 'بجيب الجمل اللي هتقراها…' : 'Fetching the sentences to read…')}
       </p>
     );
   }
@@ -159,11 +217,13 @@ export function VoiceLines({
             className="jv-icon"
             onClick={() => onRecord(i)}
             disabled={rec !== null && rec !== i}
-            aria-label={rec === i ? 'Stop recording' : clips[i] ? 'Record again' : 'Record'}
+            aria-label={rec === i
+              ? (ar ? 'وقّف التسجيل' : 'Stop recording')
+              : clips[i] ? (ar ? 'سجّل تاني' : 'Record again') : (ar ? 'سجّل' : 'Record')}
           >
             {rec === i ? <Square size={16} /> : clips[i] ? <Check size={16} /> : <Mic size={16} />}
           </button>
-          {rec === i && <small className="jv-voice-rec">● Recording {secs.toFixed(1)} s · click to stop</small>}
+          {rec === i && <small className="jv-voice-rec">{ar ? `● بتسجل ${secs.toFixed(1)} ثانية · دوس عشان توقف` : `● Recording ${secs.toFixed(1)} s · click to stop`}</small>}
         </li>
       ))}
     </ol>
@@ -171,6 +231,7 @@ export function VoiceLines({
 }
 
 function VoiceSetup({ voice, setVoice, loadErr }: { voice: Voice; setVoice: (v: Voice) => void; loadErr: string }) {
+  const ar = pcIsArabic();
   const lines = voice?.lines ?? [];
   const enrolled = !!voice?.enrolled;
   const setEnrolled = (e: boolean) => setVoice({ lines, enrolled: e });
@@ -199,7 +260,9 @@ function VoiceSetup({ voice, setVoice, loadErr }: { voice: Voice; setVoice: (v: 
         const s = (performance.now() - t0) / 1000;
         recRef.current = null;
         setRec(null);
-        if (s < 1.5) return setStatus('That was too short. Press record, read the whole sentence, then stop.');
+        if (s < 1.5) return setStatus(ar
+          ? 'ده كان قصير أوي. دوس سجّل، اقرا الجملة كلها، وبعدين وقّف.'
+          : 'That was too short. Press record, read the whole sentence, then stop.');
         setClips((c) => c.map((x, j) => (j === i ? { blob: new Blob(parts, { type: r.mimeType }), secs: s } : x)));
       };
       r.start();
@@ -212,40 +275,42 @@ function VoiceSetup({ voice, setVoice, loadErr }: { voice: Voice; setVoice: (v: 
       setSecs(0);
       setRec(i);
     } catch (e) {
-      setStatus(`Microphone unavailable: ${(e as Error).message}`);
+      setStatus(ar ? `المايك مش شغال: ${(e as Error).message}` : `Microphone unavailable: ${(e as Error).message}`);
     }
   };
 
   const save = async () => {
     const form = new FormData();
     clips.forEach((c, i) => c && form.append(`clip${i}`, c.blob, `clip${i}.webm`));
-    setStatus('Learning your voice…');
+    setStatus(ar ? 'بتعلم صوتك…' : 'Learning your voice…');
     try {
       const r = await fetch('/v1/ultron/voice', { method: 'POST', headers: authHeaders(), body: form });
       const d = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(d.detail || `error ${r.status}`);
       setEnrolled(true);
       setClips([null, null, null]);
-      setStatus('Done. From now on I only take orders from your voice.');
+      setStatus(ar ? 'خلص. من دلوقتي هاخد أوامر من صوتك انت بس.' : 'Done. From now on I only take orders from your voice.');
     } catch (e) {
-      setStatus(`Couldn't save it: ${(e as Error).message}`);
+      setStatus(ar ? `مقدرتش أحفظه: ${(e as Error).message}` : `Couldn't save it: ${(e as Error).message}`);
     }
   };
 
   const forget = async () => {
     await fetch('/v1/ultron/voice', { method: 'DELETE', headers: authHeaders() }).catch(() => undefined);
     setEnrolled(false);
-    setStatus('Forgotten. I answer any voice until you record again.');
+    setStatus(ar ? 'نسيته. هرد على أي صوت لحد ما تسجل تاني.' : 'Forgotten. I answer any voice until you record again.');
   };
 
   const next = clips.findIndex((c) => !c);
   return (
     <>
-      <h2>Your voice</h2>
+      <h2>{ar ? 'صوتك' : 'Your voice'}</h2>
       <p>
         {enrolled
-          ? 'I already know your voice. Record again to replace it.'
-          : 'Read each sentence out loud in your normal voice. I use them to tell you apart from my own voice, videos and other people.'}
+          ? (ar ? 'أنا عارف صوتك خلاص. سجّل تاني عشان تغيّره.' : 'I already know your voice. Record again to replace it.')
+          : (ar
+            ? 'اقرا كل جملة بصوتك العادي. بستخدمهم عشان أفرّق بينك وبين صوتي والفيديوهات والناس التانية.'
+            : 'Read each sentence out loud in your normal voice. I use them to tell you apart from my own voice, videos and other people.')}
       </p>
       <VoiceLines
         lines={lines}
@@ -261,9 +326,9 @@ function VoiceSetup({ voice, setVoice, loadErr }: { voice: Voice; setVoice: (v: 
           onClick={() => void save()}
           disabled={!lines.length || next !== -1 || rec !== null}
         >
-          Save as my voice
+          {ar ? 'احفظه كصوتي' : 'Save as my voice'}
         </button>
-        {enrolled && <button className="jv-reset" onClick={() => void forget()}>Reset my voice</button>}
+        {enrolled && <button className="jv-reset" onClick={() => void forget()}>{ar ? 'امسح صوتي' : 'Reset my voice'}</button>}
       </div>
       <p className="jv-voice-status" role="status">
         {status}
