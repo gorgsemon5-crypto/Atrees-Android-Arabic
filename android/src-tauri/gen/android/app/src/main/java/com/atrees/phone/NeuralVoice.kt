@@ -35,9 +35,15 @@ object NeuralVoice {
     private const val AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 " +
         "(KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36 Edg/130.0.0.0"
 
+    /** After a failure the phone's own voice speaks for ten minutes instead of making him wait again. */
+    @Volatile
+    private var offlineUntil = 0L
+
+    fun available(): Boolean = System.currentTimeMillis() >= offlineUntil
+
     private val client = OkHttpClient.Builder()
-        .connectTimeout(10, TimeUnit.SECONDS)
-        .readTimeout(30, TimeUnit.SECONDS)
+        .connectTimeout(6, TimeUnit.SECONDS)
+        .readTimeout(15, TimeUnit.SECONDS)
         .build()
 
     /** A spoken sentence as an mp3 on disk, cached by voice and text so a repeat costs nothing. */
@@ -115,7 +121,7 @@ object NeuralVoice {
 
         val socket = client.newWebSocket(request, listener)
         return try {
-            if (!done.await(20, TimeUnit.SECONDS) || failed.get()) null else chunks.toByteArray()
+            if (!done.await(8, TimeUnit.SECONDS) || failed.get()) { offlineUntil = System.currentTimeMillis() + 10 * 60_000; null } else chunks.toByteArray()
         } catch (e: InterruptedException) {
             null
         } finally {

@@ -298,7 +298,8 @@ class VoicePlugin(private val activity: Activity) : Plugin(activity) {
         // the Egyptian neural voice speaks instead; if anything about it fails, the phone's
         // own voice says the same sentence rather than leaving silence.
         // Long answers stay on the phone's voice: fetching them would make him wait.
-        if (args.neural && args.lang.startsWith("ar", ignoreCase = true) && args.text.length <= 400 && online()) {
+        if (args.neural && args.lang.startsWith("ar", ignoreCase = true) && args.text.length <= 400 &&
+            online() && NeuralVoice.available()) {
             work.execute {
                 val voice = if (args.male) NeuralVoice.SHAKIR else NeuralVoice.SALMA
                 val file = NeuralVoice.file(activity, args.text, voice)
