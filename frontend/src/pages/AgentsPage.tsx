@@ -2098,7 +2098,7 @@ function ChannelsTab({ agentId }: { agentId: string }) {
                   <div style={{ fontSize: 12, color: c.chunks > 0 ? 'var(--color-success)' : 'var(--color-warning)' }}>
                     {c.chunks > 0
                       ? `${c.chunks.toLocaleString()} ${unit}`
-                      : 'Connected — no data synced yet'}
+                      : (pcIsArabic() ? 'متوصل، بس لسه مفيش داتا اتزامنت' : 'Connected — no data synced yet')}
                   </div>
                 </div>
                 <button
@@ -2111,7 +2111,7 @@ function ChannelsTab({ agentId }: { agentId: string }) {
                     borderRadius: 4, cursor: 'pointer',
                   }}
                 >
-                  {isReconnecting ? 'Cancel' : 'Reconnect'}
+                  {isReconnecting ? (pcIsArabic() ? 'إلغاء' : 'Cancel') : (pcIsArabic() ? 'إعادة الربط' : 'Reconnect')}
                 </button>
               </div>
               {isReconnecting && meta?.steps && (
@@ -2353,7 +2353,7 @@ function InlineConnectForm({
           borderRadius: 6, fontSize: 12, cursor: 'pointer',
         }}
       >
-        {loading ? 'Connecting...' : 'Connect'}
+        {loading ? (pcIsArabic() ? 'بنوصل…' : 'Connecting...') : (pcIsArabic() ? 'اربط' : 'Connect')}
       </button>
     </div>
   );
@@ -2485,10 +2485,10 @@ function SendBlueWebhookStep({
               opacity: !webhookUrl.trim() || webhookStatus === 'registering' ? 0.5 : 1,
             }}
           >
-            {webhookStatus === 'registering' ? 'Registering...'
-              : webhookStatus === 'done' ? 'Registered!'
+            {webhookStatus === 'registering' ? (pcIsArabic() ? 'بنسجل…' : 'Registering...')
+              : webhookStatus === 'done' ? (pcIsArabic() ? 'اتسجل!' : 'Registered!')
               : webhookStatus === 'error' ? 'Retry'
-              : 'Register Webhook'}
+              : (pcIsArabic() ? 'سجّل الويبهوك' : 'Register Webhook')}
           </button>
         </div>
         {webhookStatus === 'done' && (
@@ -2668,14 +2668,14 @@ function SendBlueWizard({
                 disabled={reconnecting}
                 style={{ ...btnPrimary, fontSize: 10, padding: '3px 10px' }}
               >
-                {reconnecting ? '...' : 'Reconnect'}
+                {reconnecting ? '...' : (pcIsArabic() ? 'إعادة الربط' : 'Reconnect')}
               </button>
             )}
             <span style={{
               background: healthy ? 'color-mix(in srgb, var(--color-success) 22%, transparent)' : 'color-mix(in srgb, var(--color-warning) 18%, var(--color-bg))',
               color: healthy ? 'var(--color-success)' : 'var(--color-warning)',
               padding: '2px 8px', borderRadius: 10, fontSize: 10, fontWeight: 600,
-            }}>{healthy ? 'Active' : 'Disconnected'}</span>
+            }}>{healthy ? (pcIsArabic() ? 'شغال' : 'Active') : (pcIsArabic() ? 'مش متوصل' : 'Disconnected')}</span>
             <button onClick={() => setExpanded(true)} style={btnSecondary}>
               Details
             </button>
@@ -2721,7 +2721,7 @@ function SendBlueWizard({
               disabled={!testNumber.trim() || testSent}
               style={{ ...btnPrimary, opacity: !testNumber.trim() ? 0.5 : 1 }}
             >
-              {testSent ? 'Sent!' : 'Send Test'}
+              {testSent ? (pcIsArabic() ? 'اتبعت!' : 'Sent!') : (pcIsArabic() ? 'ابعت تجربة' : 'Send Test')}
             </button>
           </div>
           {error && <div style={{ color: 'var(--color-error)', fontSize: 11, marginTop: 6 }}>{error}</div>}
@@ -2872,7 +2872,7 @@ function SendBlueWizard({
             disabled={step === 'connecting' || !selectedNumber.trim()}
             style={{ ...btnPrimary, opacity: !selectedNumber.trim() ? 0.5 : 1 }}
           >
-            {step === 'connecting' ? 'Connecting...' : 'Activate Phone Number'}
+            {step === 'connecting' ? (pcIsArabic() ? 'بنوصل…' : 'Connecting...') : (pcIsArabic() ? 'فعّل رقم التليفون' : 'Activate Phone Number')}
           </button>
         </div>
       )}
@@ -3144,7 +3144,7 @@ function MessagingTab({ agentId }: { agentId: string }) {
                     marginTop: 4,
                   }}
                 >
-                  {loading ? 'Connecting...' : 'Connect'}
+                  {loading ? (pcIsArabic() ? 'بنوصل…' : 'Connecting...') : (pcIsArabic() ? 'اربط' : 'Connect')}
                 </button>
               </div>
             )}
