@@ -6,7 +6,7 @@
 import { invoke } from '@tauri-apps/api/core';
 
 export type Output = { done: boolean; text: string; exit?: number };
-export type RunLog = { command: string; at: number; exit?: number };
+export type RunLog = { command: string; heard?: string; at: number; exit?: number };
 
 const phone = () => typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window;
 const KEY = 'atrees-runs';
@@ -61,41 +61,3 @@ export function installLine(missing: string): string {
   const pkg = PACKAGE_OF[missing] ?? missing;
   return `pkg install -y ${pkg}`;
 }
-
-/** The shapes that can destroy something if they are not what he meant. */
-const DESTRUCTIVE: RegExp[] = [
-  /\brm\s+-[a-z]*r[a-z]*f|\brm\s+-[a-z]*f[a-z]*r/i,
-  /^\s*dd\s/i,
-  /\bmkfs\b/i,
-  /\bchmod\s+-R\s+[0-7]{3,4}\s+\/(\s|$)/i,
-  /\|\s*(sudo\s+)?(ba)?sh\b/i,
-  /\bsudo\b/i,
-];
-
-/** Does this command deserve one confirmation even when he typed it himself? */
-export const isDestructive = (command: string): boolean => DESTRUCTIVE.some((r) => r.test(command));
-
-const PENDING = 'atrees-pending';
-
-/** A command that came in by voice waits here until he confirms what was heard. */
-export const setPending = (command: string): void => {
-  try {
-    localStorage.setItem(PENDING, command);
-  } catch {
-    // not remembered, not run
-  }
-};
-export const pendingCommand = (): string => {
-  try {
-    return localStorage.getItem(PENDING) ?? '';
-  } catch {
-    return '';
-  }
-};
-export const clearPending = (): void => {
-  try {
-    localStorage.removeItem(PENDING);
-  } catch {
-    // nothing to clear
-  }
-};

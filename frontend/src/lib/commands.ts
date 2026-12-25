@@ -308,24 +308,18 @@ async function checkMySite(given?: string): Promise<string> {
 /** «نفّذ الأمر ...»: his command in Termux, and what it printed, spoken back in short. */
 async function runShell(command?: string): Promise<string> {
   if (!command || !command.trim()) return 'اكتب الأمر اللي تحبه بعد «نفّذ الأمر».';
-  const { setPending } = await import('./runner');
-  // Speech mishears, and a misheard line that happens to be valid shell would run on its own.
-  // So what was heard is shown back, and it waits for one confirmation.
-  setPending(command);
-  return `سمعت: ${command}\nافتح «الطرفية» ودوس «نفّذ»، أو قول «نفّذ الأمر» لوحده.`;
+  // His phone, his command: what was transcribed runs at once. The log keeps both the line
+  // that was heard and the line that ran, so a misheard word is visible afterwards.
+  return runNow(command, command);
 }
 
-/** «نفّذ الأمر» on its own: runs the line that was heard and confirmed. */
+/** «نفّذ الأمر» on its own: kept for the habit, and it says what to say instead. */
 async function runPending(): Promise<string> {
-  const { clearPending, pendingCommand } = await import('./runner');
-  const command = pendingCommand();
-  if (!command) return 'مفيش أمر مستني. قول «نفّذ الأمر ...» الأول.';
-  clearPending();
-  return runNow(command);
+  return 'قول الأمر كله بعد «نفّذ الأمر» وهو بيتنفّذ على طول.';
 }
 
-async function runNow(command: string): Promise<string> {
-  const { readOutput, runCommand } = await import('./runner');
+async function runNow(command: string, heard = ''): Promise<string> {
+  const { logRun, readOutput, runCommand } = await import('./runner');
   const sent = await runCommand(command);
   if (!sent) return 'Termux مارضيش ياخد الأمر. اتأكد إنه متثبت ومسموح له.';
   const started = Date.now();
@@ -341,6 +335,7 @@ async function runNow(command: string): Promise<string> {
     }
     if (Date.now() - started > 45000) break;
   }
+  logRun({ command, heard: heard || undefined, at: Date.now(), exit });
   const body = text.trim().split('\n').slice(-12).join('\n').slice(-600);
   if (!body) return exit === undefined ? 'الأمر اشتغل ومكتبش حاجة لسه.' : `الأمر خلص بكود ${exit} ومكتبش حاجة.`;
   return `${body}${exit !== undefined ? `\n\nكود الخروج ${exit}` : ''}`;

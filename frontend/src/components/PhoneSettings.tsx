@@ -12,7 +12,7 @@ import { askOrb, hideOrb, orbStatus, orbWanted, showOrb, wantOrb, type OrbStatus
 import { ALLOW_LINE, STORAGE_LINE, TEST_LINE, openTermux, openTermuxSettings, runInTermux, termuxStatus, type TermuxStatus } from '../lib/termux';
 import { checkSite, mySite, setMySite, type SiteReport } from '../lib/sitecheck';
 import { TOOLS, addTarget, removeTarget, runTool, securityList, type LogEntry } from '../lib/security';
-import { clearPending, installLine, installPackages, isDestructive, logRun, pendingCommand, readLog, readOutput, runCommand } from '../lib/runner';
+import { installLine, installPackages, logRun, readLog, readOutput, runCommand } from '../lib/runner';
 
 /**
  * Settings on the phone, laid out like Android's own: a short menu with the current value under
@@ -744,8 +744,6 @@ function Runner({ arabic }: { arabic: boolean }) {
   const [busy, setBusy] = useState(false);
   const [missing, setMissing] = useState('');
   const [log, setLog] = useState(() => readLog());
-  const [heard, setHeard] = useState(() => pendingCommand());
-  const [confirm, setConfirm] = useState(false);
   const monitor = /aircrack|airmon|airodump|aireplay|wireshark|tcpdump.*mon/i.test(cmd);
   const run = async (text = cmd) => {
     if (!text.trim() || busy) return;
@@ -797,19 +795,9 @@ function Runner({ arabic }: { arabic: boolean }) {
           onChange={(e) => setCmd(e.target.value)}
           style={{ width: '100%', fontFamily: 'monospace', fontSize: 13 }}
         />
-        {confirm ? (
-          <Row name={L('This one can destroy something - tap to confirm', 'الأمر ده ممكن يمسح حاجة - دوس تأكيد')} now={cmd} onClick={() => { setConfirm(false); void run(); }} />
-        ) : (
-          <Row name={busy ? L('Running…', 'بيشتغل…') : L('Run it', 'شغّله')} now={L('It runs once, as typed. Nothing else follows it.', 'بيشتغل مرة واحدة زي ما كتبته. مفيش حاجة بتتبعها.')} onClick={() => { if (isDestructive(cmd)) setConfirm(true); else void run(); }} />
-        )}
+        <Row name={busy ? L('Running…', 'بيشتغل…') : L('Run it', 'شغّله')} now={L('It runs once, as typed. Nothing else follows it.', 'بيشتغل مرة واحدة زي ما كتبته. مفيش حاجة بتتبعها.')} onClick={() => void run()} />
+
       </Card>
-      {heard && (
-        <Card>
-          <Fact name={L('Heard by voice, not run yet', 'اتسمع بالصوت، ولسه مشتغلش')} now={heard} />
-          <Row name={L('Run what was heard', 'نفّذ اللي اتسمع')} now={L('One tap. Nothing runs before it.', 'دوسة واحدة. مفيش حاجة بتشتغل قبلها.')} onClick={() => { setHeard(''); clearPending(); void run(heard); }} />
-          <Row name={L('No, forget it', 'لأ، بلاش')} now={L('Clears the heard command', 'بيمسح الأمر اللي اتسمع')} onClick={() => { setHeard(''); clearPending(); }} />
-        </Card>
-      )}
       {monitor && (
         <p className="jv-hint">{L(
           'Monitor mode does not work on an Android phone without root: the Wi-Fi chip cannot be switched into it, so aircrack and handshake capture will see no network. The tool will say so itself - the output below is its real answer.',
@@ -834,9 +822,16 @@ function Runner({ arabic }: { arabic: boolean }) {
       )}
       {log.length > 0 && (
         <Card>
-          {log.slice(-6).reverse().map((e) => (
-            <Fact key={`${e.at}-${e.command}`} name={e.command.slice(0, 60)} now={e.exit === undefined ? new Date(e.at).toLocaleString(arabic ? 'ar-EG' : 'en-GB') : `exit ${e.exit}`} />
-          ))}
+          <div style={{ maxHeight: 320, overflow: 'auto' }}>
+            {log.slice(-30).reverse().map((e) => (
+              <div key={`${e.at}-${e.command}`} className="ps-row">
+                <span style={{ minWidth: 0 }}>
+                  <b dir="ltr" style={{ display: 'block', whiteSpace: 'pre-wrap', wordBreak: 'break-all' }}>{e.command}</b>
+                  <small>{new Date(e.at).toLocaleString(arabic ? 'ar-EG' : 'en-GB')}{e.exit === undefined ? '' : ` · exit ${e.exit}`}</small>
+                </span>
+              </div>
+            ))}
+          </div>
         </Card>
       )}
       <p className="jv-hint">{L(
