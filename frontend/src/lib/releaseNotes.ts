@@ -15,6 +15,7 @@ export const NOTES: Notes[] = [
     items: [
       ['الكورة بقت خلايا عصبية زي اللي جوه التطبيق', 'The orb that floats over your other apps is now the app\'s own neural orb, drawn on the phone: the red dust cloud, the web of neurons firing, the same colours and the same motion. It breathes when idle, swells with your voice while you talk, folds into sheets while it thinks, and moves with every reply.'],
       ['Termux: شغل حقيقي على الموبايل', 'A new screen walks you through it in two steps: install Termux from F-Droid, paste one line that lets Atrees hand it commands, then try it. Without root this is the honest ceiling - Termux runs the command, Atrees only asks.'],
+      ['أدوات أمان على دوميناتك', 'nmap وnikto وnuclei وffuf وsqlmap وشهادة https والهيدرز - تشتغل من Termux على الدومينات اللي تضيفها بنفسك وتقول إنها ملكك. مفيش أداة بتلمس أي حاجة تانية، وكل أمر بيتسجل.'],
       ['افحص موقعي', 'Give it your site\'s address and it reads it the way a visitor\'s phone meets it: does it open, is it on https, how fast, does it have a title, does it fit a phone screen, are the images described, and are its own pages answering. It answers with what needs work, in your dialect.'],
     ],
     itemsAr: [

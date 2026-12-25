@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { ArrowLeft, AudioLines, ChevronRight, CircleDot, CircleHelp, ExternalLink, Heart, KeyRound, MessageSquareText, Monitor, Palette, Terminal, Globe, type LucideIcon } from 'lucide-react';
+import { ArrowLeft, AudioLines, ChevronRight, CircleDot, CircleHelp, ExternalLink, Heart, KeyRound, MessageSquareText, Monitor, Palette, Terminal, Globe, ShieldCheck, type LucideIcon } from 'lucide-react';
 import { cloudNames, errorText, openKeyPage } from '../lib/brain';
 import type { PhoneLink } from '../lib/phone';
 import { NOTES, type Notes } from '../lib/releaseNotes';
@@ -11,12 +11,13 @@ import { UpdateRow, type UpdateState } from './PhoneUpdate';
 import { askOrb, hideOrb, orbStatus, orbWanted, showOrb, wantOrb, type OrbStatus } from '../lib/orb';
 import { ALLOW_LINE, TEST_LINE, openTermux, runInTermux, termuxStatus, type TermuxStatus } from '../lib/termux';
 import { checkSite, mySite, setMySite, type SiteReport } from '../lib/sitecheck';
+import { TOOLS, addTarget, removeTarget, runTool, securityList, type LogEntry } from '../lib/security';
 
 /**
  * Settings on the phone, laid out like Android's own: a short menu with the current value under
  * each name, every topic on its own page, and "About and help" last. The PC keeps its drawer.
  */
-export type SettingsPage = 'menu' | 'ai' | 'gemma' | 'other' | 'pc' | 'voice' | 'talk' | 'look' | 'orb' | 'termux' | 'site' | 'support' | 'about' | 'help' | 'notes';
+export type SettingsPage = 'menu' | 'ai' | 'gemma' | 'other' | 'pc' | 'voice' | 'talk' | 'look' | 'orb' | 'termux' | 'site' | 'security' | 'support' | 'about' | 'help' | 'notes';
 const PARENT: Partial<Record<SettingsPage, SettingsPage>> = { gemma: 'ai', other: 'ai', help: 'about', notes: 'about' };
 /** Where "back" goes; null closes Settings. */
 export const pageBefore = (page: SettingsPage): SettingsPage | null => (page === 'menu' ? null : PARENT[page] ?? 'menu');
@@ -33,6 +34,7 @@ const TITLES: Record<SettingsPage, string> = {
   orb: 'The floating orb',
   termux: 'Termux: real work on the phone',
   site: 'My site',
+  security: 'Security tools',
   support: 'Support Atrees',
   about: 'About and help',
   help: 'What you can say',
@@ -50,6 +52,7 @@ const TITLES_AR: Record<SettingsPage, string> = {
   orb: 'الكورة العائمة',
   termux: 'Termux: شغل حقيقي على الموبايل',
   site: 'موقعي',
+  security: 'أدوات الأمان',
   support: 'ادعم عتريس',
   about: 'عن التطبيق والمساعدة',
   help: 'تقدر تقول إيه',
@@ -158,6 +161,7 @@ export function PhoneSettings(p: Props) {
               <Row icon={CircleDot} name={L('The floating orb', 'الكورة العائمة')} now={orbWanted() ? L('Over your other apps', 'فوق تطبيقاتك') : L('Off', 'مقفولة')} onClick={() => go('orb')} />
               <Row icon={Terminal} name={L('Termux', 'Termux')} now={L('Real work on the phone', 'شغل حقيقي على الموبايل')} onClick={() => go('termux')} />
               <Row icon={Globe} name={L('My site', 'موقعي')} now={mySite() || L('Add the address', 'ضيف العنوان')} onClick={() => go('site')} />
+              <Row icon={ShieldCheck} name={L('Security tools', 'أدوات الأمان')} now={L('Only the domains you add as yours', 'بس الدومينات اللي تضيفها كملكك')} onClick={() => go('security')} />
             </Card>
             <Card>
               <Row icon={Heart} name={L('Support Atrees', 'ادعم عتريس')} now={p.supporter ? L(`Thank you, ${p.supporter.who}`, `شكرًا يا ${p.supporter.who}`) : L('Atrees is free. Help keep it going', 'عتريس مجاني. ساعدنا يكمل')} onClick={() => go('support')} />
@@ -289,6 +293,7 @@ export function PhoneSettings(p: Props) {
         {page === 'orb' && <OrbSettings arabic={ar} />}
         {page === 'termux' && <TermuxSetup arabic={ar} />}
         {page === 'site' && <SiteCheck arabic={ar} />}
+        {page === 'security' && <SecurityTools arabic={ar} />}
         {page === 'support' && <Support supporter={p.supporter} onKey={p.onKey} onSupport={p.onSupport} arabic={ar} />}
 
         {page === 'about' && (
@@ -626,5 +631,89 @@ function Fact({ name, now }: { name: string; now: string }) {
     <div className="ps-row">
       <span><b>{name}</b><small>{now}</small></span>
     </div>
+  );
+}
+
+/**
+ * The offensive tools, hard-scoped to domains he declares his own. The gate is in the app, not
+ * on this screen: nothing runs against a host that is not on his list, and every run is logged.
+ */
+function SecurityTools({ arabic }: { arabic: boolean }) {
+  const L = (en: string, arabicText: string) => (arabic ? arabicText : en);
+  const [host, setHost] = useState('');
+  const [owned, setOwned] = useState(false);
+  const [targets, setTargets] = useState<string[]>([]);
+  const [log, setLog] = useState<LogEntry[]>([]);
+  const [picked, setPicked] = useState('');
+  const [note, setNote] = useState('');
+  const refresh = async () => {
+    const r = await securityList();
+    setTargets(r.targets);
+    setLog(r.log);
+    setPicked((p) => p || r.targets[0] || '');
+  };
+  useEffect(() => {
+    void refresh();
+  }, []);
+  const add = async () => {
+    const ok = await addTarget(host, owned);
+    setNote(ok ? L('Added. It is on your list now.', 'اتضاف. بقى في لستتك.') : L('Add the domain and tick that it is yours.', 'اكتب الدومين وعلّم إنه ملكك.'));
+    if (ok) setHost('');
+    setOwned(false);
+    await refresh();
+  };
+  return (
+    <>
+      <Card>
+        <label className="ps-row">
+          <span><b>{L('A domain that is yours', 'دومين ملكك')}</b><small>{L('example.com - the domain only, no path', 'example.com - الدومين بس، من غير مسار')}</small></span>
+          <input type="text" dir="ltr" value={host} placeholder="example.com" onChange={(e) => setHost(e.target.value)} />
+        </label>
+        <label className="ps-row">
+          <span><b>{L('It is my domain and I am responsible for it', 'الدومين ده ملكي وأنا مسؤول عنه')}</b><small>{L('Without this the tools refuse to touch it', 'من غير ده الأدوات مش هتلمسه')}</small></span>
+          <input type="checkbox" checked={owned} onChange={(e) => setOwned(e.target.checked)} />
+        </label>
+        <Row name={L('Add it', 'ضيفه')} now={L('Nothing runs before you add a domain', 'مفيش حاجة بتشتغل قبل ما تضيف دومين')} onClick={() => void add()} />
+      </Card>
+      {note && <p className="jv-hint">{note}</p>}
+      {targets.length > 0 && (
+        <Card>
+          {targets.map((t) => (
+            <label key={t} className="ps-row">
+              <span><b dir="ltr">{t}</b><small>{L('On your list', 'في لستتك')}</small></span>
+              <input type="radio" name="target" checked={picked === t} onChange={() => setPicked(t)} />
+              <button className="ph-ico" aria-label={L('Remove', 'شيل')} onClick={() => void removeTarget(t).then(refresh)}>×</button>
+            </label>
+          ))}
+        </Card>
+      )}
+      {picked && (
+        <Card>
+          {TOOLS.map((t) => (
+            <Row
+              key={t.id}
+              name={t.name}
+              now={`${t.what} · ${t.needs}`}
+              onClick={async () => {
+                const r = await runTool(t.id, picked);
+                setNote(r.sent ? L('Sent to Termux. The output is in ~/atrees-security.log', 'اتبعت لـ Termux. النتيجة في ~/atrees-security.log') : L('It did not run. Is Termux allowed to take commands?', 'مشتغلتش. Termux مسموح له ياخد أوامر؟'));
+                await refresh();
+              }}
+            />
+          ))}
+        </Card>
+      )}
+      {log.length > 0 && (
+        <Card>
+          {log.slice(-8).reverse().map((e) => (
+            <Fact key={`${e.at}-${e.tool}`} name={`${e.tool} · ${e.host}`} now={new Date(e.at).toLocaleString(arabic ? 'ar-EG' : 'en-GB')} />
+          ))}
+        </Card>
+      )}
+      <p className="jv-hint">{L(
+        'These tools run from Termux on the phone and only against the domains on this list. Nothing here points anywhere else, and the list is what the app checks before any command is built.',
+        'الأدوات دي بتشتغل من Termux على الموبايل، وبس على الدومينات اللي في اللستة دي. مفيش حاجة هنا بتتوجه لمكان تاني، واللستة هي اللي التطبيق بيتأكد منها قبل ما يبني أي أمر.',
+      )}</p>
+    </>
   );
 }
