@@ -119,6 +119,16 @@ function normalizeArabicBody(input: string): string {
   // Speech arrives with vowels and a tatweel on long words, and with the wake word spelled the way it sounded.
   let s = input.replace(/[\u064B-\u0652\u0670\u0640]/g, '').trim().replace(new RegExp(String.raw`^(?:(?:hey|hi|يا)\s+)?(?:${WAKE})[\s,.!،؛]+`, 'iu'), '').replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).replace(/[۰-۹]/g, (d) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)));
   s = s.replace(ON_PHONE_AR, '').replace(/^من فضلك\s*/u, '').trim();
+  // Egyptians glue the pronoun onto the verb and open with politeness: «افتحلي الواي فاي»،
+  // «شغللي الكشاف»، «ممكن تشغل البلوتوث». Strip it here so the tested rules still apply,
+  // instead of every phrasing needing a rule of its own.
+  s = s
+    .replace(/^(?:لو سمحت|لو تكرمت|ممكن|تقدر|ينفع|يا عتريس)\s+/u, '')
+    // «ممكن تشغل»: after the politeness word, the verb still carries its person prefix.
+    .replace(/^(?:ت|ي)(?=شغل|شغّل|افتح|اقفل|قفل|وقف|ورّي|وريني)/u, '')
+    .replace(/^(افتح|شغّل|شغل|اقفل|قفل|وقف|روح|ورّي)\s*لي\s+/u, '$1 ')
+    .replace(/\s+لي\s+/u, ' ')
+    .trim();
   const exact: [RegExp, string][] = [
     [/^(?:افتح|روح على|اذهب إلى) (?:إعدادات|اعدادات) (?:ال)?(?:الواي ?فاي|واي ?فاي|الشبكة)$/u, 'open Wi-Fi settings'],
     [/^(?:افتح|روح على|اذهب إلى) (?:إعدادات|اعدادات) (?:ال)?(?:الصوت|الصوتيات)$/u, 'open sound settings'],
@@ -130,6 +140,14 @@ function normalizeArabicBody(input: string): string {
     [/^(?:افتح|روح على|اذهب إلى) (?:إعدادات|اعدادات) (?:ال)?(?:موقع|الموقع|الموقع الجغرافي|الـ?جي بي اس)$/u, 'open location settings'],
     [/^(?:افتح|روح على|اذهب إلى) (?:إعدادات|اعدادات) (?:ال)?(?:إشعارات|اشعارات|الإشعارات|الاشعارات|التنبيهات)$/u, 'open notifications settings'],
     [/^(?:افتح|روح على|اذهب إلى) (?:إعدادات|اعدادات)(?: الهاتف)?$/u, 'open settings'],
+    // The bare device name, the way he says it: «افتح الواي فاي»، «شغل البلوتوث»، «وريني السطوع».
+    // Android forbids an app from flipping these switches itself, so the honest action is its panel.
+    [/^(?:افتح|شغل|شغّل|وريني|ورّيني|روح على)\s+(?:ال)?(?:واي ?فاي|وايفاي|الشبكة)$/u, 'open Wi-Fi settings'],
+    [/^(?:افتح|شغل|شغّل|وريني|ورّيني|روح على)\s+(?:ال)?بلوتوث$/u, 'open bluetooth settings'],
+    [/^(?:افتح|شغل|شغّل|وريني|ورّيني|روح على)\s+(?:ال)?(?:صوت|الصوت|الصوتيات)$/u, 'open sound settings'],
+    [/^(?:افتح|شغل|شغّل|وريني|ورّيني|روح على)\s+(?:ال)?(?:شاشة|الشاشة|العرض|السطوع)$/u, 'open display settings'],
+    [/^(?:افتح|شغل|شغّل|وريني|ورّيني|روح على)\s+(?:ال)?(?:بطارية|البطارية)$/u, 'open battery settings'],
+    [/^(?:افتح|شغل|شغّل|وريني|ورّيني|روح على)\s+(?:ال)?(?:تطبيقات|التطبيقات|البرامج)$/u, 'open apps settings'],
     [/^(?:شغل|شغّل|افتح) (?:الكشاف|الفلاش|الفلاش لايت)$/u, 'turn on the flashlight'],
     [/^(?:اقفل|اطفئ|اطفي|طفي) (?:الكشاف|الفلاش|الفلاش لايت)$/u, 'turn off the flashlight'],
     [/^(?:ارفع|علي) الصوت$/u, 'turn the volume up'],

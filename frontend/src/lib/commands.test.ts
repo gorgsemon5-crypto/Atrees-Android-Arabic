@@ -12,6 +12,15 @@ it.each([
   ['hey Ultron, can you open the camera app please', { action: 'open', text: 'camera' }],
   ['Atrees, open WhatsApp', { action: 'open', text: 'WhatsApp' }],
   ['يا عتريس شغل الكشاف', { action: 'torch', number: 1 }],
+  // The way he actually says it: the pronoun glued to the verb, politeness in front, the
+  // device named on its own. These used to fall through to the model, which then asked him
+  // to repeat instead of doing it.
+  ['افتحلي الواي فاي', { action: 'settings', text: 'wifi' }],
+  ['شغللي الكشاف', { action: 'torch', number: 1 }],
+  ['ممكن تشغل البلوتوث', { action: 'settings', text: 'bluetooth' }],
+  ['وريني السطوع', { action: 'settings', text: 'display' }],
+  ['يا عتريس افتحلي الصوت', { action: 'settings', text: 'sound' }],
+  ['لو سمحت افتح البطارية', { action: 'settings', text: 'battery' }],
   ['عتريس افتح إعدادات الواي فاي', { action: 'settings', text: 'wifi' }],
   ['open माय जियो', { action: 'open', text: 'माय जियो' }],
   ['open settings', { action: 'settings', text: 'main' }],
