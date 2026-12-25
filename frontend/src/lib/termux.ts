@@ -34,5 +34,12 @@ export const runInTermux = (command: string, args: string[] = [], workdir = ''):
 export const ALLOW_LINE =
   'mkdir -p ~/.termux && echo "allow-external-apps=true" >> ~/.termux/termux.properties && termux-reload-settings';
 
+/** Lets Termux write where the app can read the output of a command. */
+export const STORAGE_LINE = 'termux-setup-storage';
+
+/** Android's own page for Termux, where All Files access lives. */
+export const openTermuxSettings = (): Promise<boolean> =>
+  phone() ? invoke<{ opened: boolean }>('plugin:atreestermux|settings').then((r) => r.opened, () => false) : Promise.resolve(false);
+
 /** A first command that proves the bridge works and shows him what came back. */
 export const TEST_LINE = 'echo "عتريس وصل" > ~/atrees-check.txt && cat ~/atrees-check.txt';

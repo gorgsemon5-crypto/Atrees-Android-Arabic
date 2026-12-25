@@ -9,7 +9,7 @@ import { OtherAi, PhoneLinkSettings } from './PhoneLink';
 import { GemmaStep, KeyStep, SETUP_CSS, useGemma } from './PhoneSetup';
 import { UpdateRow, type UpdateState } from './PhoneUpdate';
 import { askOrb, hideOrb, orbStatus, orbWanted, showOrb, wantOrb, type OrbStatus } from '../lib/orb';
-import { ALLOW_LINE, TEST_LINE, openTermux, runInTermux, termuxStatus, type TermuxStatus } from '../lib/termux';
+import { ALLOW_LINE, STORAGE_LINE, TEST_LINE, openTermux, openTermuxSettings, runInTermux, termuxStatus, type TermuxStatus } from '../lib/termux';
 import { checkSite, mySite, setMySite, type SiteReport } from '../lib/sitecheck';
 import { TOOLS, addTarget, removeTarget, runTool, securityList, type LogEntry } from '../lib/security';
 import { installLine, installPackages, logRun, readLog, readOutput, runCommand } from '../lib/runner';
@@ -568,8 +568,20 @@ function TermuxSetup({ arabic }: { arabic: boolean }) {
         </div>
         <div className="ps-row">
           <span>
-            <b>{L('2. Come back and try it', '٢. ارجع وجرّب')}</b>
+            <b>{L('2. Let it share a folder', '٢. خليه يشارك فولدر')}</b>
+            <small>{L('Termux asks Android for access to storage. This is how Atrees reads back what your command printed.', 'Termux بيطلب من أندرويد حق الوصول للتخزين. ده اللي بيخلي عتريس يقرا اللي أمرك طبعه.')}</small>
+          </span>
+          <button className="ph-ico" onClick={() => void copy(STORAGE_LINE)} aria-label={L('Copy the line', 'انقل السطر')}>⧉</button>
+        </div>
+        <div className="ps-row">
+          <code style={{ direction: 'ltr', wordBreak: 'break-all', fontSize: 12 }}>{STORAGE_LINE}</code>
+          <button className="ph-ico" onClick={() => void openTermuxSettings()} aria-label={L('Open Termux settings', 'افتح إعدادات Termux')}>⚙</button>
+        </div>
+        <div className="ps-row">
+          <span>
+            <b>{L('3. Come back and try it', '٣. ارجع وجرّب')}</b>
             <small>{L('One command that proves the bridge works. It writes a small file in Termux and reads it back.', 'أمر واحد يثبت إن الطريق شغال. بيكتب ملف صغير في Termux ويقراه.')}</small>
+            <small>{L('If it says the bridge is not allowed, tap the settings button above and turn on All Files access for Termux.', 'لو قال إن الطريق مش مسموح، دوس زرار الإعدادات اللي فوق وفعّل «كل الملفات» لـ Termux.')}</small>
           </span>
           <button className="ph-go" onClick={async () => {
             const ok = await runInTermux('/data/data/com.termux/files/usr/bin/bash', ['-c', TEST_LINE]);

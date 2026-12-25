@@ -77,6 +77,22 @@ class TermuxPlugin(private val activity: android.app.Activity) : Plugin(activity
         invoke.resolve(o)
     }
 
+    /** Android's own page for Termux: where All Files access and the rest live. */
+    @Command
+    fun settings(invoke: Invoke) {
+        val o = JSObject()
+        try {
+            activity.startActivity(
+                Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$TERMUX"))
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            )
+            o.put("opened", true)
+        } catch (_: Exception) {
+            o.put("opened", false)
+        }
+        invoke.resolve(o)
+    }
+
     /** Asks Termux to run one command. Termux decides whether it accepts (allow-external-apps). */
     @Command
     fun run(invoke: Invoke) {
