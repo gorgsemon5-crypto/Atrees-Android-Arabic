@@ -3,7 +3,8 @@ import { describe, expect, it, vi } from 'vitest';
 
 describe('desktop cloud provider settings', () => {
   it('offers Atlas Cloud key storage alongside its provider status', async () => {
-    vi.stubGlobal('localStorage', { getItem: () => null });
+    // English, so the test keeps checking the wording it knows.
+    vi.stubGlobal('localStorage', { getItem: (k: string) => (k === 'atrees.pc.lang' ? 'en' : null) });
     vi.stubGlobal('window', { __TAURI_INTERNALS__: {} });
     const { SettingsPage } = await import('./SettingsPage');
     const html = renderToStaticMarkup(<SettingsPage />);
