@@ -1,5 +1,6 @@
 import { useReducer, useState, type FormEvent } from 'react';
 import { ArrowLeft, Cpu, Download, Loader2, Server, ShieldCheck } from 'lucide-react';
+import { pcIsArabic } from '../lib/pcLanguage';
 import {
   resetInferenceSource,
   stageInferenceSource,
@@ -52,8 +53,13 @@ export async function persistAndStartInferenceSource(
 }
 
 function SetupFrame({ children }: { children: React.ReactNode }) {
+  const ar = pcIsArabic();
   return (
-    <div className="fixed inset-0 flex items-center justify-center" style={{ background: 'var(--color-bg)' }}>
+    <div
+      className="fixed inset-0 flex items-center justify-center"
+      style={{ background: 'var(--color-bg)' }}
+      dir={ar ? 'rtl' : 'ltr'}
+    >
       <div className="w-full max-w-lg px-6">
         <div className="text-center mb-8">
           <div
@@ -63,10 +69,12 @@ function SetupFrame({ children }: { children: React.ReactNode }) {
             <Cpu size={32} />
           </div>
           <h1 className="text-2xl font-bold mb-1" style={{ color: 'var(--color-text)' }}>
-            Choose your inference source
+            {ar ? 'اختار مصدر الذكاء الاصطناعي' : 'Choose your inference source'}
           </h1>
           <p className="text-sm" style={{ color: 'var(--color-text-secondary)' }}>
-            Nothing is installed, started, or downloaded until you confirm a choice.
+            {ar
+              ? 'مفيش حاجة بتتثبت أو بتشتغل أو بتتحمّل قبل ما تأكد اختيارك.'
+              : 'Nothing is installed, started, or downloaded until you confirm a choice.'}
           </p>
         </div>
         <div
@@ -97,10 +105,12 @@ export function InferenceSourceChooser({
           <Cpu size={22} className="shrink-0 mt-0.5" style={{ color: 'var(--color-accent)' }} />
           <span>
             <span className="block text-sm font-semibold" style={{ color: 'var(--color-text)' }}>
-              Local Ollama
+              {pcIsArabic() ? 'Ollama على الجهاز' : 'Local Ollama'}
             </span>
             <span className="block text-xs mt-1" style={{ color: 'var(--color-text-secondary)' }}>
-              Run models on this computer. Requires a separate confirmation before Ollama starts or a model downloads.
+              {pcIsArabic()
+                ? 'بيشغّل الموديلات على الكمبيوتر ده. محتاج تأكيد تاني قبل ما Ollama يشتغل أو ينزّل موديل.'
+                : 'Run models on this computer. Requires a separate confirmation before Ollama starts or a model downloads.'}
             </span>
           </span>
         </button>
@@ -113,10 +123,12 @@ export function InferenceSourceChooser({
           <Server size={22} className="shrink-0 mt-0.5" style={{ color: 'var(--color-accent)' }} />
           <span>
             <span className="block text-sm font-semibold" style={{ color: 'var(--color-text)' }}>
-              OpenAI-compatible server
+              {pcIsArabic() ? 'سيرفر متوافق مع OpenAI' : 'OpenAI-compatible server'}
             </span>
             <span className="block text-xs mt-1" style={{ color: 'var(--color-text-secondary)' }}>
-              Connect to LM Studio, vLLM, SGLang, llama.cpp, MLX, or another compatible endpoint. Ollama stays off.
+              {pcIsArabic()
+                ? 'اتوصل بـ LM Studio أو vLLM أو SGLang أو llama.cpp أو MLX أو أي عنوان متوافق. Ollama هيفضل مقفول.'
+                : 'Connect to LM Studio, vLLM, SGLang, llama.cpp, MLX, or another compatible endpoint. Ollama stays off.'}
             </span>
           </span>
         </button>
@@ -125,7 +137,7 @@ export function InferenceSourceChooser({
   );
 }
 
-function BackButton({ onClick, label = 'Back', disabled = false }: { onClick: () => void; label?: string; disabled?: boolean }) {
+function BackButton({ onClick, label = pcIsArabic() ? 'رجوع' : 'Back', disabled = false }: { onClick: () => void; label?: string; disabled?: boolean }) {
   return (
     <button
       type="button"
@@ -159,7 +171,9 @@ export function InferenceRecoveryButton({
         background: 'var(--color-surface)',
       }}
     >
-      {recovering ? 'Stopping setup...' : 'Change inference source'}
+      {recovering
+        ? (pcIsArabic() ? 'بنوقف الإعداد...' : 'Stopping setup...')
+        : (pcIsArabic() ? 'غيّر مصدر الذكاء الاصطناعي' : 'Change inference source')}
     </button>
   );
 }
@@ -175,6 +189,7 @@ export function OllamaConsent({
   busy?: boolean;
   error?: string;
 }) {
+  const ar = pcIsArabic();
   return (
     <SetupFrame>
       <BackButton onClick={onBack} disabled={busy} />
@@ -182,10 +197,12 @@ export function OllamaConsent({
         <Download size={22} className="shrink-0 mt-0.5" style={{ color: 'var(--color-accent)' }} />
         <div>
           <h2 className="text-base font-semibold mb-1" style={{ color: 'var(--color-text)' }}>
-            Allow local model setup?
+            {ar ? 'تسمح بإعداد موديل على الجهاز؟' : 'Allow local model setup?'}
           </h2>
           <p className="text-sm leading-relaxed" style={{ color: 'var(--color-text-secondary)' }}>
-            Ultron will start Ollama and may download one model selected for this computer. Model downloads can use several gigabytes of disk space and network data.
+            {ar
+              ? 'عتريس هيشغّل Ollama وممكن ينزّل موديل واحد مناسب للجهاز ده. التحميل ممكن ياخد كام جيجا من مساحة الهارد ومن النت.'
+              : 'Ultron will start Ollama and may download one model selected for this computer. Model downloads can use several gigabytes of disk space and network data.'}
           </p>
         </div>
       </div>
@@ -194,7 +211,7 @@ export function OllamaConsent({
         style={{ background: 'var(--color-accent-subtle)', color: 'var(--color-text-secondary)' }}
       >
         <ShieldCheck size={16} className="shrink-0" style={{ color: 'var(--color-accent)' }} />
-        Going back leaves Ollama stopped and does not save this choice.
+        {ar ? 'لو رجعت، Ollama هيفضل مقفول والاختيار ده مش هيتحفظ.' : 'Going back leaves Ollama stopped and does not save this choice.'}
       </div>
       {error && <SetupError message={error} />}
       <button
@@ -205,7 +222,9 @@ export function OllamaConsent({
         style={{ background: 'var(--color-accent)', color: 'white' }}
       >
         {busy && <Loader2 size={16} className="animate-spin" />}
-        {busy ? 'Starting local setup...' : 'Use Ollama and continue'}
+        {busy
+          ? (ar ? 'بنبدأ الإعداد...' : 'Starting local setup...')
+          : (ar ? 'استخدم Ollama وكمّل' : 'Use Ollama and continue')}
       </button>
     </SetupFrame>
   );
@@ -242,6 +261,7 @@ export function CustomEndpointSetup({
   const [model, setModel] = useState('');
   const [engine, setEngine] = useState('lmstudio');
   const [apiKey, setApiKey] = useState('');
+  const ar = pcIsArabic();
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
@@ -262,20 +282,22 @@ export function CustomEndpointSetup({
 
   return (
     <SetupFrame>
-      <BackButton onClick={onCancel} label="Cancel" disabled={busy} />
+      <BackButton onClick={onCancel} label={ar ? 'إلغاء' : 'Cancel'} disabled={busy} />
       <form onSubmit={submit} className="flex flex-col gap-4">
         <div>
           <h2 className="text-base font-semibold mb-1" style={{ color: 'var(--color-text)' }}>
-            Connect your server
+            {ar ? 'اتوصل بسيرفرك' : 'Connect your server'}
           </h2>
           <p className="text-xs" style={{ color: 'var(--color-text-secondary)' }}>
-            Ultron will connect only after you submit this form. Ollama will not start or download models.
+            {ar
+              ? 'عتريس مش هيتوصل غير لما تبعت الفورم ده. Ollama مش هيشتغل ولا ينزّل موديلات.'
+              : 'Ultron will connect only after you submit this form. Ollama will not start or download models.'}
           </p>
         </div>
         <label className="text-xs font-medium" style={{ color: 'var(--color-text-secondary)' }}>
-          Server URL
+          {ar ? 'عنوان السيرفر' : 'Server URL'}
           <input
-            aria-label="Server URL"
+            aria-label={ar ? 'عنوان السيرفر' : 'Server URL'}
             type="url"
             required
             value={host}
@@ -285,9 +307,9 @@ export function CustomEndpointSetup({
           />
         </label>
         <label className="text-xs font-medium" style={{ color: 'var(--color-text-secondary)' }}>
-          Model ID
+          {ar ? 'اسم الموديل' : 'Model ID'}
           <input
-            aria-label="Model ID"
+            aria-label={ar ? 'اسم الموديل' : 'Model ID'}
             type="text"
             required
             value={model}
@@ -298,9 +320,9 @@ export function CustomEndpointSetup({
           />
         </label>
         <label className="text-xs font-medium" style={{ color: 'var(--color-text-secondary)' }}>
-          Server type
+          {ar ? 'نوع السيرفر' : 'Server type'}
           <select
-            aria-label="Server type"
+            aria-label={ar ? 'نوع السيرفر' : 'Server type'}
             value={engine}
             onChange={(event) => setEngine(event.target.value)}
             className="block w-full mt-1.5 px-3 py-2 rounded-lg text-sm outline-none"
@@ -314,9 +336,9 @@ export function CustomEndpointSetup({
           </select>
         </label>
         <label className="text-xs font-medium" style={{ color: 'var(--color-text-secondary)' }}>
-          API key (optional)
+          {ar ? 'مفتاح الـ API (اختياري)' : 'API key (optional)'}
           <input
-            aria-label="API key"
+            aria-label={ar ? 'مفتاح الـ API' : 'API key'}
             type="password"
             value={apiKey}
             onChange={(event) => setApiKey(event.target.value)}
@@ -333,7 +355,7 @@ export function CustomEndpointSetup({
           style={{ background: 'var(--color-accent)', color: 'white' }}
         >
           {busy && <Loader2 size={16} className="animate-spin" />}
-          {busy ? 'Connecting...' : 'Save and connect'}
+          {busy ? (ar ? 'بنتوصل...' : 'Connecting...') : (ar ? 'احفظ واتوصل' : 'Save and connect')}
         </button>
       </form>
     </SetupFrame>

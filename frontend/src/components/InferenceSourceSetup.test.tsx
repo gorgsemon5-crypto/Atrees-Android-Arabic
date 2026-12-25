@@ -1,5 +1,5 @@
 import { renderToStaticMarkup } from 'react-dom/server';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   CustomEndpointSetup,
   InferenceRecoveryButton,
@@ -9,6 +9,23 @@ import {
   persistAndStartInferenceSource,
   type InferenceSourceSubmission,
 } from './InferenceSourceSetup';
+
+// The runner has no localStorage; the PC app reads its language from it.
+if (typeof localStorage === 'undefined') {
+  const mem = new Map<string, string>();
+  Object.defineProperty(globalThis, 'localStorage', {
+    configurable: true,
+    value: {
+      getItem: (k: string) => mem.get(k) ?? null,
+      setItem: (k: string, v: string) => void mem.set(k, v),
+      removeItem: (k: string) => void mem.delete(k),
+    },
+  });
+}
+
+// The PC app reads in Arabic unless asked otherwise, so these tests ask for English
+// first: they check the wording, not the language. One test below asks for Arabic.
+beforeEach(() => localStorage.setItem('atrees.pc.lang', 'en'));
 
 describe('first-run inference source navigation', () => {
   it('requires a second, explicit confirmation before local setup', () => {
@@ -129,5 +146,15 @@ describe('first-run inference source persistence', () => {
       ),
     ).rejects.toThrow('endpoint unavailable');
     expect(calls).toEqual(['persist', 'start', 'rollback']);
+  });
+
+  it('reads in Arabic when nothing asks for English', () => {
+    localStorage.removeItem('atrees.pc.lang');
+    const chooser = renderToStaticMarkup(<InferenceSourceChooser onChoose={vi.fn()} />);
+    expect(chooser).toContain('Ollama على الجهاز');
+    expect(chooser).toContain('اختار مصدر الذكاء الاصطناعي');
+    expect(chooser).toContain('dir="rtl"');
+    const consent = renderToStaticMarkup(<OllamaConsent onBack={vi.fn()} onConfirm={vi.fn()} />);
+    expect(consent).toContain('تسمح بإعداد موديل على الجهاز؟');
   });
 });
