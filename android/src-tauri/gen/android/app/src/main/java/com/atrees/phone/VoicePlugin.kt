@@ -43,6 +43,8 @@ class SpeakArgs {
     var lang: String = "en-US"
     var male: Boolean = true
     var rate: Float = 1f
+    /** The Egyptian neural voice when there is a connection; the phone's own voice otherwise. */
+    var neural: Boolean = true
 }
 
 @InvokeArg
@@ -74,6 +76,9 @@ class VoicePlugin(private val activity: Activity) : Plugin(activity) {
     @Volatile private var using: Voice? = null
     @Volatile private var onlineAgain = 0L // no internet: leave the online voices alone until then
     private val speaking = ConcurrentHashMap<String, Invoke>()
+    private var player: android.media.MediaPlayer? = null
+    /** Fetching a neural sentence must not block the UI thread. */
+    private val work = java.util.concurrent.Executors.newSingleThreadExecutor()
 
     override fun load(webView: WebView) {
         tts = TextToSpeech(activity) { status ->
@@ -289,8 +294,53 @@ class VoicePlugin(private val activity: Activity) : Plugin(activity) {
         }
         val id = UUID.randomUUID().toString()
         speaking[id] = invoke
+        // The phone's Arabic voices are the weak link he hears. Where there is a connection,
+        // the Egyptian neural voice speaks instead; if anything about it fails, the phone's
+        // own voice says the same sentence rather than leaving silence.
+        // Long answers stay on the phone's voice: fetching them would make him wait.
+        if (args.neural && args.lang.startsWith("ar", ignoreCase = true) && args.text.length <= 400 && online()) {
+            work.execute {
+                val voice = if (args.male) NeuralVoice.SHAKIR else NeuralVoice.SALMA
+                val file = NeuralVoice.file(activity, args.text, voice)
+                activity.runOnUiThread {
+                    if (!speaking.containsKey(id)) return@runOnUiThread
+                    if (file != null && play(id, file, args)) return@runOnUiThread
+                    say(id, args)
+                }
+            }
+            return
+        }
         say(id, args)
     }
+
+    /** Plays a synthesized sentence; false when the file will not play. */
+    private fun play(id: String, file: java.io.File, args: SpeakArgs): Boolean = try {
+        player?.release()
+        val p = android.media.MediaPlayer()
+        player = p
+        p.setDataSource(file.absolutePath)
+        p.setVolume(1f, 1f)
+        p.setOnCompletionListener { it.release(); if (player === it) player = null; finish(id) }
+        p.setOnErrorListener { mp, _, _ ->
+            runCatching { mp.release() }
+            if (player === mp) player = null
+            say(id, args) // the phone's own voice instead of silence
+            true
+        }
+        p.prepare()
+        p.start()
+        true
+    } catch (e: Throwable) {
+        runCatching { player?.release() }
+        player = null
+        false
+    }
+
+    private fun online(): Boolean = runCatching {
+        val cm = activity.getSystemService(android.content.Context.CONNECTIVITY_SERVICE) as android.net.ConnectivityManager
+        cm.activeNetwork != null && cm.getNetworkCapabilities(cm.activeNetwork)
+            ?.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET) == true
+    }.getOrDefault(false)
 
     @Command
     fun stop(invoke: Invoke) {
@@ -298,6 +348,8 @@ class VoicePlugin(private val activity: Activity) : Plugin(activity) {
             recognizer?.cancel()
             answer(pending, "") // the page stops waiting too
         }
+        runCatching { player?.stop(); player?.release() }
+        player = null
         tts?.stop()
         speaking.values.forEach { it.resolve() }
         speaking.clear()
