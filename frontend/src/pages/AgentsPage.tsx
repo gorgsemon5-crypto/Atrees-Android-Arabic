@@ -362,6 +362,30 @@ const TOOL_CATEGORY_LABELS: Record<string, string> = {
   communication: 'channels',
   other: 'other',
 };
+const TOOL_CATEGORY_LABELS_AR: Record<string, string> = {
+  filesystem: 'الملفات',
+  system: 'أوامر النظام',
+  code: 'كود',
+  vcs: 'جِت',
+  storage: 'الذاكرة والتخزين',
+  memory: 'الذاكرة',
+  knowledge: 'المعرفة',
+  knowledge_graph: 'خريطة المعرفة',
+  search: 'البحث',
+  network: 'الشبكة',
+  browser: 'المتصفح',
+  database: 'قواعد البيانات',
+  data: 'بيانات',
+  math: 'حساب',
+  reasoning: 'تفكير',
+  inference: 'استنتاج',
+  media: 'ميديا',
+  audio: 'صوت',
+  skill: 'مهارات',
+  channel: 'قنوات',
+  communication: 'قنوات',
+  other: 'غير كده',
+};
 
 function ToolsPicker({
   tools,
@@ -411,8 +435,10 @@ function ToolsPicker({
   const hint = hovered
     ? hovered.configured
       ? hovered.description || hovered.name
-      : `Needs ${hovered.credential_keys.join(', ') || 'credentials'}`
-    : 'hover a tool for details';
+      : (pcIsArabic()
+        ? `محتاج ${hovered.credential_keys.join(', ') || 'مفاتيح'}`
+        : `Needs ${hovered.credential_keys.join(', ') || 'credentials'}`)
+    : (pcIsArabic() ? 'قف على أداة تشوف تفاصيلها' : 'hover a tool for details');
 
   return (
     <div>
@@ -421,7 +447,7 @@ function ToolsPicker({
           className="block text-[13px] font-medium"
           style={{ color: 'var(--color-text-secondary)' }}
         >
-          Tools
+          {pcIsArabic() ? 'الأدوات' : 'Tools'}
         </label>
         <div className="flex items-center gap-2">
           <span
@@ -464,7 +490,7 @@ function ToolsPicker({
               (e.currentTarget.style.color = 'var(--color-text-tertiary)')
             }
           >
-            {allSelected ? 'none' : 'all'}
+            {allSelected ? (pcIsArabic() ? 'ولا حاجة' : 'none') : (pcIsArabic() ? 'الكل' : 'all')}
           </button>
         </div>
       </div>
@@ -513,7 +539,7 @@ function ToolsPicker({
                   }}
                 >
                   <span style={{ opacity: 0.5 }}>─</span>
-                  <span>{TOOL_CATEGORY_LABELS[category] || category}</span>
+                  <span>{(pcIsArabic() ? TOOL_CATEGORY_LABELS_AR[category] : TOOL_CATEGORY_LABELS[category]) || category}</span>
                   <span
                     className="flex-1"
                     style={{
