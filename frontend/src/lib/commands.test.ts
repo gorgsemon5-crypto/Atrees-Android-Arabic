@@ -101,6 +101,10 @@ it.each([
   ['حطّ منبّه ٧ الصبح', { action: 'alarm', hour: 7, minute: 0, text: '' }],
   ['صَحّيني الساعة ٦:٣٠ مساءً', { action: 'alarm', hour: 18, minute: 30, text: 'Wake up' }],
   ['شغّل الكشّاف', { action: 'torch', number: 1 }],
+  // «على هاتفي» means do it here, and must not turn the torch into an app name.
+  ['شغل الكشاف على هاتفي', { action: 'torch', number: 1 }],
+  ['حط منبه ٧ الصبح على هاتفي', { action: 'alarm', hour: 7, minute: 0, text: '' }],
+  ['وقف المزيكا على الموبايل', { action: 'pause' }],
 ])('%s', (sentence, want) => {
   expect(said(sentence)).toEqual(want);
 });

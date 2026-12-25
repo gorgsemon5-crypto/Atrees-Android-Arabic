@@ -103,11 +103,22 @@ const WAKE = 'عتريس|عتريص|عترس|أتريس|اتريس|أترس|atre
 const FILLER = new RegExp(String.raw`^[^\p{L}\p{M}\p{N}+]*(?:(?:hey|hi|ok|okay|يا)\s+)?(?:(?:${WAKE})[\s,.!،؛]+)?((please|can you|could you)\s+)*|([\s,،]+(?:please|sir|${WAKE}))*[^\p{L}\p{M}\p{N}%]*$`, 'giu');
 const ON_PHONE = /\s+(on|in) (my |the |this )?(phone|mobile)$/i;
 
+/** «على هاتفي» at the end: do it here even when the PC is linked. Stripped before the
+ * command is translated, then put back as the English suffix the parser already knows,
+ * so «شغل الكشاف على هاتفي» is the torch and not an app called الكشاف. */
+const ON_PHONE_AR = /(?:على|في|من) (?:هاتفي|الهاتف|الموبايل|تليفوني|الجوال)$/u;
+
 /** Turn common spoken Egyptian/Modern Arabic commands into the existing, tested command grammar. */
 export function normalizeArabicCommand(input: string): string {
+  const onPhone = ON_PHONE_AR.test(input.trim());
+  const done = normalizeArabicBody(input);
+  return onPhone && !/ on my phone$/.test(done) ? `${done} on my phone` : done;
+}
+
+function normalizeArabicBody(input: string): string {
   // Speech arrives with vowels and a tatweel on long words, and with the wake word spelled the way it sounded.
   let s = input.replace(/[\u064B-\u0652\u0670\u0640]/g, '').trim().replace(new RegExp(String.raw`^(?:(?:hey|hi|يا)\s+)?(?:${WAKE})[\s,.!،؛]+`, 'iu'), '').replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).replace(/[۰-۹]/g, (d) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)));
-  s = s.replace(/(?:على|في) (?:هاتفي|الهاتف|الموبايل|تليفوني)$/u, ' on my phone').replace(/^من فضلك\s*/u, '').trim();
+  s = s.replace(ON_PHONE_AR, '').replace(/^من فضلك\s*/u, '').trim();
   const exact: [RegExp, string][] = [
     [/^(?:افتح|روح على|اذهب إلى) (?:إعدادات|اعدادات) (?:ال)?(?:الواي ?فاي|واي ?فاي|الشبكة)$/u, 'open Wi-Fi settings'],
     [/^(?:افتح|روح على|اذهب إلى) (?:إعدادات|اعدادات) (?:ال)?(?:الصوت|الصوتيات)$/u, 'open sound settings'],
