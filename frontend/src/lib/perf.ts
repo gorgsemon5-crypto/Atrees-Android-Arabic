@@ -77,6 +77,24 @@ export function perf(): Perf {
   };
 }
 
+/** ٠١٢٣٤٥٦٧٨٩, and the Arabic decimal separator, so a number reads like the rest of the app. */
+export const arabicDigits = (text: string): string =>
+  text.replace(/[0-9]/g, (d) => '٠١٢٣٤٥٦٧٨٩'[Number(d)]).replace('.', '٫');
+
+/** Each number on its own line, with its unit written out: what About shows, and what he reads out. */
+export function perfRows(arabic = true): [string, string][] {
+  const p = perf();
+  const n = (v: string) => (arabic ? arabicDigits(v) : v);
+  const seconds = (ms: number) => (ms >= 1000 ? n(`${(ms / 1000).toFixed(1)}`) + (arabic ? ' ثانية' : ' s') : n(`${Math.round(ms)}`) + (arabic ? ' مللي ثانية' : ' ms'));
+  const fps = p.frameMs ? Math.round(1000 / p.frameMs) : 0;
+  return [
+    [arabic ? 'الفتح' : 'Opening', p.screenMs === null ? (arabic ? 'لسه' : 'not yet') : seconds(p.screenMs)],
+    [arabic ? 'الرد بعد ما تسكت' : 'Answer after you stop', p.answerMs === null ? (arabic ? 'لسه' : 'not yet') : seconds(p.answerMs)],
+    [arabic ? 'الفريمات' : 'Frames', fps ? n(`${fps}`) + (arabic ? ' في الثانية' : ' per second') : (arabic ? 'لسه' : 'not yet')],
+    [arabic ? 'فريمات بطيئة' : 'Slow frames', n(`${p.slowFrames}`) + (arabic ? ` من ${n(`${frames.length}`)} فريم` : ` of ${frames.length}`)],
+  ];
+}
+
 /** One line, in Arabic, that says what the phone is doing - for About, and for him to send on. */
 export function perfLine(arabic = true): string {
   const p = perf();

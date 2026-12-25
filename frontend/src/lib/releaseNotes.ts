@@ -11,6 +11,19 @@ export type Notes = {
 
 export const NOTES: Notes[] = [
   {
+    version: '1.0.27',
+    items: [
+      ['Your phone in numbers has its own page', 'It is a row of its own in About now, not a line inside the developer card. It opens to four lines with the unit written out: how long the app takes to open, how long after you stop talking until it answers, the frame rate, and how many frames were slow out of how many - in Arabic numerals like the rest of the app.'],
+      ['The reply is drawn twelve times a second, not a hundred', 'Every word of a streaming answer used to redraw the whole screen. The line is now refreshed at most twelve times a second and once more when the answer ends, so the text arrives just as quickly but the phone stops working on it.'],
+      ['And the lists stop growing', 'The activity list on the PC keeps the newest two hundred instead of everything since it opened.'],
+    ],
+    itemsAr: [
+      ['موبايلك بالأرقام بقى ليه صفحة لوحده', 'بقى سطر في القائمة في «عن التطبيق»، مش سطر جوه كارت المطوّر. بيفتح على أربع سطور بالوحدة مكتوبة: التطبيق بيفتح في قد إيه، وبيفضل قد إيه بعد ما تسكت لحد ما يرد، والفريمات في الثانية، وكام فريم كان بطيء من كام - بالأرقام العربي زي باقي التطبيق.'],
+      ['الرد بيترسم اتناشر مرة في الثانية مش مية', 'كل كلمة كانت بتعيد رسم الشاشة كلها. السطر بقى بيتحدث اتناشر مرة في الثانية على الأكتر ومرة كمان لما الرد يخلص، فالكلام بيوصل بنفس السرعة والموبايل بيبطّل يشتغل عليه.'],
+      ['والقوايم بطلت تكبر', 'قايمة النشاط على الحاسوب بتحتفظ بأحدث ميتين بدل كل حاجة من أول ما فتح.'],
+    ],
+  },
+  {
     version: '1.0.26',
     items: [
       ['The launch screen fits the phone', 'It was drawn for a 1080-wide screen and Android does not scale that file, so on a 720-wide phone its sides were cut off. It is drawn at 720 now, which fits every screen this app runs on.'],

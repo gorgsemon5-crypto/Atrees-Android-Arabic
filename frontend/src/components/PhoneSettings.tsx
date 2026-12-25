@@ -3,7 +3,7 @@ import { ArrowLeft, AudioLines, ChevronRight, CircleDot, CircleHelp, ExternalLin
 import { cloudNames, errorText, openKeyPage } from '../lib/brain';
 import type { PhoneLink } from '../lib/phone';
 import { NOTES, type Notes } from '../lib/releaseNotes';
-import { perfLine } from '../lib/perf';
+import { perfRows } from '../lib/perf';
 import type { License } from '../lib/license';
 import type { Settings } from '../pages/UltronPage';
 import { OtherAi, PhoneLinkSettings } from './PhoneLink';
@@ -15,7 +15,7 @@ import { ALLOW_LINE, STORAGE_LINE, TEST_LINE, openTermux, openTermuxSettings, ru
  * Settings on the phone, laid out like Android's own: a short menu with the current value under
  * each name, every topic on its own page, and "About and help" last. The PC keeps its drawer.
  */
-export type SettingsPage = 'menu' | 'ai' | 'gemma' | 'other' | 'pc' | 'voice' | 'talk' | 'look' | 'orb' | 'termux' | 'support' | 'about' | 'help' | 'notes';
+export type SettingsPage = 'menu' | 'ai' | 'gemma' | 'other' | 'pc' | 'voice' | 'talk' | 'look' | 'orb' | 'termux' | 'support' | 'about' | 'help' | 'notes' | 'perf';
 const PARENT: Partial<Record<SettingsPage, SettingsPage>> = { gemma: 'ai', other: 'ai', help: 'about', notes: 'about' };
 /** Where "back" goes; null closes Settings. */
 export const pageBefore = (page: SettingsPage): SettingsPage | null => (page === 'menu' ? null : PARENT[page] ?? 'menu');
@@ -283,6 +283,19 @@ export function PhoneSettings(p: Props) {
           </>
         )}
 
+        {page === 'perf' && (
+          <Card>
+            {perfRows(ar).map(([label, value]) => (
+              <div className="ps-row" key={label}>
+                <span><b>{label}</b></span>
+                <small className="on">{value}</small>
+              </div>
+            ))}
+            <div className="ps-text">
+              <p>{L('Measured on this phone while you use it. Nothing is sent anywhere.', 'مقاسة على الموبايل ده وانت بتستخدمه. مفيش حاجة بتتبعت لحتة.')}</p>
+            </div>
+          </Card>
+        )}
         {page === 'termux' && <TermuxSetup arabic={ar} />}
         {page === 'support' && <Support supporter={p.supporter} onKey={p.onKey} onSupport={p.onSupport} arabic={ar} />}
 
@@ -292,11 +305,12 @@ export function PhoneSettings(p: Props) {
             <Card>
               <div className="ps-text">
                 <b>{L('Made by Youssef Hossam Ezzeldin', 'من تطوير يوسف حسام عزالدين')}</b>
-                <p>{L('This phone, measured', 'موبايلك بالأرقام')}: {perfLine(ar)}</p>
+
                 <p>{L('The Arabic edition of Atrees, built for Egyptian phones', 'النسخة العربية من عتريس، معمولة للموبايلات المصرية')}</p>
               </div>
             </Card>
             <Card>
+              <Row name={L('Your phone, in numbers', 'موبايلك بالأرقام')} now={L('Opening, answering and frames, measured here', 'الفتح والرد والفريمات، مقاسة على الموبايل ده')} onClick={() => go('perf')} />
               <Row name={L('What’s new', 'الجديد في النسخة')} now={L('What changed in each version', 'اللي اتغير في كل نسخة')} onClick={() => go('notes')} />
               <Row name={L('What you can say', 'تقدر تقول إيه')} now={L('Examples for everything Atrees does', 'أمثلة لكل حاجة عتريس بيعملها')} onClick={() => go('help')} />
             </Card>

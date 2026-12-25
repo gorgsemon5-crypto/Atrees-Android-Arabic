@@ -1326,6 +1326,17 @@ export function UltronPage() {
       let pending = '';
       say({ role: 'ultron', text: '' });
       // Show and voice text as it arrives, one finished sentence at a time.
+      // The page is one big tree: re-rendering it for every token is the lag he feels while a
+      // reply arrives. The line on screen is refreshed at most twelve times a second, and once
+      // more when the answer is finished, so nothing is lost and nothing is drawn for nothing.
+      let shownAt = 0;
+      let queued: string | null = null;
+      const flushShown = () => {
+        if (queued === null) return;
+        const text = queued;
+        queued = null;
+        setLog((l) => [...l.slice(0, -1), { role: 'ultron', text }]);
+      };
       const feed = (delta: string) => {
         full += delta;
         pending += delta;
@@ -1337,7 +1348,14 @@ export function UltronPage() {
         const shown = cleanForSpeech(onPhone() ? full.replace(/\[[^\]]*$/, '') : full, s.creator);
         spokenRef.current = shown;
         replyRef.current = cleanForSpeech(full);
-        setLog((l) => [...l.slice(0, -1), { role: 'ultron', text: shown }]);
+        const now = performance.now();
+        if (now - shownAt >= 80) {
+          shownAt = now;
+          queued = null;
+          setLog((l) => [...l.slice(0, -1), { role: 'ultron', text: shown }]);
+        } else {
+          queued = shown;
+        }
         let m: RegExpMatchArray | null;
         while ((m = pending.match(/^([\s\S]*?[.!?…।])(\s+)/))) {
           speak(m[1]);
@@ -1444,6 +1462,7 @@ export function UltronPage() {
           // What it did say stays on screen and the next brain is asked to carry on from it.
         }
       }
+      flushShown();
       if (full && !finished)
         setLog((l) => [...l, { role: 'system', text: s.lang === 'ar-EG'
           ? 'الاتصال قطع والرد ناقص.'
@@ -2315,7 +2334,7 @@ export function UltronPage() {
           <div>
             {stats?.activity && <p className="jv-activity">{stats.activity}</p>}
             <ol className="jv-feed">
-              {(stats?.actions ?? []).map((a) => (
+              {(stats?.actions ?? []).slice(-200).map((a) => (
                 <li key={a.ts}>
                   <b>{a.tool.replace(/_/g, ' ')}</b>
                   <time>{ago(a.ts)}</time>
