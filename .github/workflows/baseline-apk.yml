@@ -1,0 +1,92 @@
+name: Upstream baseline APK
+
+# A build of upstream OpenUltron exactly as it ships, with its own package name and
+# none of our changes, published as its own file. If this one opens on the phone and
+# ours does not, the fault is ours; if both close, the fault is in the build itself.
+# Run by hand, or by putting [baseline-apk] in a commit message.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: upstream-baseline-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  baseline:
+    if: contains(github.event.head_commit.message, '[baseline-apk]') || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Start the log
+        run: echo "== upstream baseline build $(date -u)" > /tmp/baseline.log
+
+      - name: Fetch upstream at the Android tag
+        shell: bash
+        run: |
+          set -o pipefail
+          {
+            git clone --depth 1 --branch android-v1.0.6-test https://github.com/codeWithNitish01/OpenUltron.git upstream
+            cd upstream
+            git log -1 --oneline
+          } 2>&1 | tee -a /tmp/baseline.log
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android
+
+      - name: Install and build
+        shell: bash
+        run: |
+          set -o pipefail
+          {
+            set -e
+            cd upstream/frontend && npm ci --no-audit --no-fund && npm run build
+            cd ../android && npm ci --no-audit --no-fund
+            ../frontend/node_modules/.bin/tauri android init --ci || true
+            ../frontend/node_modules/.bin/tauri android build --apk --debug --target aarch64 --split-per-abi
+          } 2>&1 | tee -a /tmp/baseline.log
+
+      - name: Publish it as its own file
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -o pipefail
+          {
+            set -e
+            APK=$(find upstream/android -path '*/debug/*' -name '*arm64*.apk' | head -1)
+            [ -n "$APK" ] || APK=$(find upstream/android -path '*/debug/*' -name '*.apk' | head -1)
+            [ -n "$APK" ] || { echo "no apk"; exit 1; }
+            ls -l "$APK"
+            cp "$APK" upstream-baseline-arm64-debug.apk
+            gh release upload android-v1.0.6 upstream-baseline-arm64-debug.apk --clobber
+          } 2>&1 | tee -a /tmp/baseline.log
+
+      - name: Keep the log
+        if: always()
+        shell: bash
+        run: |
+          set -e
+          tail -c 90000 /tmp/baseline.log > /tmp/last-baseline.log
+          cd "$(mktemp -d)"
+          git init -q -b ci-baseline
+          git config user.name "atrees-ci"
+          git config user.email "atrees-ci@users.noreply.github.com"
+          cp /tmp/last-baseline.log last-baseline.log
+          git add last-baseline.log
+          git commit -q -m "baseline log: run ${{ github.run_id }}"
+          git push -q --force "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" ci-baseline
