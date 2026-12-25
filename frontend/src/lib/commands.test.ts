@@ -63,6 +63,9 @@ it.each([
   ['torch off', { action: 'torch', number: 0 }],
   ["what's my battery", { action: 'battery' }],
   ['call +91 98765 43210', { action: 'call', text: '+919876543210' }],
+  // A name is a call now: the phone looks it up in contacts and never guesses between two people.
+  ['call Mom', { action: 'call', text: 'Mom' }],
+  ['اتصل بماما', { action: 'call', text: 'ماما' }],
   ['play Lonely by Akon', { action: 'playthis', text: 'Lonely by Akon' }],
   ['play a song called Kesariya on YouTube', { action: 'playthis', text: 'Kesariya' }],
   ['شغل الكشاف', { action: 'torch', number: 1 }],
