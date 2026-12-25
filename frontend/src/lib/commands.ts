@@ -222,6 +222,8 @@ export function localizeCommandReply(text: string, lang: string): string {
     [/^Opening settings\.$/i, () => 'بفتح الإعدادات.'],
     [/^Alarm set for (.+)\.$/i, (m) => `تم ضبط المنبه على ${m[1]}.`],
     [/^Timer started: (.+)\.$/i, (m) => `بدأ المؤقت لمدة ${m[1]}.`],
+    [/^Timer set: (.+)\.$/i, (m) => `المؤقت اتحط لمدة ${m[1]}.`],
+    [/^I opened (.+) - tap the one you want\.$/i, (m) => `فتحتلك ${m[1]}، دوس على اللي عايزه.`],
     [/^Paused\.$/i, () => 'تم إيقاف التشغيل مؤقتًا.'],
     [/^Playing\.$/i, () => 'بدأ التشغيل.'],
     [/^Next one\.$/i, () => 'انتقلت للمقطع التالي.'],

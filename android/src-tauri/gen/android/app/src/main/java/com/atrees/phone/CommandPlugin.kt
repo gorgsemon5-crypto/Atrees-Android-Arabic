@@ -73,10 +73,22 @@ class CommandPlugin(private val activity: Activity) : Plugin(activity) {
             catch (_: SecurityException) { "Your phone didn't allow that." }
         if (waiting) return // the contacts question is on screen; contactsAnswered answers it
         val answer = { text: String? -> invoke.resolve(JSObject().apply { if (text != null) put("said", text) }) }
-        val sound = when (a.action) { "play", "next", "previous" -> true; "pause" -> false; else -> null }
+        val sound = when (a.action) { "play", "next", "previous", "playthis" -> true; "pause" -> false; else -> null }
         if (said == null || sound == null || said == SILENT) return answer(said)
-        // A music app may ignore the key, or none may be open: say what really happened.
-        Handler(Looper.getMainLooper()).postDelayed({ answer(if (audio.isMusicActive == sound) said else if (sound) "Nothing started playing. Open your music app first." else "It's still playing. Please pause it in its app.") }, 1500)
+        // A music app may ignore the key, or none may be open: say what really happened. A song
+        // that only opened a search page is not a song that is playing.
+        Handler(Looper.getMainLooper()).postDelayed({
+            val truth = when {
+                audio.isMusicActive == sound -> said
+                // A song that only opened a search page is not a song that is playing.
+                a.action == "playthis" ->
+                    if (arabicUi()) "فتحتلك ${a.text.trim()}، دوس على اللي عايزه."
+                    else "I opened ${a.text.trim()} - tap the one you want."
+                sound -> "Nothing started playing. Open your music app first."
+                else -> "It's still playing. Please pause it in its app."
+            }
+            answer(truth)
+        }, 1500)
     }
 
     /** A search page or news feed for frontend/src/lib/skills.ts. Only these two addresses, and no redirects: a web page can't send Ultron anywhere. */
@@ -125,7 +137,7 @@ class CommandPlugin(private val activity: Activity) : Plugin(activity) {
             "Alarm set for ${clock(a.hour, a.minute)}."
         }
         "timer" -> if (a.number !in 1..86400) null else {
-            countdown(a.number, "")?.let { "Your clock app doesn't take timers from me, so I set an alarm for $it instead." } ?: "Timer started: ${span(a.number)}."
+            countdown(a.number, "")?.let { "Your clock app doesn't take timers from me, so I set an alarm for $it instead." } ?: "Timer set: ${span(a.number)}."
         }
         "remindat" -> if (a.hour !in 0..23 || a.minute !in 0..59 || a.text.isBlank()) null else {
             go(Intent(AlarmClock.ACTION_SET_ALARM).putExtra(AlarmClock.EXTRA_HOUR, a.hour).putExtra(AlarmClock.EXTRA_MINUTES, a.minute)
@@ -336,6 +348,7 @@ class CommandPlugin(private val activity: Activity) : Plugin(activity) {
             // With several music apps and no favourite, Android asks which one.
             val asks = activity.packageManager.resolveActivity(ask, PackageManager.MATCH_DEFAULT_ONLY)?.activityInfo?.packageName == "android"
             go(ask)
+            // Whether something really started is checked below, after the screen settles.
             if (asks) "Pick the app that should play $what." else "Playing $what."
         } catch (_: ActivityNotFoundException) {
             go(Intent(Intent.ACTION_VIEW, Uri.parse("https://www.youtube.com/results?search_query=${Uri.encode(what)}")))

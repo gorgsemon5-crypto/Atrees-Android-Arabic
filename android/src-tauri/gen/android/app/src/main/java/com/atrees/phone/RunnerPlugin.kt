@@ -64,7 +64,7 @@ class RunnerPlugin(private val activity: android.app.Activity) : Plugin(activity
         // The same two doors the Termux card checks: without them Termux never sees the command.
         val pm = activity.packageManager
         if (runCatching { pm.getPackageInfo(TermuxPlugin.TERMUX, 0) }.isFailure) return invoke.reject("termux-missing")
-        if (activity.checkSelfPermission(TermuxPlugin.PERMISSION) != pm.PERMISSION_GRANTED) return invoke.reject("termux-permission")
+        if (activity.checkSelfPermission(TermuxPlugin.PERMISSION) != android.content.pm.PackageManager.PERMISSION_GRANTED) return invoke.reject("termux-permission")
         val out = outFile(activity)
         out.delete()
         if (!run(a.command)) return invoke.reject("termux-refused")
