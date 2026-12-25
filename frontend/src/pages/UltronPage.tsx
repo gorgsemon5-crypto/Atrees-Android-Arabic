@@ -44,6 +44,10 @@ import { OrbParams, demoFrame, resolveOrbState, splitStatusFrames, type Effort, 
 const REPO = 'github.com/codeWithNitish01/OpenUltron';
 // This project: where a star, a bug report or a new version belongs.
 const MINE = 'github.com/gorgsemon5-crypto/Atrees-Android-Arabic';
+const SEVERITY_AR: Record<string, string> = {
+  critical: 'خطير', high: 'عالي', medium: 'متوسط', low: 'منخفض', info: 'معلومة',
+};
+
 const CUPS = ['coffee', 'chai', 'tea', 'café', 'Kaffee', 'té', 'चाय']; // one cup, every language
 
 type Phase = 'idle' | 'listening' | 'thinking' | 'speaking';
@@ -2060,18 +2064,22 @@ export function UltronPage() {
                   <span title={a.result}>{a.result.replace(/^UNTRUSTED DATA from ([^:]+):.*/s, '$1')}</span>
                 </li>
               ))}
-              {!stats?.actions?.length && <li className="jv-hint">Nothing yet. Ask me to do something.</li>}
+              {!stats?.actions?.length && <li className="jv-hint">{pcIsArabic() ? 'لسه مفيش حاجة. اطلب مني أي حاجة.' : 'Nothing yet. Ask me to do something.'}</li>}
             </ol>
           </div>
           </div>
         </aside>
 
         {stats?.test && (stats.test.state === 'running' || Date.now() / 1000 - (stats.test.end ?? 0) < 3600) && (
-          <aside className={`jv-panel jv-test ${folded.test ? 'jv-folded' : ''}`} aria-label="Self test">
+          <aside className={`jv-panel jv-test ${folded.test ? 'jv-folded' : ''}`} aria-label={pcIsArabic() ? 'اختبار ذاتي' : 'Self test'}>
             <button className="jv-fold" onClick={() => fold('test')} aria-expanded={!folded.test}>
-              <h2>Self test</h2>
+              <h2>{pcIsArabic() ? 'اختبار ذاتي' : 'Self test'}</h2>
               <span className={`jv-sum jv-test-${stats.test.state}`}>
-                {stats.test.state === 'running' ? `${stats.test.done}${stats.test.total ? ` / ${stats.test.total}` : ''} · ${stats.test.section}` : `${stats.test.state} · ${stats.test.done} checks · ${Math.round(stats.test.took ?? 0)} s`}
+                {stats.test.state === 'running'
+                  ? `${stats.test.done}${stats.test.total ? ` / ${stats.test.total}` : ''} · ${stats.test.section}`
+                  : pcIsArabic()
+                    ? `${stats.test.state} · ${stats.test.done} فحص · ${Math.round(stats.test.took ?? 0)} ثانية`
+                    : `${stats.test.state} · ${stats.test.done} checks · ${Math.round(stats.test.took ?? 0)} s`}
               </span>
               <ChevronDown className="jv-chev" size={16} aria-hidden />
             </button>
@@ -2098,8 +2106,8 @@ export function UltronPage() {
         {bounty.active && bounty.recent && (
           <aside className={`jv-panel jv-bounty ${folded.bounty ? 'jv-folded' : ''}`} aria-label="Bug bounty">
             <button className="jv-fold" onClick={() => fold('bounty')} aria-expanded={!folded.bounty}>
-              <h2>Hunt · {bounty.active}</h2>
-              {folded.bounty && <span className="jv-sum">{bounty.findings?.length ?? 0} findings</span>}
+              <h2>{pcIsArabic() ? 'صيد الأخطاء' : 'Hunt'} · {bounty.active}</h2>
+              {folded.bounty && <span className="jv-sum">{bounty.findings?.length ?? 0} {pcIsArabic() ? 'نتيجة' : 'findings'}</span>}
               <ChevronDown className="jv-chev" size={16} aria-hidden />
             </button>
             <div className="jv-body" inert={folded.bounty}>
@@ -2108,9 +2116,9 @@ export function UltronPage() {
                 {(['critical', 'high', 'medium', 'low', 'info'] as const)
                   .filter((sv) => bounty.counts?.[sv])
                   .map((sv) => (
-                    <span key={sv} className={`jv-sev jv-sev-${sv}`}>{bounty.counts![sv]} {sv}</span>
+                    <span key={sv} className={`jv-sev jv-sev-${sv}`}>{bounty.counts![sv]} {pcIsArabic() ? SEVERITY_AR[sv] ?? sv : sv}</span>
                   ))}
-                {!bounty.findings?.length && <span className="jv-hint">No findings yet</span>}
+                {!bounty.findings?.length && <span className="jv-hint">{pcIsArabic() ? 'مفيش نتايج لسه' : 'No findings yet'}</span>}
               </div>
               <ul className="jv-finds">
                 {(bounty.findings ?? []).slice(0, 8).map((f, i) => (
@@ -2137,7 +2145,7 @@ export function UltronPage() {
         </button>
         {toolsOpen && (
           <div className="jv-tools" role="group" aria-label="Tools">
-            {shownTools.length === 0 && <p>No matching tool.</p>}
+            {shownTools.length === 0 && <p>{pcIsArabic() ? 'مفيش أداة بالاسم ده.' : 'No matching tool.'}</p>}
             {[...new Set(shownTools.map((t) => t.group))].map((group) => (
               <section key={group}>
                 <h3>{group}</h3>
