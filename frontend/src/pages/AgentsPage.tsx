@@ -932,7 +932,7 @@ function LaunchWizard({
           {/* Model + Schedule row */}
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-sm font-medium mb-1" style={{ color: 'var(--color-text-secondary)' }}>Intelligence</label>
+              <label className="block text-sm font-medium mb-1" style={{ color: 'var(--color-text-secondary)' }}>{pcIsArabic() ? 'الذكاء' : 'Intelligence'}</label>
               <select
                 value={wizard.model}
                 onChange={(e) => setWizard((w) => ({ ...w, model: e.target.value }))}
@@ -941,24 +941,24 @@ function LaunchWizard({
               >
                 {models.map((m) => (
                   <option key={m.id} value={m.id}>
-                    {m.id}{m.id === recommendedModel ? ' (recommended)' : ''}
+                    {m.id}{m.id === recommendedModel ? (pcIsArabic() ? ' (مقترح)' : ' (recommended)') : ''}
                   </option>
                 ))}
               </select>
             </div>
             <div>
-              <label className="block text-sm font-medium mb-1" style={{ color: 'var(--color-text-secondary)' }}>Schedule</label>
+              <label className="block text-sm font-medium mb-1" style={{ color: 'var(--color-text-secondary)' }}>{pcIsArabic() ? 'الجدول' : 'Schedule'}</label>
               <select
                 value={wizard.scheduleType}
                 onChange={(e) => setWizard((w) => ({ ...w, scheduleType: e.target.value, scheduleValue: e.target.value === 'manual' ? '' : w.scheduleValue }))}
                 className="w-full px-3 py-2 rounded-lg text-sm"
                 style={{ background: 'var(--color-bg-secondary)', border: '1px solid var(--color-border)', color: 'var(--color-text)' }}
               >
-                <option value="manual">Manual (run on demand)</option>
-                <option value="daily">Daily</option>
-                <option value="weekly">Weekly</option>
-                <option value="hourly">Every N hours</option>
-                <option value="cron">Custom (cron expression)</option>
+                <option value="manual">{pcIsArabic() ? 'بإيدي (لما تطلب)' : 'Manual (run on demand)'}</option>
+                <option value="daily">{pcIsArabic() ? 'كل يوم' : 'Daily'}</option>
+                <option value="weekly">{pcIsArabic() ? 'كل أسبوع' : 'Weekly'}</option>
+                <option value="hourly">{pcIsArabic() ? 'كل كام ساعة' : 'Every N hours'}</option>
+                <option value="cron">{pcIsArabic() ? 'مخصص (تعبير cron)' : 'Custom (cron expression)'}</option>
               </select>
               {wizard.scheduleType === 'daily' && (
                 <select
@@ -968,7 +968,9 @@ function LaunchWizard({
                   style={{ background: 'var(--color-bg)', border: '1px solid var(--color-border)', color: 'var(--color-text)' }}
                 >
                   {Array.from({ length: 24 }, (_, i) => {
-                    const label = i === 0 ? '12 AM' : i < 12 ? `${i} AM` : i === 12 ? '12 PM' : `${i - 12} PM`;
+                    const label = pcIsArabic()
+                      ? (i === 0 ? '12 ص' : i < 12 ? `${i} ص` : i === 12 ? '12 م' : `${i - 12} م`)
+                      : (i === 0 ? '12 AM' : i < 12 ? `${i} AM` : i === 12 ? '12 PM' : `${i - 12} PM`);
                     return <option key={i} value={String(i)}>{label}</option>;
                   })}
                 </select>
@@ -976,7 +978,10 @@ function LaunchWizard({
               {wizard.scheduleType === 'weekly' && (
                 <div className="mt-1.5 space-y-1.5">
                   <div className="flex gap-1">
-                    {(['Mon','Tue','Wed','Thu','Fri','Sat','Sun'] as const).map((day, idx) => {
+                    {(pcIsArabic()
+                      ? (['اتن','تلا','أرب','خم','جمع','سبت','حد'] as const)
+                      : (['Mon','Tue','Wed','Thu','Fri','Sat','Sun'] as const)
+                    ).map((day, idx) => {
                       const dayNum = String(idx + 1);
                       const cronParts = wizard.scheduleValue.match(/\*\s+\*\s+(.+)$/);
                       const selectedDays = cronParts ? cronParts[1].split(',') : [];
@@ -1014,7 +1019,9 @@ function LaunchWizard({
                     style={{ background: 'var(--color-bg)', border: '1px solid var(--color-border)', color: 'var(--color-text)' }}
                   >
                     {Array.from({ length: 24 }, (_, i) => {
-                      const label = i === 0 ? '12 AM' : i < 12 ? `${i} AM` : i === 12 ? '12 PM' : `${i - 12} PM`;
+                      const label = pcIsArabic()
+                      ? (i === 0 ? '12 ص' : i < 12 ? `${i} ص` : i === 12 ? '12 م' : `${i - 12} م`)
+                      : (i === 0 ? '12 AM' : i < 12 ? `${i} AM` : i === 12 ? '12 PM' : `${i - 12} PM`);
                       return <option key={i} value={String(i)}>{label}</option>;
                     })}
                   </select>
@@ -1022,7 +1029,7 @@ function LaunchWizard({
               )}
               {wizard.scheduleType === 'hourly' && (
                 <div className="flex items-center gap-2 mt-1.5">
-                  <span className="text-xs" style={{ color: 'var(--color-text-tertiary)' }}>Every</span>
+                  <span className="text-xs" style={{ color: 'var(--color-text-tertiary)' }}>{pcIsArabic() ? 'كل' : 'Every'}</span>
                   <input
                     type="number" min="1" max="24"
                     value={(() => { const secs = parseInt(wizard.scheduleValue || '0', 10); return secs > 0 ? Math.round(secs / 3600) : 1; })()}
@@ -1033,7 +1040,7 @@ function LaunchWizard({
                     className="w-14 px-2 py-1 rounded text-xs text-center"
                     style={{ background: 'var(--color-bg)', border: '1px solid var(--color-border)', color: 'var(--color-text)' }}
                   />
-                  <span className="text-xs" style={{ color: 'var(--color-text-tertiary)' }}>hours</span>
+                  <span className="text-xs" style={{ color: 'var(--color-text-tertiary)' }}>{pcIsArabic() ? 'ساعة' : 'hours'}</span>
                 </div>
               )}
               {wizard.scheduleType === 'cron' && (
@@ -1052,7 +1059,7 @@ function LaunchWizard({
           {wizard.selectedTools.length > 0 && (
             <div>
               <label className="block text-sm font-medium mb-1" style={{ color: 'var(--color-text-secondary)' }}>
-                Tools <span style={{ color: 'var(--color-text-tertiary)', fontWeight: 400 }}>(from template)</span>
+                {pcIsArabic() ? 'الأدوات' : 'Tools'} <span style={{ color: 'var(--color-text-tertiary)', fontWeight: 400 }}>{pcIsArabic() ? '(من القالب)' : '(from template)'}</span>
               </label>
               <div className="flex flex-wrap gap-1.5">
                 {wizard.selectedTools.map((t) => (
