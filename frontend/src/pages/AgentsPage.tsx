@@ -1124,7 +1124,7 @@ function LaunchWizard({
               {launching ? 'Creating...' : 'Launch Agent'}
             </button>
             <button onClick={onClose} className="px-4 py-2.5 rounded-lg text-sm" style={{ border: '1px solid var(--color-border)', color: 'var(--color-text-secondary)' }}>
-              Cancel
+              {pcIsArabic() ? 'إلغاء' : 'Cancel'}
             </button>
           </div>
         </div>
@@ -1164,7 +1164,7 @@ function OverflowMenu({
         }}
         className="p-1 rounded cursor-pointer"
         style={{ color: 'var(--color-text-tertiary)' }}
-        title="More actions"
+        title={pcIsArabic() ? 'إجراءات تانية' : 'More actions'}
       >
         <MoreHorizontal size={14} />
       </button>
@@ -1182,7 +1182,7 @@ function OverflowMenu({
             className="w-full text-left px-3 py-1.5 text-xs cursor-pointer flex items-center gap-2"
             style={{ color: 'var(--color-error)' }}
           >
-            <Trash2 size={12} /> Delete
+            <Trash2 size={12} /> {pcIsArabic() ? 'امسح' : 'Delete'}
           </button>
         </div>
       )}
