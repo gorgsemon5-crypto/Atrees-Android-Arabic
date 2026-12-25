@@ -27,6 +27,14 @@ import java.security.MessageDigest
 import java.util.concurrent.Executors
 
 @InvokeArg
+class PatchArgs {
+    var url: String = ""
+    var sha256: String = ""
+    var mb: Long = 0
+    lateinit var onData: Channel
+}
+
+@InvokeArg
 class UpdateArgs {
     var url: String = ""
     var sha256: String = ""
@@ -44,6 +52,8 @@ class UpdatePlugin(private val activity: Activity) : Plugin(activity) {
     private val work = Executors.newSingleThreadExecutor()
     private val downloads = activity.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
     private val file get() = File(activity.cacheDir, "update/Atrees.apk") // private: no other app can change it
+    /** The APK this app was installed from: the base a patch is applied to. Absent on an old install. */
+    private val base get() = File(activity.filesDir, "update-base.apk")
 
     /** The version you have, the kinds of phone chip it runs on, and the version waiting to be installed. */
     @Command
@@ -77,6 +87,7 @@ class UpdatePlugin(private val activity: Activity) : Plugin(activity) {
                 if (sha.digest().joinToString("") { "%02x".format(it) } != a.sha256 || newer(part, mine) == null || !part.renameTo(file)) {
                     return@execute invoke.reject("الملف اتحمّل ناقص. جرب تاني.")
                 }
+                keepBase(file)
                 invoke.resolve()
             } catch (_: PhoneFull) {
                 invoke.reject("مساحة الموبايل قربت تخلص. فضّي شوية وجرب تاني.")
@@ -138,6 +149,67 @@ class UpdatePlugin(private val activity: Activity) : Plugin(activity) {
 
     private fun Cursor.num(column: String) = getLong(getColumnIndexOrThrow(column))
 
+    /**
+     * The same update, from a patch: a few megabytes instead of the whole file. Only used when the
+     * app kept the APK it was installed from and the release published a patch for exactly that
+     * version. Anything unexpected rejects, and the caller downloads the full file instead.
+     */
+    @Command
+    fun patch(invoke: Invoke) {
+        val a = invoke.parseArgs(PatchArgs::class.java)
+        if (!UpdateRules.allowedPatch(a.url, a.sha256)) return invoke.reject("الملف ده مش تحديث عتريس.")
+        work.execute {
+            val part = File(activity.cacheDir, "update/patch.part")
+            val out = File(activity.cacheDir, "update/Atrees.patched")
+            try {
+                val mine = activity.packageManager.getPackageInfo(activity.packageName, 0)
+                // The base has to be the build he is running, or the result would be a mix of two.
+                val from = if (base.exists()) activity.packageManager.getPackageArchiveInfo(base.path, 0) else null
+                if (from == null || from.versionName != mine.versionName) return@execute invoke.reject("مفيش نسخة أساسية للباتش.")
+                val id = fetch(a.url, a.mb) { percent -> a.onData.send(JSObject().apply { put("percent", percent) }) }
+                part.parentFile?.mkdirs()
+                DigestInputStream(ParcelFileDescriptor.AutoCloseInputStream(downloads.openDownloadedFile(id)), MessageDigest.getInstance("SHA-256")).use { input ->
+                    part.outputStream().use { input.copyTo(it) }
+                }
+                downloads.remove(id)
+                out.delete()
+                Patcher.apply(base, part, out)
+                // The result must be the published file, and it must be a newer Atrees.
+                if (Patcher.hex(Patcher.sha256(out)) != a.sha256 || newer(out, mine) == null) {
+                    out.delete()
+                    return@execute invoke.reject("الباتش مش مطابق.")
+                }
+                file.delete()
+                if (!out.renameTo(file)) return@execute invoke.reject("مش قادر أكتب التحديث.")
+                keepBase(file)
+                invoke.resolve()
+            } catch (_: PhoneFull) {
+                invoke.reject("مساحة الموبايل قربت تخلص. فضّي شوية وجرب تاني.")
+            } catch (_: Exception) {
+                invoke.reject("الباتش مش نافع.")
+            } finally {
+                part.delete()
+                out.delete()
+            }
+        }
+    }
+
+    /** Keeps the file he is about to install, as the base the next patch is applied to. */
+    private fun keepBase(apk: File) {
+        try {
+            base.parentFile?.mkdirs()
+            val part = File(base.parentFile, "update-base.part")
+            apk.inputStream().use { from -> part.outputStream().use { from.copyTo(it) } }
+            if (part.length() == apk.length()) {
+                base.delete()
+                part.renameTo(base)
+            }
+            part.delete()
+        } catch (_: Exception) {
+            base.delete() // no base is better than a wrong one
+        }
+    }
+
     /** Android shows its own install screen. The first time, it asks to allow installs from Ultron. */
     @Command
     fun install(invoke: Invoke) {
@@ -186,4 +258,9 @@ object UpdateRules {
 
     /** Only this project's own Android releases, and only with the fingerprint GitHub gives for the file. */
     fun allowed(url: String, sha256: String) = ours(url) && Regex("[0-9a-f]{64}").matches(sha256)
+
+    /** A patch from this project's releases, named for the two versions it joins. */
+    private val PATCH = Regex("https://github\\.com/gorgsemon5-crypto/Atrees-Android-Arabic/releases/download/android-v[0-9A-Za-z.-]+/patch-[0-9A-Za-z.-]+-to-[0-9A-Za-z.-]+\\.bin")
+
+    fun allowedPatch(url: String, sha256: String) = PATCH.matches(url) && Regex("[0-9a-f]{64}").matches(sha256)
 }

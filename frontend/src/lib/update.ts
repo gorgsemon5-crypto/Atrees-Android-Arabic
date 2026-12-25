@@ -6,7 +6,7 @@ import { Channel, invoke } from '@tauri-apps/api/core';
 
 type Asset = { name: string; size: number; digest?: string | null; browser_download_url: string };
 export type Release = { tag_name: string; body?: string | null; draft?: boolean; assets: Asset[] };
-export type Update = { version: string; url: string; sha256: string; mb: number; news: string[] };
+export type Update = { version: string; url: string; sha256: string; mb: number; news: string[]; patchUrl?: string; patchMb?: number };
 type Phone = { version: string; abis: string[]; ready: string };
 
 // This project's own releases: a fork must never offer its users upstream's APKs,
@@ -44,7 +44,20 @@ export function pick(releases: Release[], phone: Pick<Phone, 'version' | 'abis'>
     if (!version || r.draft || !isNewer(version, best?.version ?? phone.version)) continue;
     const file = phone.abis.map((abi) => r.assets.find((a) => CHIP[abi] && a.name.endsWith(`-${CHIP[abi]}.apk`))).find(Boolean);
     const sha256 = file?.digest?.replace(/^sha256:/, '');
-    if (file && sha256) best = { version, url: file.browser_download_url, sha256, mb: Math.round(file.size / 1e6), news: whatsNew(r.body ?? '') };
+    if (file && sha256) {
+      // A patch from the version he is running: a few megabytes instead of the whole file.
+      const patch = r.assets.find((a) => a.name === `patch-${phone.version}-to-${version}.bin`);
+      const small = patch && patch.size < file.size / 2;
+      best = {
+        version,
+        url: file.browser_download_url,
+        sha256,
+        mb: Math.round(file.size / 1e6),
+        news: whatsNew(r.body ?? ''),
+        patchUrl: small ? patch.browser_download_url : undefined,
+        patchMb: small ? Math.max(1, Math.round(patch.size / 1e6)) : undefined,
+      };
+    }
   }
   return best;
 }
@@ -89,5 +102,10 @@ export function download(u: Update, onPercent: (n: number) => void): Promise<voi
   const onData = new Channel<{ percent: number }>();
   onData.onmessage = (m) => onPercent(m.percent);
   return invoke('plugin:ultronupdate|get', { url: u.url, sha256: u.sha256, mb: u.mb, onData });
+}
+export function downloadPatch(u: Update, onPercent: (n: number) => void): Promise<void> {
+  const onData = new Channel<{ percent: number }>();
+  onData.onmessage = (m) => onPercent(m.percent);
+  return invoke('plugin:ultronupdate|patch', { url: u.patchUrl, sha256: u.sha256, mb: u.patchMb ?? 0, onData });
 }
 export const install = (): Promise<void> => invoke('plugin:ultronupdate|install');

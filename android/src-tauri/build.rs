@@ -33,7 +33,7 @@ fn main() {
             )
             .plugin("ultronpilot", plugin(&["state", "allow", "fly", "halt"]))
             .plugin("ultroncommand", plugin(&["run", "lookup"]))
-            .plugin("ultronupdate", plugin(&["state", "get", "install"]))
+            .plugin("ultronupdate", plugin(&["state", "get", "install", "patch"]))
             .plugin("atreesorb", plugin(&["status", "ask", "show", "hide", "setState", "setLevel"]))
             .plugin("atreestermux", plugin(&["status", "open", "settings", "run", "tools"]))
             .plugin("atreessite", plugin(&["check"]))

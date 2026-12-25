@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowDown, Check, X } from 'lucide-react';
 import { errorText } from '../lib/brain';
 import { onPhone } from '../lib/phone';
-import { checkIsDue, download, findUpdate, install, lastFound, later, mayAsk, phoneApp, type Update } from '../lib/update';
+import { checkIsDue, download, downloadPatch, findUpdate, install, lastFound, later, mayAsk, phoneApp, type Update } from '../lib/update';
 
 type Step = 'none' | 'checking' | 'newest' | 'found' | 'loading' | 'ready' | 'failed';
 
@@ -58,7 +58,19 @@ export function useUpdate(free: boolean) {
       if (step !== 'ready') {
         setPercent(0);
         setStep('loading');
-        await download(update, setPercent);
+        // The patch first, when the release has one and the app kept the file it was installed
+        // from. Any failure at all - no base, a bad patch, a broken download - is not his problem
+        // to see: the whole file is downloaded instead, silently.
+        if (update.patchUrl) {
+          try {
+            await downloadPatch(update, setPercent);
+          } catch {
+            setPercent(0);
+            await download(update, setPercent);
+          }
+        } else {
+          await download(update, setPercent);
+        }
         setStep('ready');
       }
       await install();

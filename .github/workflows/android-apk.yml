@@ -290,6 +290,41 @@ jobs:
             gh release view "$TAG" --json assets --jq '.assets[] | "\(.name) \(.size) \(.updatedAt)"' || true
           } 2>&1 | tee -a /tmp/apk-build.log
 
+      # A patch from the release before this one, so the phone downloads the difference
+      # instead of the whole file. It has to reproduce the new APK byte for byte: the app
+      # checks the published sha256 before installing, and Android itself refuses anything
+      # that is not signed with the same key, so a bad patch can never become a bad install.
+      # Never fails the build: a release without a patch is still a release.
+      - name: Publish a patch from the previous release
+        if: success()
+        continue-on-error: true
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -o pipefail
+          {
+            VERSION=$(python3 -c "import json;print(json.load(open('android/src-tauri/tauri.conf.json'))['version'])")
+            TAG="android-v$VERSION"
+            NEW="Atrees-$VERSION-arm64.apk"
+            echo "== patch for $TAG"
+            [ -f "$NEW" ] || { echo "no new apk to patch from"; exit 0; }
+            PREV=$(gh release list --limit 30 --json tagName,createdAt --jq 'sort_by(.createdAt) | reverse | map(.tagName) | map(select(startswith("android-v"))) | map(select(. != "'"$TAG"'")) | .[0]')
+            [ -n "$PREV" ] || { echo "no earlier release"; exit 0; }
+            echo "previous: $PREV"
+            rm -rf /tmp/prev && mkdir -p /tmp/prev
+            gh release download "$PREV" -p 'Atrees-*-arm64.apk' -D /tmp/prev || { echo "previous release has no arm64 apk"; exit 0; }
+            OLD=$(ls /tmp/prev/*.apk | head -1)
+            FROM=$(basename "$OLD" | sed -E 's/^Atrees-(.+)-arm64\.apk$/\1/')
+            echo "from $FROM to $VERSION"
+            ls -l "$OLD" "$NEW"
+            python3 scripts/make-patch.py "$OLD" "$NEW" "patch-$FROM-to-$VERSION.bin"
+            ls -l "patch-$FROM-to-$VERSION.bin"
+            sha256sum "patch-$FROM-to-$VERSION.bin"
+            gh release upload "$TAG" "patch-$FROM-to-$VERSION.bin" --clobber
+            gh release view "$TAG" --json assets --jq '.assets[] | "\(.name) \(.size)"'
+          } 2>&1 | tee -a /tmp/apk-build.log
+
       # Every run keeps its log on the ci-logs branch so it can be read without
       # signing in to GitHub: the release step is allowed to fail quietly, and its
       # output is the only way to see why.

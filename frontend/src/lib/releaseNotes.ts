@@ -11,6 +11,15 @@ export type Notes = {
 
 export const NOTES: Notes[] = [
   {
+    version: '1.0.32',
+    items: [
+      ['An update is a few megabytes now, not forty', 'The app keeps the file it was installed from, and the release carries a patch that turns that file into the new one. What used to be forty megabytes is around six. The patch has to reproduce the published file exactly: the app checks its fingerprint before installing, and Android refuses anything not signed with the same key, so a patch that goes wrong cannot install. If anything at all goes wrong, the whole file is downloaded instead, and nothing is said about it.'],
+    ],
+    itemsAr: [
+      ['التحديث بقى كام ميجا بدل أربعين', 'التطبيق بيحتفظ بالملف اللي اتعمل تثبيته منه، وكل نسخة جديدة معاها باتش بيحوّل الملف ده للنسخة الجديدة. اللي كان أربعين ميجا بقى حوالي ستة. والباتش لازم يطلع نفس الملف المنشور بالظبط: التطبيق بيتأكد من بصمته قبل التثبيت، وأندرويد بيرفض أي حاجة مش متوقعة بنفس المفتاح، فباتش غلط مستحيل يتثبت. ولو أي حاجة غلطت، الملف كله بيتحمّل بداله، ومفيش حاجة بتتقال.'],
+    ],
+  },
+  {
     version: '1.0.31',
     items: [
       ['A lighter download', 'The app carries its own engine as a compiled library, and that library was shipping with the names of every function inside it and without the compiler being asked to make it small. It is stripped and built small now, so every update is lighter on your connection. Nothing about how the app works has changed.'],
