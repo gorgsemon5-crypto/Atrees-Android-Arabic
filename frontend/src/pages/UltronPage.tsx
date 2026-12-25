@@ -103,8 +103,9 @@ export type Settings = {
 const DEFAULTS: Settings = {
   accent: 'ultron',
   ears: 'browser',
-  // On the phone Atrees speaks Egyptian Arabic out of the box; the PC keeps English.
-  lang: onPhone() ? 'ar-EG' : 'en-IN',
+  // One product, one language: Atrees speaks Egyptian Arabic out of the box on
+  // the PC as well as the phone. English is one setting away in Settings.
+  lang: 'ar-EG',
   engine: 'ultron',
   browserVoice: '',
   kokoroVoice: 'bm_george',
