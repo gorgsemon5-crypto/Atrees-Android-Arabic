@@ -1753,16 +1753,19 @@ export function UltronPage() {
   // ------------------------------------------------------------------- view
   const accent = ACCENTS[settings.accent].c;
   const listening = (!!streamRef.current || phoneEarsRef.current) && phase !== 'idle';
+  const ar = pcIsArabic();
   const statusText = {
-    idle: 'Standby',
+    idle: ar ? 'مستني' : 'Standby',
     listening:
       settings.wakeWord && now.getTime() >= awakeUntil
-        ? onPhone() ? 'Listening for “Atrees” (عتريس)' : 'Listening for “Ultron”'
+        ? ar ? 'سامع «يا عتريس»' : onPhone() ? 'Listening for “Atrees” (عتريس)' : 'Listening for “Ultron”'
         : settings.wakeWord
-          ? `Listening · follow-up ${Math.max(0, Math.ceil((awakeUntil - now.getTime()) / 1000))}s`
-          : 'Listening',
-    thinking: 'Processing',
-    speaking: 'Speaking',
+          ? ar
+            ? `سامع · باقي ${Math.max(0, Math.ceil((awakeUntil - now.getTime()) / 1000))} ثانية`
+            : `Listening · follow-up ${Math.max(0, Math.ceil((awakeUntil - now.getTime()) / 1000))}s`
+          : ar ? 'سامع' : 'Listening',
+    thinking: ar ? 'بيفكر' : 'Processing',
+    speaking: ar ? 'بيتكلم' : 'Speaking',
   }[phase];
 
   return (
@@ -2585,6 +2588,9 @@ function uptime(s: number): string {
 /** "12s ago", "4m ago" for the Now feed. */
 function ago(ts: number): string {
   const s = Math.max(0, Date.now() / 1000 - ts);
+  if (pcIsArabic()) {
+    return s < 60 ? `من ${Math.round(s)} ثانية` : s < 3600 ? `من ${Math.round(s / 60)} دقيقة` : `من ${Math.round(s / 3600)} ساعة`;
+  }
   return s < 60 ? `${Math.round(s)}s ago` : s < 3600 ? `${Math.round(s / 60)}m ago` : `${Math.round(s / 3600)}h ago`;
 }
 
