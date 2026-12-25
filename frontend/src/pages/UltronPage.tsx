@@ -793,7 +793,7 @@ export function UltronPage() {
           ? isOwnerVoice(ring, from, ring.pos - ring.rate * (settingsRef.current.pauseMs / 1000 - 0.3))
           : checkNoAudio();
       void check.then((v) =>
-        v.owner ? heardRef.current(said) : setLog((l) => [...l, { role: 'system', text: ignoredNote(said, v) }]),
+        v.owner ? heardRef.current(said) : setLog((l) => [...l, { role: 'system', text: ignoredNote(said, v, settingsRef.current.lang === 'ar-EG') }]),
       );
     };
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -830,7 +830,9 @@ export function UltronPage() {
     r.onerror = (e: any) => {
       console.warn('[ultron] speech recognition error:', e.error, e.message);
       if (!['no-speech', 'aborted'].includes(e.error)) {
-        setLog((l) => [...l, { role: 'system', text: `Speech recognition: ${e.error}${e.message ? ` (${e.message})` : ''}` }]);
+        setLog((l) => [...l, { role: 'system', text: settingsRef.current.lang === 'ar-EG'
+          ? `التعرف على الكلام وقف (${e.error})${e.message ? ` (${e.message})` : ''}`
+          : `Speech recognition: ${e.error}${e.message ? ` (${e.message})` : ''}` }]);
       }
       if (e.error === 'network' && ++netErrRef.current < 3) {
         retryMs = 1000; // internet blip: retry the browser recognizer first
@@ -838,7 +840,9 @@ export function UltronPage() {
       }
       if (['not-allowed', 'service-not-allowed', 'network', 'language-not-supported'].includes(e.error)) {
         failed = true;
-        setLog((l) => [...l, { role: 'system', text: `Browser speech recognition unavailable (${e.error}); using local Whisper.` }]);
+        setLog((l) => [...l, { role: 'system', text: settingsRef.current.lang === 'ar-EG'
+          ? `التعرف على الكلام مش شغال هنا (${e.error})، فهستخدم Whisper على الجهاز.`
+          : `Browser speech recognition unavailable (${e.error}); using local Whisper.` }]);
         setSettings((s) => ({ ...s, ears: 'whisper' }));
         settingsRef.current = { ...settingsRef.current, ears: 'whisper' };
       }
@@ -885,14 +889,16 @@ export function UltronPage() {
           // The phone's recognizer gives no audio to check: refused while a yes is pending (#81).
           void checkNoAudio().then((v) => {
             if (v.owner) return heardRef.current(said);
-            setLog((l) => [...l, { role: 'system', text: ignoredNote(said, v) }]);
+            setLog((l) => [...l, { role: 'system', text: ignoredNote(said, v, settingsRef.current.lang === 'ar-EG') }]);
             resumeRef.current();
           });
         },
         (e) => {
           phoneEarsRef.current = false;
           go('idle');
-          setLog((l) => [...l, { role: 'system', text: `Microphone: ${(e as Error)?.message ?? e}` }]);
+          setLog((l) => [...l, { role: 'system', text: settingsRef.current.lang === 'ar-EG'
+            ? `المايك مش شغال: ${(e as Error)?.message ?? e}`
+            : `Microphone: ${(e as Error)?.message ?? e}` }]);
         },
       );
       return;
@@ -1321,7 +1327,9 @@ export function UltronPage() {
       // "stop" / "wait" just silences Ultron (already done above); no reply.
       if (STOP_WORDS.test(said)) return resume();
       const ignore = (why: string) => {
-        if (said) setLog((l) => [...l, { role: 'system', text: `Ignored “${said}” (${why}).` }]);
+        if (said) setLog((l) => [...l, { role: 'system', text: settingsRef.current.lang === 'ar-EG'
+          ? `مسألتش على «${said}» (${why}).`
+          : `Ignored “${said}” (${why}).` }]);
         resume();
       };
       // Whisper hallucinates short filler on near-silence; ignore it.
@@ -1357,7 +1365,7 @@ export function UltronPage() {
       const [{ text }, owner] = await Promise.all([transcribeAudio(blob, 'utterance.webm'), isOwnerBlob(blob)]);
       const said = (text || '').trim();
       if (said && !owner.owner && !STOP_WORDS.test(said)) {
-        say({ role: 'system', text: ignoredNote(said, owner) });
+        say({ role: 'system', text: ignoredNote(said, owner, settingsRef.current.lang === 'ar-EG') });
         return resume();
       }
       await handleHeard(text || '');
