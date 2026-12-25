@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- «اتصل بماما»: a name is looked up in contacts, read only, and only when he says a name. -->
+    <uses-permission android:name="android.permission.READ_CONTACTS" />
     <!-- Android 11 and newer hide the installed apps from an app that does not ask for
          them, so "open YouTube" answered "not installed" on a phone that had it. This
          permission is normal level: no prompt, and no store policy applies to a build

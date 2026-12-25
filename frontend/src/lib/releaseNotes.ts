@@ -11,6 +11,15 @@ export type Notes = {
 
 export const NOTES: Notes[] = [
   {
+    version: '1.0.33',
+    items: [
+      ['«اتصل بماما» works, not just a number', 'Say a name and it finds that person in your contacts and opens the dialer with their number. If two people share the name it says who it found and asks for the rest; if nobody does, it says so. It never guesses, and it only asks for contacts permission the first time you use a name.'],
+    ],
+    itemsAr: [
+      ['«اتصل بماما» بقت شغالة، مش رقم بس', 'قول اسم وهو بيدوّر عليه في جهات الاتصال ويفتح الاتصال برقمه. لو فيه اتنين بنفس الاسم يقولك لقى مين ويطلب باقي الاسم؛ ولو مفيش حد يقولك. وعمره ما بيخمّن، وبيطلب إذن جهات الاتصال أول مرة بس وإنت بتقول اسم.'],
+    ],
+  },
+  {
     version: '1.0.32',
     items: [
       ['An update is a few megabytes now, not forty', 'The app keeps the file it was installed from, and the release carries a patch that turns that file into the new one. What used to be forty megabytes is around six. The patch has to reproduce the published file exactly: the app checks its fingerprint before installing, and Android refuses anything not signed with the same key, so a patch that goes wrong cannot install. If anything at all goes wrong, the whole file is downloaded instead, and nothing is said about it.'],

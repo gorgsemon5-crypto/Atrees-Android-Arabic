@@ -91,8 +91,9 @@ const RULES: Rule[] = [
     const page = PAGES[(m[1] ?? '').toLowerCase()];
     return page ? { action: 'settings', text: page } : null;
   }],
-  // A number only: names need the contacts permission, which comes later.
   ['(?:call|dial|phone) (\\+?[\\d ()-]{3,20})', (m) => ({ action: 'call', text: m[1].replace(/[^\d+]/g, '') })],
+  // A name: the phone looks it up in contacts and never guesses between two people.
+  ['(?:call|dial|phone) (\\p{L}[\\p{L} .\'-]{1,39})', (m) => ({ action: 'call', text: m[1].trim() })],
   ['play (?!(?:me |a |an |the |some |any |my )*(?:games?|quiz|chess|cards|trivia|music|songs?|videos?|something|anything|along|with|it|that|this|them|one|store)$)(?!.*\\b(?:game|quiz|chess|with me|and then)\\b)(.{2,80})', (m) => {
     const what = m[1].replace(/^(?:me )?(?:(?:a|the|this|some) )?(?:(?:song|track|video)s? (?:called|named|of|by) )?/i, '').trim();
     const on = what.match(/^(.{2,}) (?:on|in|with) (youtube|spotify)$/i);
@@ -200,6 +201,8 @@ function normalizeArabicBody(input: string): string {
     (_m, what: string) => `play ${what}`);
   s = s.replace(/^(?:افتح|شغل|شغّل) (?:تطبيق )?(.+)$/u, 'open $1');
   s = s.replace(/^(?:اتصل|كلم|رن) (?:على )?(\+?[\d\s()-]{3,20})$/u, 'call $1');
+  // «اتصل بماما»، «كلم أحمد»: a name, looked up in contacts.
+  s = s.replace(/^(?:اتصل|كلم|رن) (?:ب|على )?([\p{L}][\p{L}\s.'-]{1,39})$/u, 'call $1');
   return s;
 }
 

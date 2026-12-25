@@ -14,12 +14,16 @@ import android.os.BatteryManager
 import android.os.Handler
 import android.os.Looper
 import android.provider.AlarmClock
+import android.provider.ContactsContract
 import android.provider.MediaStore
 import android.provider.Settings
 import android.view.KeyEvent
 import app.tauri.annotation.Command
 import app.tauri.annotation.InvokeArg
+import app.tauri.annotation.Permission
+import app.tauri.annotation.PermissionCallback
 import app.tauri.annotation.TauriPlugin
+import app.tauri.PermissionState
 import app.tauri.plugin.Invoke
 import app.tauri.plugin.JSObject
 import app.tauri.plugin.Plugin
@@ -50,16 +54,24 @@ class LookupArgs {
  * The instant commands (frontend/src/lib/commands.ts), with what every app may do: no permission is
  * asked for. Media keys and volume are adapted from Vikas Kashyap's Ultron phone app (Player.kt).
  */
-@TauriPlugin
+@TauriPlugin(
+    permissions = [Permission(strings = [android.Manifest.permission.READ_CONTACTS], alias = "contacts")]
+)
 class CommandPlugin(private val activity: Activity) : Plugin(activity) {
     private val work = Executors.newSingleThreadExecutor()
+    /** The name waiting for the contacts permission, so the answer goes back to the same question. */
+    private var asking: String? = null
+    /** A permission question is on screen: the callback answers it, not this call. */
+    private var waiting = false
     private val audio get() = activity.getSystemService(Context.AUDIO_SERVICE) as AudioManager
 
     @Command
     fun run(invoke: Invoke) {
         val a = invoke.parseArgs(CommandArgs::class.java)
-        val said = try { act(a) } catch (_: ActivityNotFoundException) { if (a.action in CLOCK) "Your clock app doesn't let me set that. Please set it there yourself." else null }
+        waiting = false
+        val said = try { act(a, invoke) } catch (_: ActivityNotFoundException) { if (a.action in CLOCK) "Your clock app doesn't let me set that. Please set it there yourself." else null }
             catch (_: SecurityException) { "Your phone didn't allow that." }
+        if (waiting) return // the contacts question is on screen; contactsAnswered answers it
         val answer = { text: String? -> invoke.resolve(JSObject().apply { if (text != null) put("said", text) }) }
         val sound = when (a.action) { "play", "next", "previous" -> true; "pause" -> false; else -> null }
         if (said == null || sound == null || said == SILENT) return answer(said)
@@ -100,7 +112,7 @@ class CommandPlugin(private val activity: Activity) : Plugin(activity) {
     }
 
     /** What Ultron says, or null when this phone can't: the sentence then goes to the AI. */
-    private fun act(a: CommandArgs): String? = when (a.action) {
+    private fun act(a: CommandArgs, invoke: Invoke): String? = when (a.action) {
         "open" -> open(a.text)
         "settings" -> PAGES[a.text]?.let { page ->
             go(Intent(page))
@@ -134,9 +146,88 @@ class CommandPlugin(private val activity: Activity) : Plugin(activity) {
         "torch" -> torch(a.number == 1)
         "battery" -> battery()
         // The dialer opens with the number: you press call.
-        "call" -> if (!Regex("""\+?\d{3,15}""").matches(a.text)) null else { go(Intent(Intent.ACTION_DIAL, Uri.fromParts("tel", a.text, null))); "Press call when you're ready." }
+        // The dialer opens with the number: you press call. A name is looked up in contacts first.
+        "call" -> if (Regex("""\+?\d{3,15}""").matches(a.text)) {
+            go(Intent(Intent.ACTION_DIAL, Uri.fromParts("tel", a.text, null)))
+            if (arabicUi()) "الرقم جاهز، اضغط اتصال لما تكون جاهز." else "Press call when you're ready."
+        } else contactCall(a.text, invoke)
         "playthis" -> play(a.text.take(100))
         else -> null
+    }
+
+    /**
+     * «اتصل بماما»: the name becomes the number in contacts. It never guesses between two people:
+     * it says who it found and asks for the rest of the name.
+     */
+    private fun contactCall(name: String, invoke: Invoke): String? {
+        val wanted = name.trim().removePrefix("ب").removePrefix("ال").trim()
+        if (wanted.length < 2) return null
+        if (getPermissionState("contacts") != PermissionState.GRANTED) {
+            asking = wanted
+            waiting = true
+            requestPermissionForAlias("contacts", invoke, "contactsAnswered")
+            return null
+        }
+        return findContact(wanted)
+    }
+
+    @PermissionCallback
+    private fun contactsAnswered(invoke: Invoke) {
+        val name = asking
+        asking = null
+        waiting = false
+        if (getPermissionState("contacts") != PermissionState.GRANTED) {
+            val no = if (arabicUi()) "مش هقدر أجيب الرقم من غير إذن جهات الاتصال." else "I can't look a name up without your contacts permission."
+            return invoke.resolve(JSObject().apply { put("said", no) })
+        }
+        val said = if (name == null) null else findContact(name)
+        invoke.resolve(JSObject().apply { if (said != null) put("said", said) })
+    }
+
+    /** One match dials. Two say who they are. None says so. */
+    private fun findContact(name: String): String? {
+        val uri = ContactsContract.CommonDataKinds.Phone.CONTENT_URI
+        val cols = arrayOf(ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME, ContactsContract.CommonDataKinds.Phone.NUMBER)
+        val hits = LinkedHashMap<String, String>()
+        try {
+            activity.contentResolver.query(uri, cols, null, null, "${ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME} ASC")?.use { c ->
+                val nameAt = c.getColumnIndexOrThrow(cols[0])
+                val numberAt = c.getColumnIndexOrThrow(cols[1])
+                while (c.moveToNext() && hits.size < 25) {
+                    val who = c.getString(nameAt)?.trim() ?: continue
+                    val number = c.getString(numberAt)?.trim() ?: continue
+                    if (same(who, name) && !hits.containsKey(who)) hits[who] = number
+                }
+            }
+        } catch (_: SecurityException) {
+            return if (arabicUi()) "مش هقدر أقرا جهات الاتصال." else "I can't read your contacts."
+        }
+        val arabic = arabicUi()
+        return when (hits.size) {
+            0 -> if (arabic) "مفيش حد اسمه «$name» في جهات الاتصال." else "Nobody called $name is in your contacts."
+            1 -> {
+                val who = hits.keys.first()
+                go(Intent(Intent.ACTION_DIAL, Uri.fromParts("tel", hits.values.first(), null)))
+                if (arabic) "بتصل بـ $who." else "Calling $who."
+            }
+            else -> {
+                val names = hits.keys.take(3)
+                val more = if (hits.size > 3) (if (arabic) " وغيرهم" else " and others") else ""
+                if (arabic) "فيه أكتر من واحد: ${names.joinToString("، ")}$more. قول الاسم كامل."
+                else "More than one: ${names.joinToString(", ")}$more. Say the full name."
+            }
+        }
+    }
+
+    /** Arabic names are written several ways (أ إ آ ا, ة ه, ى ي): compare them as the same letters. */
+    private fun same(contact: String, said: String): Boolean {
+        val norm = { t: String ->
+            t.lowercase(Locale.ROOT).replace("أ", "ا").replace("إ", "ا").replace("آ", "ا")
+                .replace("ة", "ه").replace("ى", "ي").replace("\u0640", "").trim()
+        }
+        val a = norm(contact)
+        val b = norm(said)
+        return a.contains(b) || b.contains(a)
     }
 
     /** Starts a timer. Samsung's clock takes none from other apps: then it sets an alarm, and gives its time. */
