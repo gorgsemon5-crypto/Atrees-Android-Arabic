@@ -1,0 +1,467 @@
+== atrees apk build Fri Dec 25 21:43:49 UTC 2026 on 4099580
+== signing key
+using the keystore already in the repo
+== sdkmanager: /usr/local/lib/android/sdk/cmdline-tools/latest/bin/sdkmanager
+== ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+build-tools
+cmake
+cmdline-tools
+extras
+licenses
+ndk
+packages-list.txt
+platform-tools
+platforms
+yes: standard output: Broken pipe
+Loading package information...                                                  Loading local repository...                                                     [                                       ] 3% Loading local repository...        [                                       ] 3% Fetch remote repository...         [=                                      ] 3% Fetch remote repository...         [=                                      ] 4% Fetch remote repository...         [=                                      ] 5% Fetch remote repository...         [==                                     ] 5% Fetch remote repository...         [==                                     ] 6% Fetch remote repository...         [==                                     ] 7% Fetch remote repository...         [==                                     ] 7% Computing updates...               [===                                    ] 8% Computing updates...               [===                                    ] 10% Computing updates...              [===                                    ] 10% Installing NDK (Side by side) 27.2[===                                    ] 10% Downloading android-ndk-r27c-linux[====                                   ] 10% Downloading android-ndk-r27c-linux[====                                   ] 11% Downloading android-ndk-r27c-linux[====                                   ] 12% Downloading android-ndk-r27c-linux[=====                                  ] 13% Downloading android-ndk-r27c-linux[=====                                  ] 14% Downloading android-ndk-r27c-linux[=====                                  ] 15% Downloading android-ndk-r27c-linux[======                                 ] 15% Downloading android-ndk-r27c-linux[======                                 ] 16% Downloading android-ndk-r27c-linux[======                                 ] 17% Downloading android-ndk-r27c-linux[=======                                ] 18% Downloading android-ndk-r27c-linux[=======                                ] 19% Downloading android-ndk-r27c-linux[=======                                ] 20% Downloading android-ndk-r27c-linux[========                               ] 20% Downloading android-ndk-r27c-linux[========                               ] 21% Downloading android-ndk-r27c-linux[========                               ] 22% Downloading android-ndk-r27c-linux[=========                              ] 23% Downloading android-ndk-r27c-linux[=========                              ] 24% Downloading android-ndk-r27c-linux[=========                              ] 25% Downloading android-ndk-r27c-linux[==========                             ] 25% Downloading android-ndk-r27c-linux[==========                             ] 26% Downloading android-ndk-r27c-linux[==========                             ] 27% Downloading android-ndk-r27c-linux[===========                            ] 28% Downloading android-ndk-r27c-linux[===========                            ] 29% Downloading android-ndk-r27c-linux[===========                            ] 30% Downloading android-ndk-r27c-linux[============                           ] 30% Downloading android-ndk-r27c-linux[============                           ] 31% Downloading android-ndk-r27c-linux[============                           ] 32% Downloading android-ndk-r27c-linux[============                           ] 33% Downloading android-ndk-r27c-linux[============                           ] 33% Unzipping...                      [============                           ] 33% Unzipping... android-ndk-r27c/    [============                           ] 33% Unzipping... android-ndk-r27c/READ[=============                          ] 33% Unzipping... android-ndk-r27c/READ[=============                          ] 33% Unzipping... android-ndk-r27c/meta[=============                          ] 33% Unzipping... android-ndk-r27c/shad[=============                          ] 33% Unzipping... android-ndk-r27c/ndk-[=============                          ] 33% Unzipping... android-ndk-r27c/wrap[=============                          ] 33% Unzipping... android-ndk-r27c/ndk-[=============                          ] 33% Unzipping... android-ndk-r27c/tool[=============                          ] 34% Unzipping... android-ndk-r27c/tool[=============                          ] 35% Unzipping... android-ndk-r27c/tool[==============                         ] 35% Unzipping... android-ndk-r27c/tool[==============                         ] 36% Unzipping... android-ndk-r27c/tool[==============                         ] 37% Unzipping... android-ndk-r27c/tool[===============                        ] 38% Unzipping... android-ndk-r27c/tool[===============                        ] 39% Unzipping... android-ndk-r27c/tool[===============                        ] 40% Unzipping... android-ndk-r27c/tool[================                       ] 40% Unzipping... android-ndk-r27c/tool[================                       ] 41% Unzipping... android-ndk-r27c/tool[================                       ] 42% Unzipping... android-ndk-r27c/tool[=================                      ] 43% Unzipping... android-ndk-r27c/tool[=================                      ] 44% Unzipping... android-ndk-r27c/tool[=================                      ] 45% Unzipping... android-ndk-r27c/tool[==================                     ] 45% Unzipping... android-ndk-r27c/tool[==================                     ] 46% Unzipping... android-ndk-r27c/tool[==================                     ] 47% Unzipping... android-ndk-r27c/tool[===================                    ] 48% Unzipping... android-ndk-r27c/tool[===================                    ] 49% Unzipping... android-ndk-r27c/tool[===================                    ] 50% Unzipping... android-ndk-r27c/tool[====================                   ] 50% Unzipping... android-ndk-r27c/tool[====================                   ] 51% Unzipping... android-ndk-r27c/tool[====================                   ] 52% Unzipping... android-ndk-r27c/tool[=====================                  ] 53% Unzipping... android-ndk-r27c/tool[=====================                  ] 54% Unzipping... android-ndk-r27c/tool[=====================                  ] 54% Unzipping... android-ndk-r27c/buil[=====================                  ] 54% Unzipping... android-ndk-r27c/sour[=====================                  ] 54% Unzipping... android-ndk-r27c/NOTI[=====================                  ] 54% Unzipping... android-ndk-r27c/ndk-[=====================                  ] 54% Unzipping... android-ndk-r27c/NOTI[=====================                  ] 54% Unzipping... android-ndk-r27c/pyth[=====================                  ] 54% Unzipping... android-ndk-r27c/preb[=====================                  ] 54% Unzipping... android-ndk-r27c/ndk-[=====================                  ] 54% Unzipping... android-ndk-r27c/sour[=====================                  ] 54% Unzipping... android-ndk-r27c/simp[=====================                  ] 55% Unzipping... android-ndk-r27c/simp[=====================                  ] 55% Unzipping... android-ndk-r27c/CHAN[=======================================] 100% Unzipping... android-ndk-r27c/CHA
+
+Loading package information...                                                  Loading local repository...                                                     [                                       ] 3% Loading local repository...        [                                       ] 3% Fetch remote repository...         [=                                      ] 3% Fetch remote repository...         [=                                      ] 4% Fetch remote repository...         [=                                      ] 5% Fetch remote repository...         [==                                     ] 5% Fetch remote repository...         [==                                     ] 6% Fetch remote repository...         [==                                     ] 7% Fetch remote repository...         [==                                     ] 7% Computing updates...               [===                                    ] 8% Computing updates...               [===                                    ] 10% Computing updates...              [=======================================] 100% Computing updates...             
+
+== npm ci
+npm warn EBADENGINE Unsupported engine {
+npm warn EBADENGINE   package: 'ultron-chat@1.0.1',
+npm warn EBADENGINE   required: { node: '>=22.22', npm: '>=11.19.0 <12' },
+npm warn EBADENGINE   current: { node: 'v22.24.0', npm: '10.9.9' }
+npm warn EBADENGINE }
+
+added 567 packages in 11s
+== web bundle
+
+> ultron-chat@1.0.1 build:tauri
+> tsc -b && vite build --outDir dist
+
+[36mvite v8.4.4 [32mbuilding client environment for production...[36m[39m
+transforming...
+✓ 3704 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/assets/ticker.worker-DBuvIUkn.js                          0.03 kB
+dist/registerSW.js                                             0.13 kB
+dist/manifest.webmanifest                                      0.33 kB
+dist/index.html                                                1.85 kB │ gzip:   0.93 kB
+dist/assets/KaTeX_Size3-Regular-CTq5MqoE.woff                  4.42 kB
+dist/assets/KaTeX_Size4-Regular-Dl5lxZxV.woff2                 4.92 kB
+dist/assets/KaTeX_Size2-Regular-Dy4dx90m.woff2                 5.20 kB
+dist/assets/KaTeX_Size1-Regular-mCD8mA8B.woff2                 5.46 kB
+dist/assets/KaTeX_Size4-Regular-BF-4gkZK.woff                  5.98 kB
+dist/assets/KaTeX_Size2-Regular-oD1tc_U0.woff                  6.18 kB
+dist/assets/KaTeX_Size1-Regular-C195tn64.woff                  6.49 kB
+dist/assets/KaTeX_Caligraphic-Regular-Di6jR-x-.woff2           6.90 kB
+dist/assets/KaTeX_Caligraphic-Bold-Dq_IR9rO.woff2              6.91 kB
+dist/assets/geist-cyrillic-ext-wght-normal-DjL33-gN.woff2      7.42 kB
+dist/assets/KaTeX_Size3-Regular-DgpXs0kz.ttf                   7.58 kB
+dist/assets/KaTeX_Caligraphic-Regular-CTRA-rTL.woff            7.65 kB
+dist/assets/KaTeX_Caligraphic-Bold-BEiXGLvX.woff               7.71 kB
+dist/assets/geist-vietnamese-wght-normal-6IgcOCM7.woff2        8.00 kB
+dist/assets/KaTeX_Script-Regular-D3wIWfF6.woff2                9.64 kB
+dist/assets/KaTeX_SansSerif-Regular-DDBCnlJ7.woff2            10.34 kB
+dist/assets/KaTeX_Size4-Regular-DWFBv043.ttf                  10.36 kB
+dist/assets/KaTeX_Script-Regular-D5yQViql.woff                10.58 kB
+dist/assets/KaTeX_Fraktur-Regular-CTYiF6lA.woff2              11.31 kB
+dist/assets/KaTeX_Fraktur-Bold-CL6g_b3V.woff2                 11.34 kB
+dist/assets/KaTeX_Size2-Regular-B7gKUWhC.ttf                  11.50 kB
+dist/assets/KaTeX_SansSerif-Italic-C3H0VqGB.woff2             12.02 kB
+dist/assets/KaTeX_SansSerif-Bold-D1sUS0GD.woff2               12.21 kB
+dist/assets/KaTeX_Size1-Regular-Dbsnue_I.ttf                  12.22 kB
+dist/assets/KaTeX_SansSerif-Regular-CS6fqUqJ.woff             12.31 kB
+dist/assets/KaTeX_Caligraphic-Regular-wX97UBjC.ttf            12.34 kB
+dist/assets/KaTeX_Caligraphic-Bold-ATXxdsX0.ttf               12.36 kB
+dist/assets/KaTeX_Fraktur-Regular-Dxdc4cR9.woff               13.20 kB
+dist/assets/KaTeX_Fraktur-Bold-BsDP51OF.woff                  13.29 kB
+dist/assets/KaTeX_Typewriter-Regular-CO6r4hn1.woff2           13.56 kB
+dist/assets/KaTeX_SansSerif-Italic-DN2j7dab.woff              14.11 kB
+dist/assets/KaTeX_SansSerif-Bold-DbIhKOiC.woff                14.40 kB
+dist/assets/geist-cyrillic-wght-normal-BEAKL7Jp.woff2         15.08 kB
+dist/assets/KaTeX_Typewriter-Regular-C0xS9mPB.woff            16.02 kB
+dist/assets/KaTeX_Math-BoldItalic-CZnvNsCZ.woff2              16.40 kB
+dist/assets/KaTeX_Math-Italic-t53AETM-.woff2                  16.44 kB
+dist/assets/geist-latin-ext-wght-normal-DC-KSUi6.woff2        16.51 kB
+dist/assets/KaTeX_Script-Regular-C5JkGWo-.ttf                 16.64 kB
+dist/assets/KaTeX_Main-BoldItalic-DxDJ3AOS.woff2              16.78 kB
+dist/assets/KaTeX_Main-Italic-NWA7e6Wa.woff2                  16.98 kB
+dist/assets/KaTeX_Math-BoldItalic-iY-2wyZ7.woff               18.66 kB
+dist/assets/KaTeX_Math-Italic-DA0__PXp.woff                   18.74 kB
+dist/assets/KaTeX_Main-BoldItalic-SpSLRI95.woff               19.41 kB
+dist/assets/KaTeX_SansSerif-Regular-BNo7hRIc.ttf              19.43 kB
+dist/assets/KaTeX_Fraktur-Regular-CB_wures.ttf                19.57 kB
+dist/assets/KaTeX_Fraktur-Bold-BdnERNNW.ttf                   19.58 kB
+dist/assets/KaTeX_Main-Italic-BMLOBm91.woff                   19.67 kB
+dist/assets/KaTeX_SansSerif-Italic-YYjJ1zSn.ttf               22.36 kB
+dist/assets/KaTeX_SansSerif-Bold-CFMepnvq.ttf                 24.50 kB
+dist/assets/KaTeX_Main-Bold-Cx986IdX.woff2                    25.32 kB
+dist/assets/KaTeX_Main-Regular-B22Nviop.woff2                 26.27 kB
+dist/assets/KaTeX_Typewriter-Regular-D3Ib7_Hf.ttf             27.55 kB
+dist/assets/KaTeX_AMS-Regular-BQhdFMY1.woff2                  28.07 kB
+dist/assets/geist-latin-wght-normal-BgDaEnEv.woff2            29.40 kB
+dist/assets/KaTeX_Main-Bold-Jm3AIy58.woff                     29.91 kB
+dist/assets/KaTeX_Main-Regular-Dr94JaBh.woff                  30.77 kB
+dist/assets/KaTeX_Math-BoldItalic-B3XSjfu4.ttf                31.19 kB
+dist/assets/KaTeX_Math-Italic-flOr_0UB.ttf                    31.30 kB
+dist/assets/KaTeX_Main-BoldItalic-DzxPMmG6.ttf                32.96 kB
+dist/assets/KaTeX_AMS-Regular-DMm9YOAa.woff                   33.51 kB
+dist/assets/KaTeX_Main-Italic-3WenGoN9.ttf                    33.58 kB
+dist/assets/KaTeX_Main-Bold-waoOVXN0.ttf                      51.33 kB
+dist/assets/KaTeX_Main-Regular-ypZvNtVU.ttf                   53.58 kB
+dist/assets/KaTeX_AMS-Regular-DRggAlZN.ttf                    63.63 kB
+dist/assets/splash-art-Dn0Qutgu.png                          331.68 kB
+dist/assets/index-zIkuyk6K.css                                95.49 kB │ gzip:  21.31 kB
+dist/assets/dist-js-DuFbqeQg.js                                0.11 kB │ gzip:   0.12 kB
+dist/assets/dist-js-UtfeV0Qj.js                                0.16 kB │ gzip:   0.15 kB
+dist/assets/runner-cJLtbvwb.js                                 0.54 kB │ gzip:   0.36 kB
+dist/assets/rolldown-runtime-BLXQ4ufn.js                       0.77 kB │ gzip:   0.44 kB
+dist/assets/sitecheck--VbXUYAS.js                              0.85 kB │ gzip:   0.60 kB
+dist/assets/dist-js-CX8TnfQ4.js                                1.20 kB │ gzip:   0.55 kB
+dist/assets/router-DKw1sa-_.js                                36.17 kB │ gzip:  12.95 kB
+dist/assets/react-CVRG-9Ea.js                                218.00 kB │ gzip:  67.91 kB
+dist/assets/markdown-MqE8tfd5.js                             318.08 kB │ gzip:  94.14 kB
+dist/assets/charts-YMMr7SWV.js                               350.77 kB │ gzip: 100.71 kB
+dist/assets/index-HrOzHSGj.js                              1,213.27 kB │ gzip: 364.95 kB
+
+[33m[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.[39m
+[33m[INEFFECTIVE_DYNAMIC_IMPORT] node_modules/@tauri-apps/api/core.js is dynamically imported by src/lib/api.ts, src/lib/store.ts but also statically imported by node_modules/@tauri-apps/api/app.js, node_modules/@tauri-apps/api/image.js, node_modules/@tauri-apps/plugin-dialog/dist-js/index.js, node_modules/@tauri-apps/plugin-process/dist-js/index.js, node_modules/@tauri-apps/plugin-updater/dist-js/index.js, ..., dynamic import will not move module into another chunk.
+[39m
+[33m[INEFFECTIVE_DYNAMIC_IMPORT] src/lib/analytics.ts is dynamically imported by src/lib/store.ts but also statically imported by src/App.tsx, src/main.tsx, dynamic import will not move module into another chunk.
+[39m
+[32m✓ built in 850ms[39m
+
+[36mPWA v2.0.0[39m
+mode      [35mgenerateSW[39m
+precache  [32m28 entries[39m [2m(2973.34 KiB)[22m
+files generated
+  [2mdist/sw.js[22m
+  [2mdist/workbox-9c191d2f.js[22m
+== version code
+1.0.44 -> versionCode 10044
+== tauri android build
+        Info Using installed NDK: /usr/local/lib/android/sdk/ndk/30.0.16248370
+        Info Looking up installed tauri packages to check mismatched versions...
+[1m[92m    Updating[0m crates.io index
+[1m[92m   Compiling[0m wry v0.58.2
+[1m[92m   Compiling[0m tauri v2.13.1
+[1m[92m   Compiling[0m ultron-phone v1.0.1 (/home/runner/work/Atrees-Android-Arabic/Atrees-Android-Arabic/android/src-tauri)
+[1m[92m   Compiling[0m tauri-runtime-wry v2.14.0
+[1m[92m    Finished[0m `dev` profile [unoptimized + debuginfo] target(s) in 13.99s
+        Info symlinking lib "/home/runner/work/Atrees-Android-Arabic/Atrees-Android-Arabic/android/src-tauri/target/aarch64-linux-android/debug/libultron_phone_lib.so" in jniLibs dir "/home/runner/work/Atrees-Android-Arabic/Atrees-Android-Arabic/android/src-tauri/gen/android/app/src/main/jniLibs/arm64-v8a"
+        Info "/home/runner/work/Atrees-Android-Arabic/Atrees-Android-Arabic/android/src-tauri/target/aarch64-linux-android/debug/libultron_phone_lib.so" requires shared lib "libandroid.so"
+        Info "/home/runner/work/Atrees-Android-Arabic/Atrees-Android-Arabic/android/src-tauri/target/aarch64-linux-android/debug/libultron_phone_lib.so" requires shared lib "libdl.so"
+        Info "/home/runner/work/Atrees-Android-Arabic/Atrees-Android-Arabic/android/src-tauri/target/aarch64-linux-android/debug/libultron_phone_lib.so" requires shared lib "liblog.so"
+        Info "/home/runner/work/Atrees-Android-Arabic/Atrees-Android-Arabic/android/src-tauri/target/aarch64-linux-android/debug/libultron_phone_lib.so" requires shared lib "libm.so"
+        Info "/home/runner/work/Atrees-Android-Arabic/Atrees-Android-Arabic/android/src-tauri/target/aarch64-linux-android/debug/libultron_phone_lib.so" requires shared lib "libc.so"
+        Info symlink at "/home/runner/work/Atrees-Android-Arabic/Atrees-Android-Arabic/android/src-tauri/gen/android/app/src/main/jniLibs/arm64-v8a/libultron_phone_lib.so" points to "/home/runner/work/Atrees-Android-Arabic/Atrees-Android-Arabic/android/src-tauri/target/aarch64-linux-android/debug/libultron_phone_lib.so"
+WARNING: The option setting 'android.proguard.failOnMissingFiles=false' is deprecated.
+The current default is 'true'.
+It will be removed in version 10.0 of the Android Gradle plugin.
+Add android.sync.suppressAgpWarnings=UNSUPPORTED_PROJECT_OPTION_USE to the gradle.properties file to suppress this warning.
+WARNING: The option setting 'android.builtInKotlin=false' is deprecated.
+The current default is 'true'.
+It will be removed in version 10.0 of the Android Gradle plugin.
+Add android.sync.suppressAgpWarnings=UNSUPPORTED_PROJECT_OPTION_USE to the gradle.properties file to suppress this warning.
+WARNING: The option setting 'android.newDsl=false' is deprecated.
+The current default is 'true'.
+It will be removed in version 10.0 of the Android Gradle plugin.
+Add android.sync.suppressAgpWarnings=UNSUPPORTED_PROJECT_OPTION_USE to the gradle.properties file to suppress this warning.
+WARNING: API 'applicationVariants' is obsolete and has been replaced with 'AndroidComponentsExtension'.
+It will be removed in version 10.0 of the Android Gradle plugin.
+The legacy variant API is disabled by default in AGP 9.0, but can be re-enabled by adding 
+    android.newDsl=false
+to this project's gradle.properties file.
+For more information, see http://developer.android.com/build/r/new-dsl.
+
+To determine what is calling applicationVariants, use -Pandroid.debug.obsoleteApi=true on the command line to display more information.
+Add android.sync.suppressAgpWarnings=DEPRECATED_DSL to the gradle.properties file to suppress this warning.
+WARNING: API 'testVariants' is obsolete and has been replaced with 'AndroidComponentsExtension'.
+It will be removed in version 10.0 of the Android Gradle plugin.
+The legacy variant API is disabled by default in AGP 9.0, but can be re-enabled by adding 
+    android.newDsl=false
+to this project's gradle.properties file.
+For more information, see http://developer.android.com/build/r/new-dsl.
+
+To determine what is calling testVariants, use -Pandroid.debug.obsoleteApi=true on the command line to display more information.
+Add android.sync.suppressAgpWarnings=DEPRECATED_DSL to the gradle.properties file to suppress this warning.
+WARNING: API 'unitTestVariants' is obsolete and has been replaced with 'AndroidComponentsExtension'.
+It will be removed in version 10.0 of the Android Gradle plugin.
+The legacy variant API is disabled by default in AGP 9.0, but can be re-enabled by adding 
+    android.newDsl=false
+to this project's gradle.properties file.
+For more information, see http://developer.android.com/build/r/new-dsl.
+
+To determine what is calling unitTestVariants, use -Pandroid.debug.obsoleteApi=true on the command line to display more information.
+Add android.sync.suppressAgpWarnings=DEPRECATED_DSL to the gradle.properties file to suppress this warning.
+w: ⚠️ Deprecated 'org.jetbrains.kotlin.android' plugin usage
+The 'org.jetbrains.kotlin.android' plugin in project ':app' is no longer required for Kotlin support since AGP 9.0.
+Solution: Remove both `android.builtInKotlin=true` and `android.newDsl=false` from `gradle.properties`, then migrate to built-in Kotlin.
+See https://kotl.in/gradle/agp-built-in-kotlin for more details.
+
+WARNING: API 'libraryVariants' is obsolete and has been replaced with 'AndroidComponentsExtension'.
+It will be removed in version 10.0 of the Android Gradle plugin.
+The legacy variant API is disabled by default in AGP 9.0, but can be re-enabled by adding 
+    android.newDsl=false
+to this project's gradle.properties file.
+For more information, see http://developer.android.com/build/r/new-dsl.
+
+To determine what is calling libraryVariants, use -Pandroid.debug.obsoleteApi=true on the command line to display more information.
+Add android.sync.suppressAgpWarnings=DEPRECATED_DSL to the gradle.properties file to suppress this warning.
+w: ⚠️ Deprecated 'org.jetbrains.kotlin.android' plugin usage
+The 'org.jetbrains.kotlin.android' plugin in project ':tauri-android' is no longer required for Kotlin support since AGP 9.0.
+Solution: Remove both `android.builtInKotlin=true` and `android.newDsl=false` from `gradle.properties`, then migrate to built-in Kotlin.
+See https://kotl.in/gradle/agp-built-in-kotlin for more details.
+
+        Info connection; remote_addr=127.0.0.1:35178 conn_id=0
+[1m[32m        Info[0m Using installed NDK: /usr/local/lib/android/sdk/ndk/30.0.16248370
+[1m[92m   Compiling[0m wry v0.58.2
+[1m[92m   Compiling[0m tauri v2.13.1
+[1m[92m   Compiling[0m ultron-phone v1.0.1 (/home/runner/work/Atrees-Android-Arabic/Atrees-Android-Arabic/android/src-tauri)
+[1m[92m   Compiling[0m tauri-runtime-wry v2.14.0
+w: file:///home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tauri-2.13.1/mobile/android/src/main/java/app/tauri/AppPlugin.kt:32:35 'fun onBackPressed(): Unit' is deprecated. Deprecated in Java.
+w: file:///home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tauri-2.13.1/mobile/android/src/main/java/app/tauri/plugin/Plugin.kt:130:5 'fun onDestroy(): Unit' is deprecated. use onDestroy(activity: AppCompatActivity) instead.
+w: file:///home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tauri-2.13.1/mobile/android/src/main/java/app/tauri/plugin/Plugin.kt:135:5 'fun onRestart(): Unit' is deprecated. use onRestart(activity: AppCompatActivity) instead.
+w: file:///home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tauri-2.13.1/mobile/android/src/main/java/app/tauri/plugin/Plugin.kt:140:5 'fun onPause(): Unit' is deprecated. use onPause(activity: AppCompatActivity) instead.
+w: file:///home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tauri-2.13.1/mobile/android/src/main/java/app/tauri/plugin/Plugin.kt:145:5 'fun onResume(): Unit' is deprecated. use onResume(activity: AppCompatActivity) instead.
+w: file:///home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tauri-2.13.1/mobile/android/src/main/java/app/tauri/plugin/Plugin.kt:150:5 'fun onStop(): Unit' is deprecated. use onStop(activity: AppCompatActivity) instead.
+w: file:///home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tauri-2.13.1/mobile/android/src/main/java/app/tauri/plugin/PluginHandle.kt:186:22 Java type mismatch: inferred type is 'Class<in CapturedType(*)!>?', but 'Class<*>' was expected.
+[1m[92m    Finished[0m `dev` profile [unoptimized + debuginfo] target(s) in 16.92s
+[1m[32m        Info[0m symlinking lib "/home/runner/work/Atrees-Android-Arabic/Atrees-Android-Arabic/android/src-tauri/target/aarch64-linux-android/debug/libultron_phone_lib.so" in jniLibs dir "/home/runner/work/Atrees-Android-Arabic/Atrees-Android-Arabic/android/src-tauri/gen/android/app/src/main/jniLibs/arm64-v8a"
+[1m[32m        Info[0m "/home/runner/work/Atrees-Android-Arabic/Atrees-Android-Arabic/android/src-tauri/target/aarch64-linux-android/debug/libultron_phone_lib.so" requires shared lib "libandroid.so"
+[1m[32m        Info[0m "/home/runner/work/Atrees-Android-Arabic/Atrees-Android-Arabic/android/src-tauri/target/aarch64-linux-android/debug/libultron_phone_lib.so" requires shared lib "libdl.so"
+[1m[32m        Info[0m "/home/runner/work/Atrees-Android-Arabic/Atrees-Android-Arabic/android/src-tauri/target/aarch64-linux-android/debug/libultron_phone_lib.so" requires shared lib "liblog.so"
+[1m[32m        Info[0m "/home/runner/work/Atrees-Android-Arabic/Atrees-Android-Arabic/android/src-tauri/target/aarch64-linux-android/debug/libultron_phone_lib.so" requires shared lib "libm.so"
+[1m[32m        Info[0m "/home/runner/work/Atrees-Android-Arabic/Atrees-Android-Arabic/android/src-tauri/target/aarch64-linux-android/debug/libultron_phone_lib.so" requires shared lib "libc.so"
+w: file:///home/runner/work/Atrees-Android-Arabic/Atrees-Android-Arabic/android/src-tauri/gen/android/app/src/main/java/com/atrees/phone/BrainPlugin.kt:209:31 'fun sendMessageAsync(contents: Contents, extraContext: Map<String, Any> = ..., repetitionPenaltyConfig: RepetitionPenaltyConfig? = ..., noRepeatNgramConfig: NoRepeatNgramConfig? = ..., suppressTokensConfig: SuppressTokensConfig? = ..., maxOutputToken: Int? = ..., thinkingConfig: ThinkingConfig? = ..., responseFormat: ResponseFormat? = ..., toolChoice: ToolChoice? = ...): Flow<Message>' is deprecated. Use sendMessageStream instead.
+w: file:///home/runner/work/Atrees-Android-Arabic/Atrees-Android-Arabic/android/src-tauri/gen/android/app/src/main/java/com/atrees/phone/BrainPlugin.kt:419:18 This declaration overrides a deprecated member but is not marked as deprecated itself. Add the '@Deprecated' annotation or suppress the diagnostic.
+w: file:///home/runner/work/Atrees-Android-Arabic/Atrees-Android-Arabic/android/src-tauri/gen/android/app/src/main/java/com/atrees/phone/BrainPlugin.kt:422:15 'fun onDestroy(): Unit' is deprecated. use onDestroy(activity: AppCompatActivity) instead.
+w: file:///home/runner/work/Atrees-Android-Arabic/Atrees-Android-Arabic/android/src-tauri/gen/android/app/src/main/java/com/atrees/phone/PilotService.kt:342:49 'var isChecked: Boolean' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Atrees-Android-Arabic/Atrees-Android-Arabic/android/src-tauri/gen/android/app/src/main/java/com/atrees/phone/VoicePlugin.kt:465:18 This declaration overrides a deprecated member but is not marked as deprecated itself. Add the '@Deprecated' annotation or suppress the diagnostic.
+w: file:///home/runner/work/Atrees-Android-Arabic/Atrees-Android-Arabic/android/src-tauri/gen/android/app/src/main/java/com/atrees/phone/VoicePlugin.kt:468:15 'fun onDestroy(): Unit' is deprecated. use onDestroy(activity: AppCompatActivity) instead.
+w: file:///home/runner/work/Atrees-Android-Arabic/Atrees-Android-Arabic/android/src-tauri/gen/android/app/src/main/java/com/atrees/phone/generated/RustWebView.kt:26:18 'var databaseEnabled: Boolean' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Atrees-Android-Arabic/Atrees-Android-Arabic/android/src-tauri/gen/android/app/src/main/java/com/atrees/phone/generated/WryActivity.kt:73:46 'fun onBackPressed(): Unit' is deprecated. This method has been deprecated in favor of using the
+      {@link OnBackPressedDispatcher} via {@link #getOnBackPressedDispatcher()}.
+      The OnBackPressedDispatcher controls how back button events are dispatched
+      to one or more {@link OnBackPressedCallback} objects.
+
+[Incubating] Problems report is available at: file:///home/runner/work/Atrees-Android-Arabic/Atrees-Android-Arabic/android/src-tauri/gen/android/build/reports/problems/problems-report.html
+Configuration cache entry stored.
+    Finished 1 APK at:
+        /home/runner/work/Atrees-Android-Arabic/Atrees-Android-Arabic/android/src-tauri/gen/android/app/build/outputs/apk/arm64/debug/app-arm64-debug.apk
+
+release not found
+nothing to withdraw
+== tauri android build (release)
+        Info Using installed NDK: /usr/local/lib/android/sdk/ndk/30.0.16248370
+        Info Looking up installed tauri packages to check mismatched versions...
+[1m[92m   Compiling[0m wry v0.58.2
+[1m[92m   Compiling[0m tauri v2.13.1
+[1m[92m   Compiling[0m ultron-phone v1.0.1 (/home/runner/work/Atrees-Android-Arabic/Atrees-Android-Arabic/android/src-tauri)
+[1m[92m   Compiling[0m tauri-runtime-wry v2.14.0
+[1m[92m    Finished[0m `release` profile [optimized] target(s) in 29.28s
+        Info symlinking lib "/home/runner/work/Atrees-Android-Arabic/Atrees-Android-Arabic/android/src-tauri/target/aarch64-linux-android/release/libultron_phone_lib.so" in jniLibs dir "/home/runner/work/Atrees-Android-Arabic/Atrees-Android-Arabic/android/src-tauri/gen/android/app/src/main/jniLibs/arm64-v8a"
+        Info "/home/runner/work/Atrees-Android-Arabic/Atrees-Android-Arabic/android/src-tauri/target/aarch64-linux-android/release/libultron_phone_lib.so" requires shared lib "libandroid.so"
+        Info "/home/runner/work/Atrees-Android-Arabic/Atrees-Android-Arabic/android/src-tauri/target/aarch64-linux-android/release/libultron_phone_lib.so" requires shared lib "libdl.so"
+        Info "/home/runner/work/Atrees-Android-Arabic/Atrees-Android-Arabic/android/src-tauri/target/aarch64-linux-android/release/libultron_phone_lib.so" requires shared lib "liblog.so"
+        Info "/home/runner/work/Atrees-Android-Arabic/Atrees-Android-Arabic/android/src-tauri/target/aarch64-linux-android/release/libultron_phone_lib.so" requires shared lib "libm.so"
+        Info "/home/runner/work/Atrees-Android-Arabic/Atrees-Android-Arabic/android/src-tauri/target/aarch64-linux-android/release/libultron_phone_lib.so" requires shared lib "libc.so"
+        Info symlink at "/home/runner/work/Atrees-Android-Arabic/Atrees-Android-Arabic/android/src-tauri/gen/android/app/src/main/jniLibs/arm64-v8a/libultron_phone_lib.so" points to "/home/runner/work/Atrees-Android-Arabic/Atrees-Android-Arabic/android/src-tauri/target/aarch64-linux-android/release/libultron_phone_lib.so"
+WARNING: The option setting 'android.proguard.failOnMissingFiles=false' is deprecated.
+The current default is 'true'.
+It will be removed in version 10.0 of the Android Gradle plugin.
+Add android.sync.suppressAgpWarnings=UNSUPPORTED_PROJECT_OPTION_USE to the gradle.properties file to suppress this warning.
+WARNING: The option setting 'android.builtInKotlin=false' is deprecated.
+The current default is 'true'.
+It will be removed in version 10.0 of the Android Gradle plugin.
+Add android.sync.suppressAgpWarnings=UNSUPPORTED_PROJECT_OPTION_USE to the gradle.properties file to suppress this warning.
+WARNING: The option setting 'android.newDsl=false' is deprecated.
+The current default is 'true'.
+It will be removed in version 10.0 of the Android Gradle plugin.
+Add android.sync.suppressAgpWarnings=UNSUPPORTED_PROJECT_OPTION_USE to the gradle.properties file to suppress this warning.
+WARNING: API 'applicationVariants' is obsolete and has been replaced with 'AndroidComponentsExtension'.
+It will be removed in version 10.0 of the Android Gradle plugin.
+The legacy variant API is disabled by default in AGP 9.0, but can be re-enabled by adding 
+    android.newDsl=false
+to this project's gradle.properties file.
+For more information, see http://developer.android.com/build/r/new-dsl.
+
+To determine what is calling applicationVariants, use -Pandroid.debug.obsoleteApi=true on the command line to display more information.
+Add android.sync.suppressAgpWarnings=DEPRECATED_DSL to the gradle.properties file to suppress this warning.
+WARNING: API 'testVariants' is obsolete and has been replaced with 'AndroidComponentsExtension'.
+It will be removed in version 10.0 of the Android Gradle plugin.
+The legacy variant API is disabled by default in AGP 9.0, but can be re-enabled by adding 
+    android.newDsl=false
+to this project's gradle.properties file.
+For more information, see http://developer.android.com/build/r/new-dsl.
+
+To determine what is calling testVariants, use -Pandroid.debug.obsoleteApi=true on the command line to display more information.
+Add android.sync.suppressAgpWarnings=DEPRECATED_DSL to the gradle.properties file to suppress this warning.
+WARNING: API 'unitTestVariants' is obsolete and has been replaced with 'AndroidComponentsExtension'.
+It will be removed in version 10.0 of the Android Gradle plugin.
+The legacy variant API is disabled by default in AGP 9.0, but can be re-enabled by adding 
+    android.newDsl=false
+to this project's gradle.properties file.
+For more information, see http://developer.android.com/build/r/new-dsl.
+
+To determine what is calling unitTestVariants, use -Pandroid.debug.obsoleteApi=true on the command line to display more information.
+Add android.sync.suppressAgpWarnings=DEPRECATED_DSL to the gradle.properties file to suppress this warning.
+w: ⚠️ Deprecated 'org.jetbrains.kotlin.android' plugin usage
+The 'org.jetbrains.kotlin.android' plugin in project ':app' is no longer required for Kotlin support since AGP 9.0.
+Solution: Remove both `android.builtInKotlin=true` and `android.newDsl=false` from `gradle.properties`, then migrate to built-in Kotlin.
+See https://kotl.in/gradle/agp-built-in-kotlin for more details.
+
+WARNING: API 'libraryVariants' is obsolete and has been replaced with 'AndroidComponentsExtension'.
+It will be removed in version 10.0 of the Android Gradle plugin.
+The legacy variant API is disabled by default in AGP 9.0, but can be re-enabled by adding 
+    android.newDsl=false
+to this project's gradle.properties file.
+For more information, see http://developer.android.com/build/r/new-dsl.
+
+To determine what is calling libraryVariants, use -Pandroid.debug.obsoleteApi=true on the command line to display more information.
+Add android.sync.suppressAgpWarnings=DEPRECATED_DSL to the gradle.properties file to suppress this warning.
+w: ⚠️ Deprecated 'org.jetbrains.kotlin.android' plugin usage
+The 'org.jetbrains.kotlin.android' plugin in project ':tauri-android' is no longer required for Kotlin support since AGP 9.0.
+Solution: Remove both `android.builtInKotlin=true` and `android.newDsl=false` from `gradle.properties`, then migrate to built-in Kotlin.
+See https://kotl.in/gradle/agp-built-in-kotlin for more details.
+
+        Info connection; remote_addr=127.0.0.1:52988 conn_id=0
+[1m[32m        Info[0m Using installed NDK: /usr/local/lib/android/sdk/ndk/30.0.16248370
+[1m[92m    Finished[0m `release` profile [optimized] target(s) in 0.46s
+[1m[32m        Info[0m symlinking lib "/home/runner/work/Atrees-Android-Arabic/Atrees-Android-Arabic/android/src-tauri/target/aarch64-linux-android/release/libultron_phone_lib.so" in jniLibs dir "/home/runner/work/Atrees-Android-Arabic/Atrees-Android-Arabic/android/src-tauri/gen/android/app/src/main/jniLibs/arm64-v8a"
+[1m[32m        Info[0m "/home/runner/work/Atrees-Android-Arabic/Atrees-Android-Arabic/android/src-tauri/target/aarch64-linux-android/release/libultron_phone_lib.so" requires shared lib "libandroid.so"
+[1m[32m        Info[0m "/home/runner/work/Atrees-Android-Arabic/Atrees-Android-Arabic/android/src-tauri/target/aarch64-linux-android/release/libultron_phone_lib.so" requires shared lib "libdl.so"
+[1m[32m        Info[0m "/home/runner/work/Atrees-Android-Arabic/Atrees-Android-Arabic/android/src-tauri/target/aarch64-linux-android/release/libultron_phone_lib.so" requires shared lib "liblog.so"
+[1m[32m        Info[0m "/home/runner/work/Atrees-Android-Arabic/Atrees-Android-Arabic/android/src-tauri/target/aarch64-linux-android/release/libultron_phone_lib.so" requires shared lib "libm.so"
+[1m[32m        Info[0m "/home/runner/work/Atrees-Android-Arabic/Atrees-Android-Arabic/android/src-tauri/target/aarch64-linux-android/release/libultron_phone_lib.so" requires shared lib "libc.so"
+w: file:///home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tauri-2.13.1/mobile/android/src/main/java/app/tauri/AppPlugin.kt:32:35 'fun onBackPressed(): Unit' is deprecated. Deprecated in Java.
+w: file:///home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tauri-2.13.1/mobile/android/src/main/java/app/tauri/plugin/Plugin.kt:130:5 'fun onDestroy(): Unit' is deprecated. use onDestroy(activity: AppCompatActivity) instead.
+w: file:///home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tauri-2.13.1/mobile/android/src/main/java/app/tauri/plugin/Plugin.kt:135:5 'fun onRestart(): Unit' is deprecated. use onRestart(activity: AppCompatActivity) instead.
+w: file:///home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tauri-2.13.1/mobile/android/src/main/java/app/tauri/plugin/Plugin.kt:140:5 'fun onPause(): Unit' is deprecated. use onPause(activity: AppCompatActivity) instead.
+w: file:///home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tauri-2.13.1/mobile/android/src/main/java/app/tauri/plugin/Plugin.kt:145:5 'fun onResume(): Unit' is deprecated. use onResume(activity: AppCompatActivity) instead.
+w: file:///home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tauri-2.13.1/mobile/android/src/main/java/app/tauri/plugin/Plugin.kt:150:5 'fun onStop(): Unit' is deprecated. use onStop(activity: AppCompatActivity) instead.
+w: file:///home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tauri-2.13.1/mobile/android/src/main/java/app/tauri/plugin/PluginHandle.kt:186:22 Java type mismatch: inferred type is 'Class<in CapturedType(*)!>?', but 'Class<*>' was expected.
+w: file:///home/runner/work/Atrees-Android-Arabic/Atrees-Android-Arabic/android/src-tauri/gen/android/app/src/main/java/com/atrees/phone/BrainPlugin.kt:209:31 'fun sendMessageAsync(contents: Contents, extraContext: Map<String, Any> = ..., repetitionPenaltyConfig: RepetitionPenaltyConfig? = ..., noRepeatNgramConfig: NoRepeatNgramConfig? = ..., suppressTokensConfig: SuppressTokensConfig? = ..., maxOutputToken: Int? = ..., thinkingConfig: ThinkingConfig? = ..., responseFormat: ResponseFormat? = ..., toolChoice: ToolChoice? = ...): Flow<Message>' is deprecated. Use sendMessageStream instead.
+w: file:///home/runner/work/Atrees-Android-Arabic/Atrees-Android-Arabic/android/src-tauri/gen/android/app/src/main/java/com/atrees/phone/BrainPlugin.kt:419:18 This declaration overrides a deprecated member but is not marked as deprecated itself. Add the '@Deprecated' annotation or suppress the diagnostic.
+w: file:///home/runner/work/Atrees-Android-Arabic/Atrees-Android-Arabic/android/src-tauri/gen/android/app/src/main/java/com/atrees/phone/BrainPlugin.kt:422:15 'fun onDestroy(): Unit' is deprecated. use onDestroy(activity: AppCompatActivity) instead.
+w: file:///home/runner/work/Atrees-Android-Arabic/Atrees-Android-Arabic/android/src-tauri/gen/android/app/src/main/java/com/atrees/phone/PilotService.kt:342:49 'var isChecked: Boolean' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Atrees-Android-Arabic/Atrees-Android-Arabic/android/src-tauri/gen/android/app/src/main/java/com/atrees/phone/VoicePlugin.kt:465:18 This declaration overrides a deprecated member but is not marked as deprecated itself. Add the '@Deprecated' annotation or suppress the diagnostic.
+w: file:///home/runner/work/Atrees-Android-Arabic/Atrees-Android-Arabic/android/src-tauri/gen/android/app/src/main/java/com/atrees/phone/VoicePlugin.kt:468:15 'fun onDestroy(): Unit' is deprecated. use onDestroy(activity: AppCompatActivity) instead.
+w: file:///home/runner/work/Atrees-Android-Arabic/Atrees-Android-Arabic/android/src-tauri/gen/android/app/src/main/java/com/atrees/phone/generated/RustWebView.kt:26:18 'var databaseEnabled: Boolean' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Atrees-Android-Arabic/Atrees-Android-Arabic/android/src-tauri/gen/android/app/src/main/java/com/atrees/phone/generated/WryActivity.kt:73:46 'fun onBackPressed(): Unit' is deprecated. This method has been deprecated in favor of using the
+      {@link OnBackPressedDispatcher} via {@link #getOnBackPressedDispatcher()}.
+      The OnBackPressedDispatcher controls how back button events are dispatched
+      to one or more {@link OnBackPressedCallback} objects.
+
+[Incubating] Problems report is available at: file:///home/runner/work/Atrees-Android-Arabic/Atrees-Android-Arabic/android/src-tauri/gen/android/build/reports/problems/problems-report.html
+Configuration cache entry stored.
+    Finished 1 APK at:
+        /home/runner/work/Atrees-Android-Arabic/Atrees-Android-Arabic/android/src-tauri/gen/android/app/build/outputs/apk/arm64/release/app-arm64-release.apk
+
+== apk badging android/src-tauri/gen/android/app/build/outputs/apk/arm64/release/app-arm64-release.apk
+-rw-r--r-- 1 runner runner 40291552 Dec 25 21:47 android/src-tauri/gen/android/app/build/outputs/apk/arm64/release/app-arm64-release.apk
+package: name='com.atrees.phone' versionCode='10044' versionName='1.0.44' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+application-label:'Atrees'
+application-label-af:'Atrees'
+application-label-am:'Atrees'
+application-label-ar:'عتريس'
+application-label-as:'Atrees'
+application-label-az:'Atrees'
+application-label-be:'Atrees'
+application-label-bg:'Atrees'
+application-label-bn:'Atrees'
+application-label-bs:'Atrees'
+application-label-ca:'Atrees'
+application-label-cs:'Atrees'
+application-label-da:'Atrees'
+application-label-de:'Atrees'
+application-label-el:'Atrees'
+application-label-en-AU:'Atrees'
+application-label-en-CA:'Atrees'
+application-label-en-GB:'Atrees'
+application-label-en-IN:'Atrees'
+application-label-en-XC:'Atrees'
+application-label-es:'Atrees'
+application-label-es-419:'Atrees'
+application-label-es-US:'Atrees'
+application-label-et:'Atrees'
+application-label-eu:'Atrees'
+application-label-fa:'Atrees'
+application-label-fi:'Atrees'
+application-label-fr:'Atrees'
+application-label-fr-CA:'Atrees'
+application-label-gl:'Atrees'
+application-label-gu:'Atrees'
+application-label-hi:'Atrees'
+application-label-hr:'Atrees'
+application-label-hu:'Atrees'
+application-label-hy:'Atrees'
+application-label-in:'Atrees'
+application-label-is:'Atrees'
+application-label-it:'Atrees'
+application-label-iw:'Atrees'
+application-label-ja:'Atrees'
+application-label-ka:'Atrees'
+application-label-kk:'Atrees'
+application-label-km:'Atrees'
+application-label-kn:'Atrees'
+application-label-ko:'Atrees'
+application-label-ky:'Atrees'
+application-label-lo:'Atrees'
+application-label-lt:'Atrees'
+application-label-lv:'Atrees'
+application-label-mk:'Atrees'
+application-label-ml:'Atrees'
+application-label-mn:'Atrees'
+application-label-mr:'Atrees'
+application-label-ms:'Atrees'
+application-label-my:'Atrees'
+application-label-nb:'Atrees'
+application-label-ne:'Atrees'
+application-label-nl:'Atrees'
+application-label-or:'Atrees'
+application-label-pa:'Atrees'
+application-label-pl:'Atrees'
+application-label-pt:'Atrees'
+application-label-pt-BR:'Atrees'
+application-label-pt-PT:'Atrees'
+application-label-ro:'Atrees'
+application-label-ru:'Atrees'
+application-label-si:'Atrees'
+application-label-sk:'Atrees'
+application-label-sl:'Atrees'
+application-label-sq:'Atrees'
+application-label-sr:'Atrees'
+application-label-sr-Latn:'Atrees'
+application-label-sv:'Atrees'
+application-label-sw:'Atrees'
+application-label-ta:'Atrees'
+application-label-te:'Atrees'
+application-label-th:'Atrees'
+application-label-tl:'Atrees'
+application-label-tr:'Atrees'
+application-label-uk:'Atrees'
+application-label-ur:'Atrees'
+application-label-uz:'Atrees'
+application-label-vi:'Atrees'
+application-label-zh-CN:'Atrees'
+application-label-zh-HK:'Atrees'
+application-label-zh-TW:'Atrees'
+application-label-zu:'Atrees'
+== release android-v1.0.44
+android/src-tauri/gen/android/app/build/outputs/apk/arm64/debug/app-arm64-debug.apk
+android/src-tauri/gen/android/app/build/outputs/apk/arm64/release/app-arm64-release.apk
+-rw-r--r-- 1 runner runner 40291552 Dec 25 21:47 android/src-tauri/gen/android/app/build/outputs/apk/arm64/release/app-arm64-release.apk
+86837aaf6c1e6c6c73c0a075b1f5da7bb71b4648ed0311def87871fb762676b3  android/src-tauri/gen/android/app/build/outputs/apk/arm64/release/app-arm64-release.apk
+-rw-r--r-- 1 runner runner 154319051 Dec 25 21:46 android/src-tauri/gen/android/app/build/outputs/apk/arm64/debug/app-arm64-debug.apk
+https://github.com/gorgsemon5-crypto/Atrees-Android-Arabic/releases/tag/android-v1.0.44
+Atrees-1.0.44-arm64-debug.apk 154319051 2026-12-25T21:48:08Z
+Atrees-1.0.44-arm64.apk 40291552 2026-12-25T21:48:00Z
+== patch for android-v1.0.44
+previous: android-v1.0.43
+from 1.0.43 to 1.0.44
+-rw-r--r-- 1 runner runner 40290852 Dec 25 21:48 /tmp/prev/Atrees-1.0.43-arm64.apk
+-rw-r--r-- 1 runner runner 40291552 Dec 25 21:47 Atrees-1.0.44-arm64.apk
+40291552 bytes -> patch 5999454 bytes (14.9% of the download)
+-rw-r--r-- 1 runner runner 5999454 Dec 25 21:48 patch-1.0.43-to-1.0.44.bin
+b42965e677bc621cc54784f8f8afebcca2498b2375a03d55b6aa22046e7753f8  patch-1.0.43-to-1.0.44.bin
+Atrees-1.0.44-arm64-debug.apk 154319051
+Atrees-1.0.44-arm64.apk 40291552
+patch-1.0.43-to-1.0.44.bin 5999454
