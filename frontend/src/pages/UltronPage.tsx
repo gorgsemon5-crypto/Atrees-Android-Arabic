@@ -17,6 +17,7 @@ import { NeuralOrb } from '../lib/neuralOrb';
 import { UltronTour, VOICE } from '../components/UltronTour';
 import { PhoneHud, useBack, type Sheet } from '../components/PhoneHud';
 import { notesSeen, unseenNotes, type Notes } from '../lib/releaseNotes';
+import { weatherAnswer } from '../lib/weather';
 import { PhoneSettings, pageBefore, WhatsNew, type SettingsPage } from '../components/PhoneSettings';
 import { UpdateSheet, useUpdate } from '../components/PhoneUpdate';
 import { LinkQr, PhoneScan } from '../components/PhoneLink';
@@ -1056,6 +1057,17 @@ export function UltronPage() {
         if (!flyingRef.current) tapPilot();
         abortRef.current = null;
         return go('idle');
+      }
+      // «الجو عامل إيه في طنطا؟» comes from a real forecast, not from the model's memory.
+      const weather = await weatherAnswer(text);
+      if (weather) {
+        if (runId !== runIdRef.current) return;
+        say({ role: 'ultron', text: weather });
+        go('speaking');
+        await playBrowser(weather, runId);
+        if (runId !== runIdRef.current) return;
+        abortRef.current = null;
+        return resume();
       }
       const newLook = onPhone() ? lookCommand(text) : null;
       if (newLook) setLook(newLook);
