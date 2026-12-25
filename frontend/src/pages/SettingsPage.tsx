@@ -583,19 +583,22 @@ export function SettingsPage() {
           </Section>
 
           {/* Connection */}
-          <Section title="Connection">
-            <SettingRow label="Server status" description={serverInfo ? `${serverInfo.engine} / ${serverInfo.model}` : 'Not connected'}>
+          <Section title={L('Connection', 'الاتصال')}>
+            <SettingRow
+              label={L('Server status', 'حالة السيرفر')}
+              description={serverInfo ? `${serverInfo.engine} / ${serverInfo.model}` : L('Not connected', 'مش متوصل')}
+            >
               <div className="flex items-center gap-2">
                 <span
                   className="w-2 h-2 rounded-full"
                   style={{ background: healthy === true ? 'var(--color-success)' : healthy === false ? 'var(--color-error)' : 'var(--color-text-tertiary)' }}
                 />
                 <span className="text-xs" style={{ color: 'var(--color-text-secondary)' }}>
-                  {healthy === true ? 'Connected' : healthy === false ? 'Disconnected' : 'Checking...'}
+                  {healthy === true ? L('Connected', 'متوصل') : healthy === false ? L('Disconnected', 'مش متوصل') : L('Checking...', 'بنفحص...')}
                 </span>
               </div>
             </SettingRow>
-            <SettingRow label="API URL" description="Set if backend runs on a different port or host">
+            <SettingRow label={L('API URL', 'عنوان الـ API')} description={L('Set if backend runs on a different port or host', 'حدده لو الباك إند شغال على بورت أو جهاز تاني')}>
               <input
                 type="text"
                 value={settings.apiUrl}
@@ -609,7 +612,7 @@ export function SettingsPage() {
                 }}
               />
             </SettingRow>
-            <SettingRow label="API key" description="Required only if the server was started with an API key">
+            <SettingRow label={L('API key', 'مفتاح الـ API')} description={L('Required only if the server was started with an API key', 'مطلوب بس لو السيرفر اتشغّل بمفتاح API')}>
               <input
                 type="password"
                 value={settings.apiKey}
@@ -627,31 +630,31 @@ export function SettingsPage() {
           </Section>
 
           {/* Inference source */}
-          <Section title="Inference source">
-            <SettingRow label="Source" description="Where the app runs models. Applies after restart.">
+          <Section title={L('Inference source', 'مصدر التشغيل')}>
+            <SettingRow label={L('Source', 'المصدر')} description={L('Where the app runs models. Applies after restart.', 'فين التطبيق بيشغّل الموديلات. بيتطبق بعد إعادة التشغيل.')}>
               <select
                 value={srcKind}
                 onChange={(e) => { setSrcKind(e.target.value as InferenceSource['kind']); setSrcMsg(''); }}
                 className="text-sm px-3 py-1.5 rounded-lg outline-none w-56"
                 style={{ background: 'var(--color-bg-secondary)', color: 'var(--color-text)', border: '1px solid var(--color-border)' }}
               >
-                <option value="ollama">Bundled Ollama (default)</option>
-                <option value="custom">Custom OpenAI-compatible server</option>
+                <option value="ollama">{L('Bundled Ollama (default)', 'Ollama المدمج (الافتراضي)')}</option>
+                <option value="custom">{L('Custom OpenAI-compatible server', 'سيرفر متوافق مع OpenAI من اختيارك')}</option>
               </select>
             </SettingRow>
             {srcKind === 'custom' && (
               <>
-                <SettingRow label="Server URL" description="e.g. LM Studio: http://localhost:1234/v1">
+                <SettingRow label={L('Server URL', 'عنوان السيرفر')} description={L('e.g. LM Studio: http://localhost:1234/v1', 'مثال، LM Studio: http://localhost:1234/v1')}>
                   <input type="text" value={customHost} onChange={(e) => { setCustomHost(e.target.value); setSrcMsg(''); }} placeholder="http://localhost:1234/v1"
                     className="text-sm px-3 py-1.5 rounded-lg outline-none w-56"
                     style={{ background: 'var(--color-bg-secondary)', color: 'var(--color-text)', border: '1px solid var(--color-border)' }} />
                 </SettingRow>
-                <SettingRow label="Model" description="Model id served by your endpoint">
+                <SettingRow label={L('Model', 'الموديل')} description={L('Model id served by your endpoint', 'اسم الموديل اللي سيرفرك بيقدمه')}>
                   <input type="text" value={customModel} onChange={(e) => { setCustomModel(e.target.value); setSrcMsg(''); }} placeholder="qwen2.5-7b-instruct"
                     className="text-sm px-3 py-1.5 rounded-lg outline-none w-56"
                     style={{ background: 'var(--color-bg-secondary)', color: 'var(--color-text)', border: '1px solid var(--color-border)' }} />
                 </SettingRow>
-                <SettingRow label="Server type" description="OpenAI-compatible engine">
+                <SettingRow label={L('Server type', 'نوع السيرفر')} description={L('OpenAI-compatible engine', 'محرك متوافق مع OpenAI')}>
                   <select value={customEngine} onChange={(e) => { setCustomEngine(e.target.value); setSrcMsg(''); }}
                     className="text-sm px-3 py-1.5 rounded-lg outline-none w-56"
                     style={{ background: 'var(--color-bg-secondary)', color: 'var(--color-text)', border: '1px solid var(--color-border)' }}>
@@ -662,8 +665,8 @@ export function SettingsPage() {
                     <option value="mlx">MLX</option>
                   </select>
                 </SettingRow>
-                <SettingRow label="API key (optional)" description="Only if your server requires one">
-                  <input type="password" value={customKey} onChange={(e) => { setCustomKey(e.target.value); setSrcMsg(''); }} placeholder="leave blank if none"
+                <SettingRow label={L('API key (optional)', 'مفتاح الـ API (اختياري)')} description={L('Only if your server requires one', 'بس لو سيرفرك بيطلبه')}>
+                  <input type="password" value={customKey} onChange={(e) => { setCustomKey(e.target.value); setSrcMsg(''); }} placeholder={L('leave blank if none', 'سيبه فاضي لو مفيش')}
                     className="text-sm px-3 py-1.5 rounded-lg outline-none w-56"
                     style={{ background: 'var(--color-bg-secondary)', color: 'var(--color-text)', border: '1px solid var(--color-border)' }} />
                 </SettingRow>
@@ -673,20 +676,20 @@ export function SettingsPage() {
               <button onClick={saveSource}
                 className="text-sm px-3 py-1.5 rounded-lg outline-none cursor-pointer"
                 style={{ background: 'var(--color-accent, var(--color-bg-tertiary))', color: 'var(--color-text)', border: '1px solid var(--color-border)' }}>
-                Save inference source
+                {L('Save inference source', 'احفظ مصدر التشغيل')}
               </button>
             </SettingRow>
           </Section>
 
           {/* Models */}
-          <Section title="Models">
-            <SettingRow label="Local models (Ollama)" description="Models available for local inference">
+          <Section title={L('Models', 'الموديلات')}>
+            <SettingRow label={L('Local models (Ollama)', 'الموديلات المحلية (Ollama)')} description={L('Models available for local inference', 'الموديلات المتاحة للتشغيل على الجهاز')}>
               <OllamaModelList />
             </SettingRow>
             <div className="text-xs mt-2 px-1" style={{ color: 'var(--color-text-tertiary)' }}>
-              Run <code className="px-1 py-0.5 rounded text-[11px]" style={{ background: 'var(--color-bg-tertiary)' }}>ollama pull &lt;model-name&gt;</code> in your terminal to add more models
+              {L('Run', 'اكتب')} <code className="px-1 py-0.5 rounded text-[11px]" style={{ background: 'var(--color-bg-tertiary)' }}>ollama pull &lt;model-name&gt;</code> {L('in your terminal to add more models', 'في التيرمنال عشان تضيف موديلات تانية')}
             </div>
-            <SettingRow label="Cloud providers" description="Green dot means API key is configured">
+            <SettingRow label={L('Cloud providers', 'مزوّدي السحابة')} description={L('Green dot means API key is configured', 'النقطة الخضرا معناها إن المفتاح متسجل')}>
               <div className="flex flex-wrap gap-3">
                 <CloudProviderStatus label="OpenAI" keyName="OPENAI_API_KEY" />
                 <CloudProviderStatus label="Anthropic" keyName="ANTHROPIC_API_KEY" />
