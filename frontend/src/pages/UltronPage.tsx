@@ -399,7 +399,7 @@ export function UltronPage() {
   const [flying, setFlying] = useState(false);
   const flyingRef = useRef(flying);
   flyingRef.current = flying;
-  const [pilotCard, setPilotCard] = useState<'old' | 'off' | 'ready' | null>(null);
+  const [pilotCard, setPilotCard] = useState<'old' | 'off' | 'stale' | 'ready' | null>(null);
   const tapPilot = () => (flyingRef.current ? setFlying(false) : void pilotState().then(setPilotCard));
   const togglePilot = () =>
     fetch(`${hub()}/v1/ultron/pilot?on=${!pilot}`, { method: 'POST', headers: authHeaders() })

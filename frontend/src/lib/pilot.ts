@@ -4,8 +4,8 @@ import { errorText, pcKeys, routes } from './brain';
 import type { PhoneLink } from './phone';
 
 /** old: Android 10 or earlier. off: not allowed yet in Android's Accessibility settings. */
-export const pilotState = (): Promise<'old' | 'off' | 'ready'> =>
-  invoke<{ state: 'old' | 'off' | 'ready' }>('plugin:ultronpilot|state').then((r) => r.state, () => 'old');
+export const pilotState = (): Promise<'old' | 'off' | 'stale' | 'ready'> =>
+  invoke<{ state: 'old' | 'off' | 'stale' | 'ready' }>('plugin:ultronpilot|state').then((r) => r.state, () => 'old');
 export const allowPilot = () => invoke('plugin:ultronpilot|allow').catch(() => undefined);
 
 /** The clouds that may drive, in your order. Gemma is too slow for it, so it never does. */
@@ -23,7 +23,7 @@ export async function fly(request: string, link: PhoneLink, signal: AbortSignal)
   try {
     return (await invoke<{ said: string }>('plugin:ultronpilot|fly', { request, routes: ways })).said;
   } catch (e) {
-    return errorText(e) === 'off' ? 'Pilot is switched off in Android’s Accessibility settings.' : 'Pilot couldn’t start. Check your AI key in Settings.';
+    return errorText(e) === 'off' ? 'الوصول مقفول في إعدادات أندرويد. افتح الإعدادات وشغّل «عتريس».' : 'مش عارف أبدأ. اتأكد من مفتاح الذكاء الاصطناعي في الإعدادات.';
   } finally {
     signal.removeEventListener('abort', halt);
   }

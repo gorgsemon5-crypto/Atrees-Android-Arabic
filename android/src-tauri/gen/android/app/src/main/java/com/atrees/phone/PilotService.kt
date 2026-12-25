@@ -61,14 +61,14 @@ class PilotService : AccessibilityService() {
     private val answers = SynchronousQueue<Boolean>()
 
     override fun onServiceConnected() { on = this }
-    override fun onUnbind(intent: Intent?): Boolean { on = null; halt("Pilot was switched off."); return super.onUnbind(intent) }
-    override fun onInterrupt() = halt("Android stopped me.")
+    override fun onUnbind(intent: Intent?): Boolean { on = null; halt("عتريس اتقفل من إعدادات الوصول."); return super.onUnbind(intent) }
+    override fun onInterrupt() = halt("أندرويد وقفني.")
     override fun onAccessibilityEvent(event: AccessibilityEvent?) { lastEvent = SystemClock.uptimeMillis() }
 
     override fun onKeyEvent(event: KeyEvent): Boolean {
         if (BuildConfig.DEBUG) android.util.Log.d("UltronPilot", "KEY ${event.keyCode} ${event.action} running=$running")
         if (running && event.action == KeyEvent.ACTION_DOWN && event.keyCode == KeyEvent.KEYCODE_VOLUME_DOWN && event.repeatCount == 0) {
-            if (event.eventTime - volumeAt < 700) halt("You pressed Volume Down twice, so I stopped.")
+            if (event.eventTime - volumeAt < 700) halt("دست على زر الصوت مرتين، فوقفت.")
             volumeAt = event.eventTime
         }
         return false // the volume still changes
@@ -90,7 +90,7 @@ class PilotService : AccessibilityService() {
             running = true
             stopped = ""
         }
-        val said = try { drive(request, routes.toMutableList()) } catch (e: Stopped) { e.message!! } catch (_: Exception) { "Pilot hit a problem, so I stopped." }
+        val said = try { drive(request, routes.toMutableList()) } catch (e: Stopped) { e.message!! } catch (_: Exception) { "حصلت مشكلة فوقفت." }
         running = false
         show(said, null)
         main.postDelayed({ if (!running) hide() }, 8000)
@@ -104,19 +104,19 @@ class PilotService : AccessibilityService() {
         var doubted = false
         // The app named first needs no AI to find it, and a slow one makes you wait.
         PilotRules.firstApp(request, apps().map { it.first })?.let { app ->
-            show("open \"$app\"", listOf("STOP"))
+            show("بفتح $app", listOf("إيقاف"))
             did.add("open \"$app\" -> ${open(app, "")}")
             settle()
         }
         repeat(ROUNDS) {
-            show("Looking", listOf("STOP"))
+            show("بشوف الشاشة", listOf("إيقاف"))
             var screen = read()
             // Android hides some private screens (passwords, payments) from apps like this one.
             if (screen.items.isEmpty() && screen.pkg != packageName) // read() already looked three times
                 // Nothing at all from the start: an app update can leave Android's switch on but dead.
-                return if (did.isEmpty() && screen.pkg.isEmpty()) "Android isn't showing me your screen. In its Accessibility settings, switch Ultron Pilot off and on again."
-                else "I can't see this screen, Android keeps it private. Please do this part yourself."
-            show("Thinking", listOf("STOP"))
+                return if (did.isEmpty() && screen.pkg.isEmpty()) "أندرويد مش بيوريني شاشتك. ده بيحصل بعد أي تحديث للتطبيق. دوس على الزر اللي تحت عشان أرجّع الصلاحية، أو قفل «عتريس» من إعدادات الوصول وشغّله تاني."
+                else "الشاشة دي أندرويد مخبيها عني (كلمة سر أو دفع). اعملها انت لو سمحت."
+            show("بفكر", listOf("إيقاف"))
             val reply = ask(routes, "Request: $request\n\nDone so far:\n${did.takeLast(12).joinToString("\n").ifEmpty { "(nothing yet)" }}\n\nScreen now:\n${screen.text}")
             if (BuildConfig.DEBUG) android.util.Log.d("UltronPilot", "SCREEN\n${screen.text}\nREPLY\n$reply") // never in a release: screens hold personal text
             var acted = false
@@ -133,14 +133,14 @@ class PilotService : AccessibilityService() {
                     acted = true
                     break
                 }
-                if (step.cmd == "open" && did.any { it.startsWith("${line.trim()} -> $NO_APP") }) return "There is no app called ${step.text} on this phone."
+                if (step.cmd == "open" && did.any { it.startsWith("${line.trim()} -> $NO_APP") }) return "مفيش تطبيق اسمه ${step.text} على الموبايل."
                 // The same step on the same screen, three times: it isn't working.
                 same = if (line.trim() + screen.text == last) same + 1 else 1
                 last = line.trim() + screen.text
                 if (same >= 3 && step.cmd == "open" && screen.pkg != packageName) return "${appName(screen.pkg)} is open, but I couldn't work out the next step, so I stopped."
                 if (same >= 3 && did.last().endsWith(OPEN_ALREADY)) return "${step.text} is open. Tell me if there's more to do."
-                if (same >= 3) return "I tried ${line.trim().take(40)} three times and nothing changed, so I stopped."
-                show(line.trim().take(60), listOf("STOP"))
+                if (same >= 3) return "جربت «${line.trim().take(40)}» تلات مرات ومفيش حاجة اتغيرت، فوقفت."
+                show(line.trim().take(60), listOf("إيقاف"))
                 val result = act(step, screen)
                 did.add("${line.trim().take(120)} -> $result")
                 acted = true
@@ -151,15 +151,15 @@ class PilotService : AccessibilityService() {
                 if (now.pkg != screen.pkg || !PilotRules.sameControls(screen.items.map { it.label }, now.items.map { it.label })) break
                 screen = now
             }
-            if (!acted) return "I couldn't work out what to do next, so I stopped."
+            if (!acted) return "مش عارف أعمل إيه بعد كده، فوقفت."
         }
-        return "I stopped after $ROUNDS screens. Tell me if there's more to do."
+        return "وقفت بعد $ROUNDS شاشة. قولي لو فيه باقي."
     }
 
     private fun check() {
         if (stopped.isNotEmpty()) throw Stopped(stopped)
         if (!getSystemService(PowerManager::class.java).isInteractive || getSystemService(KeyguardManager::class.java).isKeyguardLocked)
-            throw Stopped("The phone locked, so I stopped.")
+            throw Stopped("الموبايل اتقفل فوقفت.")
     }
 
     // -------------------------------------------------------------- reading
@@ -235,7 +235,7 @@ class PilotService : AccessibilityService() {
 
     private fun guard(pkg: String) {
         if (PilotRules.blocked(pkg, appName(pkg)))
-            throw Stopped("I stay out of money, password and permission screens. Please do that part yourself.")
+            throw Stopped("مبدخلش في شاشات الفلوس وكلمات السر والصلاحيات. اعملها انت لو سمحت.")
     }
 
     // --------------------------------------------------------------- acting
@@ -253,7 +253,7 @@ class PilotService : AccessibilityService() {
                 if (n.isPassword) return "that is a password box: only the user may touch it"
                 val label = own(n).ifEmpty { inside(n) } // as it reads now, not as it did before
                 val drafted = screen.items.any { it.node.isEditable && it.node.refresh() && !it.node.isShowingHintText && !it.node.text.isNullOrBlank() && !PilotRules.enterIsSafe(it.label, codeName(it.node)) }
-                if (!n.isEditable && PilotRules.risky(label, codeName(n), drafted) && !yes("Tap \"${label.ifEmpty { "a button with no name" }}\" in ${appName(item.pkg)}?"))
+                if (!n.isEditable && PilotRules.risky(label, codeName(n), drafted) && !yes("دوس على «${label.ifEmpty { "زر من غير اسم" }}» في ${appName(item.pkg)}؟"))
                     throw Stopped("Okay, I didn't do it.")
                 val already = if (n.isSelected) OPEN_ALREADY else ""
                 if (n.refresh() && (press(n) || tap(n))) "tapped \"${PilotRules.redact(label)}\"$already" else "the tap didn't work"
@@ -333,7 +333,7 @@ class PilotService : AccessibilityService() {
             val want = name.trim().lowercase()
             val (label, pkg) = apps.firstOrNull { it.first.lowercase() == want } ?: apps.filter { want in it.first.lowercase() || it.first.lowercase() in want }.maxByOrNull { it.first.length }
                 ?: return "$NO_APP \"$name\" on this phone"
-            if (PilotRules.blocked(pkg, label)) throw Stopped("I stay out of money, password and permission apps. Please open $label yourself.")
+            if (PilotRules.blocked(pkg, label)) throw Stopped("مبدخلش في تطبيقات الفلوس وكلمات السر والصلاحيات. افتح $label انت لو سمحت.")
             if (pkg == front) return "$label is already open and in front: go on from this screen, don't open it again"
             packageManager.getLaunchIntentForPackage(pkg) ?: return "$label can't be opened"
         }
@@ -419,7 +419,7 @@ class PilotService : AccessibilityService() {
             this.text = b
             isAllCaps = false
             filterTouchesWhenObscured = true
-            setOnClickListener { if (b == "STOP") halt("You pressed STOP, so I stopped.") else answers.offer(b == "Yes") }
+            setOnClickListener { if (b == "STOP") halt("دست إيقاف، فوقفت.") else answers.offer(b == "Yes") }
         })
     }
 

@@ -1,6 +1,7 @@
 package com.atrees.phone
 
 import android.app.Activity
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
@@ -32,10 +33,29 @@ class FlyArgs {
 class PilotPlugin(private val activity: Activity) : Plugin(activity) {
     private val work = Executors.newSingleThreadExecutor()
 
+    /**
+     * ready: Android is handing us the screen. stale: the switch in Android's settings is still
+     * on but the service is not bound - what happens after every app update, and the app has to
+     * say so and offer the way back instead of telling him to go and toggle it himself.
+     * off: never allowed. old: Android too old for this.
+     */
     @Command
-    fun state(invoke: Invoke) = invoke.resolve(JSObject().apply {
-        put("state", if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) "old" else if (PilotService.on == null) "off" else "ready")
-    })
+    fun state(invoke: Invoke) {
+        val enabled = try {
+            val am = activity.getSystemService(Context.ACCESSIBILITY_SERVICE) as android.view.accessibility.AccessibilityManager
+            am.getEnabledAccessibilityServiceList(android.accessibilityservice.AccessibilityServiceInfo.FEEDBACK_ALL_MASK)
+                .any { it.resolveInfo.serviceInfo.packageName == activity.packageName }
+        } catch (_: Exception) {
+            false
+        }
+        val state = when {
+            Build.VERSION.SDK_INT < Build.VERSION_CODES.R -> "old"
+            PilotService.on != null -> "ready"
+            enabled -> "stale"
+            else -> "off"
+        }
+        invoke.resolve(JSObject().apply { put("state", state) })
+    }
 
     /** Android's own Accessibility page: only the user can switch Pilot on there. */
     @Command

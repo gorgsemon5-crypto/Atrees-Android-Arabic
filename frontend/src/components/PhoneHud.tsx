@@ -48,7 +48,7 @@ export function PhoneHud(p: {
   update: boolean; // a new version is out: a dot on Settings
   vision: boolean;
   pilot: boolean;
-  pilotCard: 'old' | 'off' | 'ready' | null; // the pop-up at every switch-on
+  pilotCard: 'old' | 'off' | 'stale' | 'ready' | null; // the pop-up at every switch-on
   onPilot: () => void;
   onPilotCard: (next: 'close' | 'start' | 'coffee') => void;
   draft: string;
@@ -198,9 +198,14 @@ export function PhoneHud(p: {
             </div>
             {p.pilotCard === 'old' ? (
               <p>{p.arabic ? 'يتطلب Pilot نظام Android 11 أو أحدث.' : 'Pilot needs Android 11 or newer.'}</p>
+            ) : p.pilotCard === 'stale' ? (
+              <>
+                <p>{p.arabic ? 'أندرويد فصل صلاحية الوصول بعد التحديث، وده بيحصل مع كل تحديث. دوس الزرار ده، وشغّل «عتريس» تاني في القايمة - وخلاص.' : 'Android dropped the Accessibility binding after the update, which happens on every update. Tap the button, switch Atrees back on in the list, and that is it.'}</p>
+                <button className="ph-start" onClick={() => (p.onPilotCard('close'), void allowPilot())}>{p.arabic ? 'افتح إعدادات الوصول' : 'Open Accessibility settings'}</button>
+              </>
             ) : p.pilotCard === 'off' ? (
               <>
-                <p>{p.arabic ? <>أولًا، اسمح به مرة واحدة: افتح إعدادات تسهيل الاستخدام في Android، ثم افتح <b>Atrees Pilot</b> وفعّله. بعد ذلك اضغط Pilot هنا مجددًا.</> : <>First, allow it once: in Android’s Accessibility settings, open <b>Atrees Pilot</b> and switch it on. Then tap Pilot here again.</>}</p>
+                <p>{p.arabic ? <>أولًا، اسمح به مرة واحدة: افتح إعدادات تسهيل الاستخدام في Android، ثم افتح <b>عتريس</b> وفعّله. بعد ذلك اضغط Pilot هنا مجددًا.</> : <>First, allow it once: in Android’s Accessibility settings, open <b>Atrees</b> and switch it on. Then tap Pilot here again.</>}</p>
                 <p className="ph-fine">{p.arabic ? 'الخيار مطفي ومش عارف تشغله؟ افتح معلومات تطبيق عتريس في إعدادات أندرويد، واضغط على النقط الثلاثة، وبعدين «السماح بالإعدادات المقيّدة».' : 'Is it greyed out? Open Atrees’ App info in Android settings, tap the three dots, then “Allow restricted settings”.'}</p>
                 <button className="ph-start" onClick={() => (p.onPilotCard('close'), void allowPilot())}>{p.arabic ? 'فتح إعدادات Android' : 'Open Android settings'}</button>
               </>

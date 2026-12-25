@@ -99,28 +99,6 @@ fn site<R: Runtime>() -> TauriPlugin<R> {
         .build()
 }
 
-/// Security work on the domains he has declared his own, through Termux.
-fn security<R: Runtime>() -> TauriPlugin<R> {
-    Builder::new("atreessecurity")
-        .setup(|_app, _api| {
-            #[cfg(target_os = "android")]
-            _api.register_android_plugin(ANDROID_PACKAGE, "SecurityPlugin")?;
-            Ok(())
-        })
-        .build()
-}
-
-/// The command runner: his command, run as given, with the real output and exit code back.
-fn runner<R: Runtime>() -> TauriPlugin<R> {
-    Builder::new("atreesrunner")
-        .setup(|_app, _api| {
-            #[cfg(target_os = "android")]
-            _api.register_android_plugin(ANDROID_PACKAGE, "RunnerPlugin")?;
-            Ok(())
-        })
-        .build()
-}
-
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
@@ -132,7 +110,6 @@ pub fn run() {
         .plugin(orb())
         .plugin(termux())
         .plugin(site())
-        .plugin(security())
         .plugin(runner())
         .run(tauri::generate_context!())
         .expect("error while running Ultron");

@@ -11,6 +11,21 @@ export type Notes = {
 
 export const NOTES: Notes[] = [
   {
+    version: '1.0.17',
+    items: [
+      ['Everything that was English is Arabic now, and says عتريس', 'The Pilot banner that used to say "Android isn\'t showing me your screen ... switch Ultron Pilot off and on again" is Arabic and says عتريس, and so is every other message on that path.'],
+      ['It comes back by itself after an update', 'Android drops the accessibility binding on every app update. The app now notices that the switch is on but the screen is not reaching it, says so in Arabic, and gives one button that opens the right settings page - instead of asking you to hunt for it.'],
+      ['The floating orb turns on when you allow it', 'Coming back from Android\'s "appear on top" screen, the orb switches itself on instead of leaving the switch off until you find it again.'],
+      ['Fewer screens in Settings', 'The terminal page, the security-tools page and the site page are gone. What they did lives in the assistant now: say the command and it runs, say «افحص موقعي» and it checks your site - no page to visit.'],
+    ],
+    itemsAr: [
+      ['كل حاجة كانت إنجليزي بقت عربي، وبتقول عتريس', 'شريط Pilot اللي كان بيقول "Android isn\'t showing me your screen ... switch Ultron Pilot off and on again" بقى بالعربي وبيقول عتريس، وكل رسالة تانية على الطريق ده كمان.'],
+      ['بيرجع لوحده بعد التحديث', 'أندرويد بيفصل صلاحية الوصول مع كل تحديث للتطبيق. التطبيق بقى يحس إن المفتاح شغال بس الشاشة مش واصلة، ويقولك بالعربي، ويديك زرار واحد يفتح صفحة الإعدادات الصح - بدل ما تدور عليها.'],
+      ['الكورة العائمة بتشتغل لما تسمح لها', 'لما ترجع من صفحة «الظهور فوق التطبيقات»، الكورة بتشتغل لوحدها بدل ما المفتاح يفضل مقفول لحد ما تلاقيه تاني.'],
+      ['شاشات أقل في الإعدادات', 'صفحة الطرفية وصفحة أدوات الأمان وصفحة موقعي اتشالوا. اللي كانوا بيعملوه بقى جوه عتريس نفسه: قول الأمر وبيتنفّذ، وقول «افحص موقعي» ويفحصه - من غير صفحة تروحها.'],
+    ],
+  },
+  {
     version: '1.0.16',
     items: [
       ['It opens the app you meant, whatever you call it', 'The name you say is now compared with the labels actually installed on the phone, read aloud in Arabic: «اوبر» finds Uber, «ديليفرو» finds Deliveroo, «تليجرام» finds Telegram - without a list entry for every app. When it is not sure, it opens the closest and tells you which one, so one word corrects it.'],

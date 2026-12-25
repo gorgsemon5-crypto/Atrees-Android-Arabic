@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { ArrowLeft, AudioLines, ChevronRight, CircleDot, CircleHelp, ExternalLink, Heart, KeyRound, MessageSquareText, Monitor, Palette, Terminal, Globe, ShieldCheck, SquareTerminal, type LucideIcon } from 'lucide-react';
+import { ArrowLeft, AudioLines, ChevronRight, CircleDot, CircleHelp, ExternalLink, Heart, KeyRound, MessageSquareText, Monitor, Palette, Terminal, type LucideIcon } from 'lucide-react';
 import { cloudNames, errorText, openKeyPage } from '../lib/brain';
 import type { PhoneLink } from '../lib/phone';
 import { NOTES, type Notes } from '../lib/releaseNotes';
@@ -10,15 +10,12 @@ import { GemmaStep, KeyStep, SETUP_CSS, useGemma } from './PhoneSetup';
 import { UpdateRow, type UpdateState } from './PhoneUpdate';
 import { askOrb, hideOrb, orbStatus, orbWanted, showOrb, wantOrb, type OrbStatus } from '../lib/orb';
 import { ALLOW_LINE, STORAGE_LINE, TEST_LINE, openTermux, openTermuxSettings, runInTermux, termuxStatus, type TermuxStatus } from '../lib/termux';
-import { checkSite, mySite, setMySite, type SiteReport } from '../lib/sitecheck';
-import { TOOLS, addTarget, removeTarget, runTool, securityList, type LogEntry } from '../lib/security';
-import { installLine, installPackages, logRun, readLog, readOutput, runCommand } from '../lib/runner';
 
 /**
  * Settings on the phone, laid out like Android's own: a short menu with the current value under
  * each name, every topic on its own page, and "About and help" last. The PC keeps its drawer.
  */
-export type SettingsPage = 'menu' | 'ai' | 'gemma' | 'other' | 'pc' | 'voice' | 'talk' | 'look' | 'orb' | 'termux' | 'site' | 'security' | 'runner' | 'support' | 'about' | 'help' | 'notes';
+export type SettingsPage = 'menu' | 'ai' | 'gemma' | 'other' | 'pc' | 'voice' | 'talk' | 'look' | 'orb' | 'termux' | 'support' | 'about' | 'help' | 'notes';
 const PARENT: Partial<Record<SettingsPage, SettingsPage>> = { gemma: 'ai', other: 'ai', help: 'about', notes: 'about' };
 /** Where "back" goes; null closes Settings. */
 export const pageBefore = (page: SettingsPage): SettingsPage | null => (page === 'menu' ? null : PARENT[page] ?? 'menu');
@@ -34,9 +31,6 @@ const TITLES: Record<SettingsPage, string> = {
   look: 'Look and theme',
   orb: 'The floating orb',
   termux: 'Termux: real work on the phone',
-  site: 'My site',
-  security: 'Security tools',
-  runner: 'The terminal',
   support: 'Support Atrees',
   about: 'About and help',
   help: 'What you can say',
@@ -53,9 +47,6 @@ const TITLES_AR: Record<SettingsPage, string> = {
   look: 'الشكل والألوان',
   orb: 'الكورة العائمة',
   termux: 'Termux: شغل حقيقي على الموبايل',
-  site: 'موقعي',
-  security: 'أدوات الأمان',
-  runner: 'الطرفية',
   support: 'ادعم عتريس',
   about: 'عن التطبيق والمساعدة',
   help: 'تقدر تقول إيه',
@@ -163,9 +154,6 @@ export function PhoneSettings(p: Props) {
               <Row icon={Palette} name={L('Look and theme', 'الشكل والألوان')} now={`${LOOKS.find(([l]) => l === lookOf(s))?.[1]}, ${s.accent === 'ultron' ? 'Atrees red' : p.accents[s.accent].label}`} onClick={() => go('look')} />
               <Row icon={CircleDot} name={L('The floating orb', 'الكورة العائمة')} now={orbWanted() ? L('Over your other apps', 'فوق تطبيقاتك') : L('Off', 'مقفولة')} onClick={() => go('orb')} />
               <Row icon={Terminal} name={L('Termux', 'Termux')} now={L('Real work on the phone', 'شغل حقيقي على الموبايل')} onClick={() => go('termux')} />
-              <Row icon={Globe} name={L('My site', 'موقعي')} now={mySite() || L('Add the address', 'ضيف العنوان')} onClick={() => go('site')} />
-              <Row icon={ShieldCheck} name={L('Security tools', 'أدوات الأمان')} now={L('Only the domains you add as yours', 'بس الدومينات اللي تضيفها كملكك')} onClick={() => go('security')} />
-              <Row icon={SquareTerminal} name={L('The terminal', 'الطرفية')} now={L('Type any command and read what came back', 'اكتب أي أمر واقرا اللي رجع')} onClick={() => go('runner')} />
             </Card>
             <Card>
               <Row icon={Heart} name={L('Support Atrees', 'ادعم عتريس')} now={p.supporter ? L(`Thank you, ${p.supporter.who}`, `شكرًا يا ${p.supporter.who}`) : L('Atrees is free. Help keep it going', 'عتريس مجاني. ساعدنا يكمل')} onClick={() => go('support')} />
@@ -296,9 +284,6 @@ export function PhoneSettings(p: Props) {
 
         {page === 'orb' && <OrbSettings arabic={ar} />}
         {page === 'termux' && <TermuxSetup arabic={ar} />}
-        {page === 'site' && <SiteCheck arabic={ar} />}
-        {page === 'security' && <SecurityTools arabic={ar} />}
-        {page === 'runner' && <Runner arabic={ar} />}
         {page === 'support' && <Support supporter={p.supporter} onKey={p.onKey} onSupport={p.onSupport} arabic={ar} />}
 
         {page === 'about' && (
@@ -485,6 +470,22 @@ function OrbSettings({ arabic }: { arabic: boolean }) {
   useEffect(() => {
     void orbStatus().then(setStatus);
   }, [on]);
+  // Coming back from Android's "appear on top" screen: if he allowed it, the orb goes on by
+  // itself instead of leaving him to find the switch again.
+  useEffect(() => {
+    const back = () => {
+      if (document.visibilityState !== 'visible') return;
+      void orbStatus().then((st) => {
+        setStatus(st);
+        if (st.canDraw && orbWanted()) {
+          setOn(true);
+          void showOrb();
+        }
+      });
+    };
+    document.addEventListener('visibilitychange', back);
+    return () => document.removeEventListener('visibilitychange', back);
+  }, []);
   const ask = async () => {
     const ok = await askOrb();
     setStatus(await orbStatus());
@@ -594,249 +595,6 @@ function TermuxSetup({ arabic }: { arabic: boolean }) {
       <p className="jv-hint">{L(
         'Without root this is the limit: Atrees asks Termux, Termux runs the command. Everything you install inside Termux is what Atrees can then use.',
         'من غير روت ده آخر حدودنا: عتريس بيطلب من Termux، وTermux بينفّذ. اللي بتثبته جوه Termux هو اللي عتريس يقدر يستخدمه بعد كده.',
-      )}</p>
-    </>
-  );
-}
-
-/** «افحص موقعي»: the address, and what a visitor's phone meets there. */
-function SiteCheck({ arabic }: { arabic: boolean }) {
-  const L = (en: string, arabicText: string) => (arabic ? arabicText : en);
-  const [url, setUrl] = useState(mySite());
-  const [report, setReport] = useState<SiteReport | null>(null);
-  const [busy, setBusy] = useState(false);
-  const run = async () => {
-    if (!url.trim() || busy) return;
-    setBusy(true);
-    setMySite(url);
-    setReport(await checkSite(url));
-    setBusy(false);
-  };
-  return (
-    <>
-      <Card>
-        <label className="ps-row">
-          <span><b>{L('Your site', 'موقعك')}</b><small>{L('The address, like example.com', 'العنوان، زي example.com')}</small></span>
-          <input type="url" dir="ltr" value={url} placeholder="example.com" onChange={(e) => setUrl(e.target.value)} onBlur={() => setMySite(url)} />
-        </label>
-      </Card>
-      <Card>
-        <Row name={L('Check it now', 'افحصه دلوقتي')} now={busy ? L('Checking…', 'بيفحص…') : L('The way a visitor on a phone sees it', 'زي ما الزائر على الموبايل بيشوفه')} onClick={() => void run()} />
-      </Card>
-      {report && (
-        <Card>
-          {!report.ok ? (
-            <Fact name={L('It did not open', 'مارضيش يفتح')} now={L('Check the address, or that the site is up', 'راجع العنوان، أو إن الموقع شغال')} />
-          ) : (
-            (report.findings ?? []).map((f) => (
-              <Fact key={f.kind} name={f.ok ? L('Fine', 'مظبوط') : L('Needs work', 'محتاج شغل')} now={f.text} />
-            ))
-          )}
-        </Card>
-      )}
-      <p className="jv-hint">{L(
-        'Only the address you type is read, and only its own pages. Nothing is stored and no key is needed.',
-        'بس العنوان اللي بتكتبه هو اللي بيتقرا، وصفحاته هو بس. مفيش حاجة بتتخزن ومفيش مفتاح مطلوب.',
-      )}</p>
-    </>
-  );
-}
-
-/** A row that reports, and is not a button: nothing happens when he taps it. */
-function Fact({ name, now }: { name: string; now: string }) {
-  return (
-    <div className="ps-row">
-      <span><b>{name}</b><small>{now}</small></span>
-    </div>
-  );
-}
-
-/**
- * The offensive tools, hard-scoped to domains he declares his own. The gate is in the app, not
- * on this screen: nothing runs against a host that is not on his list, and every run is logged.
- */
-function SecurityTools({ arabic }: { arabic: boolean }) {
-  const L = (en: string, arabicText: string) => (arabic ? arabicText : en);
-  const [host, setHost] = useState('');
-  const [owned, setOwned] = useState(false);
-  const [targets, setTargets] = useState<string[]>([]);
-  const [log, setLog] = useState<LogEntry[]>([]);
-  const [picked, setPicked] = useState('');
-  const [note, setNote] = useState('');
-  const refresh = async () => {
-    const r = await securityList();
-    setTargets(r.targets);
-    setLog(r.log);
-    setPicked((p) => p || r.targets[0] || '');
-  };
-  useEffect(() => {
-    void refresh();
-  }, []);
-  const add = async () => {
-    const ok = await addTarget(host, owned);
-    setNote(ok ? L('Added. It is on your list now.', 'اتضاف. بقى في لستتك.') : L('Add the domain and tick that it is yours.', 'اكتب الدومين وعلّم إنه ملكك.'));
-    if (ok) setHost('');
-    setOwned(false);
-    await refresh();
-  };
-  return (
-    <>
-      <Card>
-        <label className="ps-row">
-          <span><b>{L('A domain that is yours', 'دومين ملكك')}</b><small>{L('example.com - the domain only, no path', 'example.com - الدومين بس، من غير مسار')}</small></span>
-          <input type="text" dir="ltr" value={host} placeholder="example.com" onChange={(e) => setHost(e.target.value)} />
-        </label>
-        <label className="ps-row">
-          <span><b>{L('It is my domain and I am responsible for it', 'الدومين ده ملكي وأنا مسؤول عنه')}</b><small>{L('Without this the tools refuse to touch it', 'من غير ده الأدوات مش هتلمسه')}</small></span>
-          <input type="checkbox" checked={owned} onChange={(e) => setOwned(e.target.checked)} />
-        </label>
-        <Row name={L('Add it', 'ضيفه')} now={L('Nothing runs before you add a domain', 'مفيش حاجة بتشتغل قبل ما تضيف دومين')} onClick={() => void add()} />
-      </Card>
-      {note && <p className="jv-hint">{note}</p>}
-      {targets.length > 0 && (
-        <Card>
-          {targets.map((t) => (
-            <label key={t} className="ps-row">
-              <span><b dir="ltr">{t}</b><small>{L('On your list', 'في لستتك')}</small></span>
-              <input type="radio" name="target" checked={picked === t} onChange={() => setPicked(t)} />
-              <button className="ph-ico" aria-label={L('Remove', 'شيل')} onClick={() => void removeTarget(t).then(refresh)}>×</button>
-            </label>
-          ))}
-        </Card>
-      )}
-      {picked && (
-        <Card>
-          {TOOLS.map((t) => (
-            <Row
-              key={t.id}
-              name={t.name}
-              now={`${t.what} · ${t.needs}`}
-              onClick={async () => {
-                const r = await runTool(t.id, picked);
-                setNote(r.sent ? L('Sent to Termux. The output is in ~/atrees-security.log', 'اتبعت لـ Termux. النتيجة في ~/atrees-security.log') : L('It did not run. Is Termux allowed to take commands?', 'مشتغلتش. Termux مسموح له ياخد أوامر؟'));
-                await refresh();
-              }}
-            />
-          ))}
-        </Card>
-      )}
-      {log.length > 0 && (
-        <Card>
-          {log.slice(-8).reverse().map((e) => (
-            <Fact key={`${e.at}-${e.tool}`} name={`${e.tool} · ${e.host}`} now={new Date(e.at).toLocaleString(arabic ? 'ar-EG' : 'en-GB')} />
-          ))}
-        </Card>
-      )}
-      <p className="jv-hint">{L(
-        'These tools run from Termux on the phone and only against the domains on this list. Nothing here points anywhere else, and the list is what the app checks before any command is built.',
-        'الأدوات دي بتشتغل من Termux على الموبايل، وبس على الدومينات اللي في اللستة دي. مفيش حاجة هنا بتتوجه لمكان تاني، واللستة هي اللي التطبيق بيتأكد منها قبل ما يبني أي أمر.',
-      )}</p>
-    </>
-  );
-}
-
-/** The terminal: his command, run as typed, with the real output and exit code. */
-function Runner({ arabic }: { arabic: boolean }) {
-  const L = (en: string, arabicText: string) => (arabic ? arabicText : en);
-  const [cmd, setCmd] = useState('');
-  const [out, setOut] = useState('');
-  const [exit, setExit] = useState<number | null>(null);
-  const [busy, setBusy] = useState(false);
-  const [missing, setMissing] = useState('');
-  const [log, setLog] = useState(() => readLog());
-  const monitor = /aircrack|airmon|airodump|aireplay|wireshark|tcpdump.*mon/i.test(cmd);
-  const run = async (text = cmd) => {
-    if (!text.trim() || busy) return;
-    setBusy(true);
-    setOut('');
-    setExit(null);
-    setMissing('');
-    const sent = await runCommand(text);
-    if (!sent) {
-      setBusy(false);
-      setOut(L('Termux did not take it. Is it installed and allowed to receive commands?', 'Termux مارضيش. متثبت ومسموح له ياخد أوامر؟'));
-      return;
-    }
-    // Read until the command says it finished, or a minute passes.
-    const started = Date.now();
-    let waited = false;
-    for (;;) {
-      await new Promise((r) => setTimeout(r, 800));
-      const o = await readOutput();
-      if (o.text) setOut(o.text);
-      // Nothing after eight seconds usually means Termux cannot write where we read.
-      if (!o.text && !waited && Date.now() - started > 8000) {
-        waited = true;
-        setOut(L('Nothing has come back yet. If this stays empty, Termux still needs step two of its setup (termux-setup-storage and All Files access).', 'لسه مفيش حاجة رجعت. لو فضل فاضي، يبقى Termux محتاج الخطوة التانية من إعداده (termux-setup-storage وصلاحية كل الملفات).'));
-      }
-      if (o.done) {
-        setExit(o.exit ?? null);
-        logRun({ command: text, at: Date.now(), exit: o.exit });
-        const m = /([a-z0-9][a-z0-9+._-]*): (command )?not found/i.exec(o.text);
-        if (m) setMissing(m[1]);
-        break;
-      }
-      if (Date.now() - started > 60000) break;
-    }
-    setLog(readLog());
-    setBusy(false);
-  };
-  return (
-    <>
-      <Card>
-        <label className="ps-row">
-          <span><b>{L('The command', 'الأمر')}</b><small>{L('Exactly as you would type it in Termux', 'زي ما كنت هتكتبه في Termux بالظبط')}</small></span>
-        </label>
-        <textarea
-          dir="ltr"
-          value={cmd}
-          rows={3}
-          placeholder="nmap -Pn -T4 -sV example.com"
-          onChange={(e) => setCmd(e.target.value)}
-          style={{ width: '100%', fontFamily: 'monospace', fontSize: 13 }}
-        />
-        <Row name={busy ? L('Running…', 'بيشتغل…') : L('Run it', 'شغّله')} now={L('It runs once, as typed. Nothing else follows it.', 'بيشتغل مرة واحدة زي ما كتبته. مفيش حاجة بتتبعها.')} onClick={() => void run()} />
-
-      </Card>
-      {monitor && (
-        <p className="jv-hint">{L(
-          'Monitor mode does not work on an Android phone without root: the Wi-Fi chip cannot be switched into it, so aircrack and handshake capture will see no network. The tool will say so itself - the output below is its real answer.',
-          'وضع المراقبة مش بيشتغل على موبايل أندرويد من غير روت: شيب الواي فاي مش بيقبل التحويل ليه، فأيركراك وسحب الهاندشيك مش هيشوفوا شبكة. الأداة نفسها هتقولك كده - اللي تحت ده ردها الحقيقي.',
-        )}</p>
-      )}
-      {out && (
-        <Card>
-          <Fact name={L('Output', 'النتيجة')} now={exit === null ? L('no exit code yet', 'لسه مفيش كود خروج') : L(`exit code ${exit}`, `كود الخروج ${exit}`)} />
-          <pre dir="ltr" style={{ whiteSpace: 'pre-wrap', fontSize: 12, maxHeight: 260, overflow: 'auto', margin: 0 }}>{out}</pre>
-        </Card>
-      )}
-      {missing && (
-        <Card>
-          <Fact name={L(`${missing} is not installed`, `${missing} مش متثبت`)} now={installLine(missing)} />
-          <Row name={L('Install it now', 'ثبّته دلوقتي')} now={L('Only when you tap this', 'بس لما تدوس هنا')} onClick={async () => {
-            const pkg = installLine(missing).replace('pkg install -y ', '');
-            await installPackages([pkg]);
-            setMissing('');
-          }} />
-        </Card>
-      )}
-      {log.length > 0 && (
-        <Card>
-          <div style={{ maxHeight: 320, overflow: 'auto' }}>
-            {log.slice(-30).reverse().map((e) => (
-              <div key={`${e.at}-${e.command}`} className="ps-row">
-                <span style={{ minWidth: 0 }}>
-                  <b dir="ltr" style={{ display: 'block', whiteSpace: 'pre-wrap', wordBreak: 'break-all' }}>{e.command}</b>
-                  <small>{new Date(e.at).toLocaleString(arabic ? 'ar-EG' : 'en-GB')}{e.exit === undefined ? '' : ` · exit ${e.exit}`}</small>
-                </span>
-              </div>
-            ))}
-          </div>
-        </Card>
-      )}
-      <p className="jv-hint">{L(
-        'Everything runs in Termux, on this phone. The app writes nothing of its own into your command: it runs it as typed, keeps the output, and stops.',
-        'كل حاجة بتشتغل في Termux، على الموبايل ده. التطبيق مش بيحط حاجة من عنده في أمرك: بينفّذه زي ما كتبته، ويحفظ النتيجة، ويقف.',
       )}</p>
     </>
   );
