@@ -11,6 +11,21 @@ export type Notes = {
 
 export const NOTES: Notes[] = [
   {
+    version: '1.0.25',
+    items: [
+      ['A limit never stops the answer', 'Every free AI is tried in turn, and when they are all spent the model on the phone answers instead. A reply that dies halfway is carried on by the next one, so it is never left cut in half.'],
+      ['More works with no key at all', 'Do Not Disturb, airplane mode and battery saver now open their Android panels in Arabic, on the phone, with no internet and no AI. When nothing local matches and there is no key, it says what still works without one and how to turn on the offline brain.'],
+      ['The app has its own face', 'The hooded figure is gone from every icon size, the round icon, the themed-icon layer, the favicon and the logo: the mark is the red orb the app already shows. Opening it shows the orb and «عتريس» instead of a black screen.'],
+      ['The orb is the status, and it is lighter', 'The strip that said «بيفكر» is gone: the orb comes up while Atrees listens, thinks or speaks and goes after twenty quiet seconds, with no row in Settings to switch. It also draws less: no drawing at all when it is not on screen, thirty frames a second at rest, and a smaller buffer on a low-memory phone.'],
+    ],
+    itemsAr: [
+      ['الحد مبيوقفش الرد', 'كل مزود مجاني بيتجرب بالترتيب، ولما يخلصوا كلهم الموديل اللي على الموبايل بيرد. والرد اللي يتقطع في نصه بيكمله اللي بعده، فمبيتسابش نص رد.'],
+      ['حاجات أكتر بتشتغل من غير مفتاح', 'عدم الإزعاج ووضع الطيران وتوفير البطارية بقوا بيفتحوا شاشة أندرويد بتاعتهم بالعربي، على الموبايل، من غير نت ومن غير ذكاء اصطناعي. ولما مفيش أمر محلي ومفيش مفتاح، بيقولك إيه اللي شغال من غيره وإزاي تشغّل المخ اللي على الموبايل.'],
+      ['التطبيق بقى ليه شكله', 'الشكل اللي كان بيلبس قلنسوة اتشال من كل مقاسات الأيقونة، والأيقونة المستديرة، وطبقة الثيم، والفافيكون، واللوجو: العلامة بقت هي الكورة الحمرا اللي التطبيق بيوريها. ولما تفتحه بتشوف الكورة و«عتريس» بدل شاشة سودة.'],
+      ['الكورة بقت هي الحالة، وأخف', 'الشريط اللي كان بيقول «بيفكر» اتشال: الكورة بتظهر وهو بيسمع أو بيفكر أو بيرد، وبتختفي بعد عشرين ثانية هادية، ومفيش سطر في الإعدادات يشغّلها. وبترسم أقل: مفيش رسم خالص لما متكونش على الشاشة، وتلاتين فريم في الثانية وهي ساكنة، ومساحة أصغر على موبايل ذاكرته قليلة.'],
+    ],
+  },
+  {
     version: '1.0.24',
     items: [
       ['The orb is the status now', 'The strip that said «بيفكر» is gone. The orb itself comes up while Atrees is listening, thinking or speaking, in the app and over your other apps in Pilot, and goes away after twenty quiet seconds.'],

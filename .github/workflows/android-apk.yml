@@ -207,7 +207,9 @@ jobs:
 
       # What Android will actually see when it installs this file: the version name
       # and the version code that decides whether it replaces the one already there.
+      # Diagnostics only: it must never be the reason a good build is not published.
       - name: What Android sees in the APK
+        continue-on-error: true
         shell: bash
         run: |
           set -o pipefail
