@@ -1684,7 +1684,7 @@ function InteractTab({ agentId, agentStatus, onRunStateChange }: { agentId: stri
           setElapsedMs(0);
           setRunning(true);
           setErrorMsg('');
-          setLiveItems([{ kind: 'note', id: `start-${ev.timestamp}`, label: 'Run started' }]);
+          setLiveItems([{ kind: 'note', id: `start-${ev.timestamp}`, label: pcIsArabic() ? 'الرن بدأ' : 'Run started' }]);
           break;
         }
         case 'tool_call_start': {
@@ -1733,7 +1733,7 @@ function InteractTab({ agentId, agentStatus, onRunStateChange }: { agentId: stri
         case 'agent_tick_end':
         case 'agent_tick_error': {
           if (ev.type === 'agent_tick_error') {
-            setErrorMsg(String(data.error || 'The run failed.'));
+            setErrorMsg(String(data.error || (pcIsArabic() ? 'الرن فشل.' : 'The run failed.')));
           }
           finishRun();
           break;
@@ -1782,7 +1782,7 @@ function InteractTab({ agentId, agentStatus, onRunStateChange }: { agentId: stri
     setQuestion(q);
     setErrorMsg('');
     setSending(true);
-    setLiveItems([{ kind: 'note', id: 'queued', label: 'Starting run…' }]);
+    setLiveItems([{ kind: 'note', id: 'queued', label: pcIsArabic() ? 'بنبدأ الرن…' : 'Starting run…' }]);
     startRef.current = Date.now();
     setElapsedMs(0);
     try {
@@ -1792,7 +1792,7 @@ function InteractTab({ agentId, agentStatus, onRunStateChange }: { agentId: stri
       setRunning(true);
       onRunStateChange?.(); // flip the parent status badge to "running" now
     } catch {
-      setErrorMsg('Could not start the agent run.');
+      setErrorMsg(pcIsArabic() ? 'مقدرتش أبدأ الوكيل.' : 'Could not start the agent run.');
       setLiveItems([]);
     } finally {
       setSending(false);
@@ -1849,7 +1849,7 @@ function InteractTab({ agentId, agentStatus, onRunStateChange }: { agentId: stri
       >
         {question && (
           <div className="text-xs" style={{ color: 'var(--color-text-tertiary)' }}>
-            <span style={{ color: 'var(--color-text-secondary)' }}>Question:</span> {question}
+            <span style={{ color: 'var(--color-text-secondary)' }}>{pcIsArabic() ? 'السؤال:' : 'Question:'}</span> {question}
           </div>
         )}
 
@@ -1891,7 +1891,7 @@ function InteractTab({ agentId, agentStatus, onRunStateChange }: { agentId: stri
               style={{ color: 'var(--color-text-secondary)' }}
             >
               <Loader2 size={13} className="animate-spin" style={{ color: 'var(--color-accent)' }} />
-              {activity || 'Agent is working…'}
+              {activity || (pcIsArabic() ? 'الوكيل بيشتغل…' : 'Agent is working…')}
             </div>
           </>
         ) : (
@@ -1946,7 +1946,9 @@ function InteractTab({ agentId, agentStatus, onRunStateChange }: { agentId: stri
               handleAsk();
             }
           }}
-          placeholder={isBusy ? 'Agent is running…' : "Ask a follow-up about this agent's work…"}
+          placeholder={isBusy
+            ? (pcIsArabic() ? 'الوكيل شغال…' : 'Agent is running…')
+            : (pcIsArabic() ? 'اسأل سؤال متابعة عن شغل الوكيل ده…' : "Ask a follow-up about this agent's work…")}
           disabled={isBusy}
           className="w-full px-3 py-2 rounded-lg text-sm bg-transparent outline-none resize-none"
           style={{
@@ -1958,7 +1960,9 @@ function InteractTab({ agentId, agentStatus, onRunStateChange }: { agentId: stri
         />
         <div className="flex items-center justify-between mt-2">
           <span className="text-xs" style={{ color: 'var(--color-text-tertiary)' }}>
-            Sends your question as an ad-hoc run — results appear in the trace above.
+            {pcIsArabic()
+              ? 'بيبعت سؤالك كرن مؤقت، والنتايج بتظهر في السجل اللي فوق.'
+              : 'Sends your question as an ad-hoc run — results appear in the trace above.'}
           </span>
           <button
             onClick={handleAsk}
