@@ -1,5 +1,6 @@
 import { DollarSign, TrendingDown, Cloud, HardDrive } from 'lucide-react';
 import { useAppStore } from '../../lib/store';
+import { pcIsArabic } from '../../lib/pcLanguage';
 
 const CLOUD_PRICING = [
   { name: 'GPT-5.6 Sol', input: 5.00, output: 30.00 },
@@ -15,10 +16,10 @@ export function CostComparison() {
       <div className="hud-panel p-6">
         <h3 className="hud-label flex items-center gap-2 mb-4">
           <DollarSign size={12} style={{ color: 'var(--color-success)' }} />
-          Cost Comparison
+          {pcIsArabic() ? 'مقارنة التكلفة' : 'Cost Comparison'}
         </h3>
         <div className="h-48 flex items-center justify-center text-sm" style={{ color: 'var(--color-text-tertiary)' }}>
-          <span className="hud-mono">awaiting first inference…</span>
+          <span className="hud-mono">{pcIsArabic() ? 'مستني أول رد…' : 'awaiting first inference…'}</span>
         </div>
       </div>
     );
@@ -31,7 +32,7 @@ export function CostComparison() {
     <div className="hud-panel p-6">
       <h3 className="hud-label flex items-center gap-2 mb-4">
         <DollarSign size={12} style={{ color: 'var(--color-success)' }} />
-        Cost Comparison*
+        {pcIsArabic() ? 'مقارنة التكلفة*' : 'Cost Comparison*'}
       </h3>
 
       {/* Local stats */}
@@ -42,10 +43,10 @@ export function CostComparison() {
         <HardDrive size={18} style={{ color: 'var(--color-accent)' }} />
         <div className="flex-1">
           <div className="text-sm font-medium" style={{ color: 'var(--color-text)' }}>
-            Local (your hardware)
+            {pcIsArabic() ? 'على جهازك' : 'Local (your hardware)'}
           </div>
           <div className="text-xs" style={{ color: 'var(--color-text-secondary)' }}>
-            {savings.total_calls} requests &middot; {savings.total_tokens.toLocaleString()} tokens
+            {savings.total_calls} {pcIsArabic() ? 'طلب' : 'requests'} &middot; {savings.total_tokens.toLocaleString()} {pcIsArabic() ? 'توكن' : 'tokens'}
           </div>
         </div>
         <div className="text-right">
@@ -53,7 +54,7 @@ export function CostComparison() {
             ${savings.local_cost.toFixed(4)}
           </div>
           <div className="text-[10px]" style={{ color: 'var(--color-text-tertiary)' }}>
-            electricity only
+            {pcIsArabic() ? 'كهربا بس' : 'electricity only'}
           </div>
         </div>
       </div>
@@ -82,7 +83,7 @@ export function CostComparison() {
                 {saved > 0 && (
                   <div className="text-[10px] flex items-center gap-0.5 justify-end" style={{ color: 'var(--color-success)' }}>
                     <TrendingDown size={10} />
-                    ${saved.toFixed(4)} saved
+                    ${saved.toFixed(4)} {pcIsArabic() ? 'اتوفّر' : 'saved'}
                   </div>
                 )}
               </div>
@@ -93,7 +94,9 @@ export function CostComparison() {
 
       <div className="mt-3 pt-3" style={{ borderTop: '1px solid var(--color-border)' }}>
         <p className="text-[10px] leading-relaxed" style={{ color: 'var(--color-text-tertiary)' }}>
-          *Savings estimates assume local models (e.g. Qwen, Nemotron, Kimi) produce roughly the same number of tokens per request, on average, as closed-source cloud models.
+          {pcIsArabic()
+            ? '*التقديرات بتفترض إن الموديلات المحلية بتطلع تقريبًا نفس عدد التوكنز في الطلب زي موديلات السحابة المدفوعة.'
+            : '*Savings estimates assume local models (e.g. Qwen, Nemotron, Kimi) produce roughly the same number of tokens per request, on average, as closed-source cloud models.'}
         </p>
       </div>
     </div>

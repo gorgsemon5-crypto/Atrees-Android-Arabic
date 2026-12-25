@@ -11,6 +11,7 @@ import {
 import { Zap, Activity, Thermometer, Hash, Gauge } from 'lucide-react';
 import { fetchEnergy, fetchTelemetry } from '../../lib/api';
 import { useAppStore } from '../../lib/store';
+import { pcIsArabic } from '../../lib/pcLanguage';
 
 interface EnergySample {
   timestamp: string;
@@ -95,7 +96,7 @@ export function EnergyDashboard() {
         setTelemetry(telRes.value as TelemetryStats);
       }
     } catch {
-      setError('Cannot connect to server');
+      setError(pcIsArabic() ? 'مش قادر أوصل بالسيرفر' : 'Cannot connect to server');
     }
   }, []);
 
@@ -116,10 +117,10 @@ export function EnergyDashboard() {
       <div className="hud-panel p-6">
         <h3 className="hud-label flex items-center gap-2 mb-4">
           <Zap size={12} style={{ color: 'var(--color-accent)' }} />
-          Energy Monitoring
+          {pcIsArabic() ? 'مراقبة الطاقة' : 'Energy Monitoring'}
         </h3>
         <div className="h-48 flex items-center justify-center text-sm" style={{ color: 'var(--color-text-tertiary)' }}>
-          <span className="hud-mono">{error || 'awaiting telemetry stream…'}</span>
+          <span className="hud-mono">{error || (pcIsArabic() ? 'مستني قراءات…' : 'awaiting telemetry stream…')}</span>
         </div>
       </div>
     );
@@ -135,35 +136,35 @@ export function EnergyDashboard() {
       <div className="grid grid-cols-2 gap-3 mb-4">
         <StatCard
           icon={Zap}
-          label="Total Energy"
+          label={pcIsArabic() ? 'إجمالي الطاقة' : 'Total Energy'}
           value={((energy.total_energy_j ?? 0) / 1000).toFixed(1)}
           unit="kJ"
         />
         <StatCard
           icon={Activity}
-          label="Energy / Token"
+          label={pcIsArabic() ? 'الطاقة لكل توكن' : 'Energy / Token'}
           value={(energy.energy_per_token_j ?? 0).toFixed(3)}
           unit="J"
         />
         <StatCard
           icon={Thermometer}
-          label="Avg Power"
+          label={pcIsArabic() ? 'متوسط القدرة' : 'Avg Power'}
           value={(energy.avg_power_w ?? 0).toFixed(1)}
           unit="W"
         />
         <StatCard
           icon={Hash}
-          label="Total Requests"
+          label={pcIsArabic() ? 'عدد الطلبات' : 'Total Requests'}
           value={String(savings?.total_calls ?? telemetry?.total_requests ?? 0)}
         />
         <StatCard
           icon={Gauge}
-          label="Thermal"
+          label={pcIsArabic() ? 'الحرارة' : 'Thermal'}
           value={thermalStatus.label}
         />
         <StatCard
           icon={Hash}
-          label="Tokens Processed"
+          label={pcIsArabic() ? 'التوكنز اللي اتعالجت' : 'Tokens Processed'}
           value={formatNumber(savings?.total_tokens ?? telemetry?.total_tokens ?? 0)}
         />
       </div>

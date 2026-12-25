@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { GitBranch, Clock, ChevronRight, ChevronDown } from 'lucide-react';
 import { getBase, authHeaders } from '../../lib/api';
+import { pcIsArabic } from '../../lib/pcLanguage';
 
 interface TraceStepData {
   model?: string;
@@ -60,7 +61,7 @@ function TraceCard({ trace, isActive, onClick }: { trace: TraceSummary; isActive
       onMouseLeave={(e) => { if (!isActive) e.currentTarget.style.background = 'transparent'; }}
     >
       <div className="text-sm truncate mb-1" style={{ color: 'var(--color-text)' }}>
-        {trace.query || 'Untitled query'}
+        {trace.query || (pcIsArabic() ? 'سؤال بدون عنوان' : 'Untitled query')}
       </div>
       <div className="flex items-center gap-2 text-[11px]" style={{ color: 'var(--color-text-tertiary)' }}>
         <span>{trace.steps.length} steps</span>
@@ -132,7 +133,7 @@ export function TraceDebugger() {
       setTraces(data.traces || []);
       setError(null);
     } catch {
-      setError('Cannot load traces');
+      setError(pcIsArabic() ? 'مش قادر أحمّل الطلبات' : 'Cannot load traces');
     }
   }, []);
 
@@ -147,7 +148,7 @@ export function TraceDebugger() {
       <div className="hud-panel p-6">
         <h3 className="hud-label flex items-center gap-2 mb-4">
           <GitBranch size={12} style={{ color: 'var(--color-accent)' }} />
-          Trace Debugger
+          {pcIsArabic() ? 'متتبّع الطلبات' : 'Trace Debugger'}
         </h3>
         <div className="h-48 flex items-center justify-center text-sm" style={{ color: 'var(--color-text-tertiary)' }}>
           <span className="hud-mono">{error}</span>
@@ -160,12 +161,12 @@ export function TraceDebugger() {
     <div className="hud-panel p-6">
       <h3 className="hud-label flex items-center gap-2 mb-4">
         <GitBranch size={12} style={{ color: 'var(--color-accent)' }} />
-        Trace Debugger
+        {pcIsArabic() ? 'متتبّع الطلبات' : 'Trace Debugger'}
       </h3>
 
       {traces.length === 0 ? (
         <div className="h-48 flex items-center justify-center text-sm" style={{ color: 'var(--color-text-tertiary)' }}>
-          No traces yet. Start making queries to see them here.
+          {pcIsArabic() ? 'مفيش طلبات لسه. ابدأ تسأل وهتظهر هنا.' : 'No traces yet. Start making queries to see them here.'}
         </div>
       ) : (
         <div className="flex gap-4 h-80">
