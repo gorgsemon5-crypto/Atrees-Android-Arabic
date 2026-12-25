@@ -163,12 +163,16 @@ describe('ignoredNote', () => {
     expect(ignoredNote('yes', { owner: false, short: false })).toBe('Ignored “yes” (not your voice).');
     expect(ignoredNote('yes', { owner: false, short: true })).toContain('yes, please, Ultron');
     expect(ignoredNote('yes', { owner: false, short: true })).toContain('type it');
+    expect(ignoredNote('أيوه', { owner: false, short: false }, true)).toContain('مش صوتك');
+    expect(ignoredNote('أيوه', { owner: false, short: true }, true)).toContain('أيوه يا عتريس');
   });
 
   it('both notes are shown in the transcript, other system lines are not', () => {
     // The transcript hid the "too short" note, so a refused yes gave no feedback.
     expect(isIgnoredNote(ignoredNote('yes', { owner: false, short: true }))).toBe(true);
     expect(isIgnoredNote(ignoredNote('send it', { owner: false, short: false }))).toBe(true);
+    expect(isIgnoredNote(ignoredNote('أيوه', { owner: false, short: false }, true))).toBe(true);
+    expect(isIgnoredNote(ignoredNote('أيوه', { owner: false, short: true }, true))).toBe(true);
     expect(isIgnoredNote('Press Space or tap the core to talk.')).toBe(false);
   });
 });
