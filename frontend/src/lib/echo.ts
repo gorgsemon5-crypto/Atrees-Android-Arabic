@@ -6,9 +6,21 @@
  * runs. You reusing a few of its words in your own sentence is not an echo.
  * Same rule as the server's is_own_echo.
  */
+/**
+ * The same word written two ways: recognition picks أ or ا, ة or ه, and drops or adds
+ * the vowels. Without this, an Arabic reply never matches the echo of itself, and the
+ * app hears its own voice as you talking over it.
+ */
+const fold = (word: string) =>
+  word
+    .replace(/[\u064B-\u0652\u0670\u0640]/g, '')
+    .replace(/[\u0623\u0625\u0622\u0671]/g, '\u0627')
+    .replace(/\u0649/g, '\u064A')
+    .replace(/\u0629/g, '\u0647');
+
 export function isPastEcho(heard: string, said: string[]): boolean {
   // Any script: Arabic and Hindi words are words too.
-  const words = (s: string) => s.toLowerCase().match(/[\p{L}\p{N}']+/gu) ?? [];
+  const words = (s: string) => (s.toLowerCase().match(/[\p{L}\p{N}']+/gu) ?? []).map(fold);
   const h = words(heard);
   const p = words(said.join(' '));
   if (h.length < 4) return false;
@@ -30,8 +42,8 @@ export function isPastEcho(heard: string, said: string[]): boolean {
  * "stop"/"wait" are handled separately. Same rule as the desktop app's is_barge_in.
  */
 export function isBargeIn(heard: string, speaking: string): boolean {
-  const said = speaking.toLowerCase().match(/[\p{L}\p{N}']+/gu) ?? [];
-  const long = (heard.toLowerCase().match(/[\p{L}\p{N}']+/gu) ?? []).filter((w) => w.length > 3);
+  const said = (speaking.toLowerCase().match(/[\p{L}\p{N}']+/gu) ?? []).map(fold);
+  const long = (heard.toLowerCase().match(/[\p{L}\p{N}']+/gu) ?? []).map(fold).filter((w) => w.length > 3);
   const mine = long.filter((w) => said.some((r) => r === w || r.startsWith(w.slice(0, 4))));
   return long.length >= 3 && mine.length < 0.3 * long.length;
 }

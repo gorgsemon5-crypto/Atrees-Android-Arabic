@@ -12,6 +12,13 @@ describe('isPastEcho', () => {
     expect(isPastEcho('say show the report to see every check', SAID)).toBe(true);
     expect(isPastEcho('a restart button in the desktop app and the browser', SAID)).toBe(true);
   });
+  it('recognizes its own Arabic words when the letters are written another way', () => {
+    // Recognition returns أ as ا, ة as ه, and often drops the vowels entirely.
+    const said = ['الاعدادات بتاعتك اتفتحت، والمنبه اتحط على سبعة الصبح.'];
+    expect(isPastEcho('الإعدادات بتاعتك اتفتحت والمنبه اتحط على سبعة الصبح', said)).toBe(true);
+    const said2 = ['أنا سمعتك كويس، والكشاف اتشغل دلوقتي خلاص.'];
+    expect(isPastEcho('انا سمعتك كويس والكشاف اتشغل دلوقتي خلاص', said2)).toBe(true);
+  });
   it('lets the user through, even reusing its words', () => {
     expect(isPastEcho('Ultron, can you add a restart button in desktop app as well as browser?', SAID)).toBe(false);
     expect(isPastEcho('make sure the restart button change is minimal', SAID)).toBe(false);
