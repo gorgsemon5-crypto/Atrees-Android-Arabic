@@ -11,6 +11,15 @@ export type Notes = {
 
 export const NOTES: Notes[] = [
   {
+    version: '1.0.26',
+    items: [
+      ['The launch screen fits the phone', 'It was drawn for a 1080-wide screen and Android does not scale that file, so on a 720-wide phone its sides were cut off. It is drawn at 720 now, which fits every screen this app runs on.'],
+    ],
+    itemsAr: [
+      ['شاشة البداية بقت على قد الموبايل', 'كانت متعمولة على شاشة عرضها 1080 وأندرويد مش بيكبّر الملف ده، فعلى موبايل عرضه 720 كانت الأطراف بتتقص. بقت متعمولة على 720، وده بيدخل في كل شاشة التطبيق بيشتغل عليها.'],
+    ],
+  },
+  {
     version: '1.0.25',
     items: [
       ['A limit never stops the answer', 'Every free AI is tried in turn, and when they are all spent the model on the phone answers instead. A reply that dies halfway is carried on by the next one, so it is never left cut in half.'],
