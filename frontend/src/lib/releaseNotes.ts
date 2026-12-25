@@ -11,6 +11,15 @@ export type Notes = {
 
 export const NOTES: Notes[] = [
   {
+    version: '1.0.41',
+    items: [
+      ['The reason reaches you even when it arrives wrapped', 'The message about the control service compared the phone\'s answer letter for letter, so a wrapped answer fell through to the same generic sentence. It is matched loosely now, and the raw reason is named when it is one we do not know.'],
+    ],
+    itemsAr: [
+      ['السبب بيوصلك حتى لو جاء ملفوف', 'رسالة التحكم كانت بتقارن رد الموبايل حرف بحرف، فلو جاء ملفوف بتتحول لنفس الجملة العامة. دلوقت بتتقارن مرنة، ولو السبب مش معروف بتقوله زي ما هو.'],
+    ],
+  },
+  {
     version: '1.0.40',
     items: [
       ['The control service says which half is wrong', 'When the app could not work inside other apps it always said "make sure Atrees is on in accessibility settings", even when it was on. Now it tells the two apart: never switched on, or switched on and Android has not bound it yet after an update - which is fixed by turning it off and on once.'],

@@ -28,9 +28,11 @@ export async function fly(request: string, link: PhoneLink, signal: AbortSignal)
     // Each reason has its own sentence: telling him to switch on something that is already on
     // sends him to the same screen twice and teaches him nothing.
     const why = errorText(e).trim();
-    if (why === 'off') return 'الوصول مقفول في إعدادات أندرويد. من إعدادات الموبايل ← إعدادات الوصول، شغّل «عتريس»، وبعدها اكتب الطلب تاني.';
-    if (why === 'stale') return '«عتريس» مفعّل في إعدادات الوصول، بس أندرويد لسه ما ربطهوش بعد آخر تحديث. افتح إعدادات الوصول، اقفل «عتريس» وشغّله تاني، وأنا هشتغل على طول.';
-    if (why === 'no AI') return 'الخطوة دي محتاجة مفتاح ذكاء اصطناعي واحد شغال، ومفيش مفتاح متاح دلوقتي. الأوامر زي «افتح يوتيوب» مبتاخدش مفتاح؛ اللي محتاج تفكير محتاج. حط مفتاح مجاني من الإعدادات ← الذكاء الاصطناعي والمفاتيح.';
+    // Regex, not equality: a rejection may arrive wrapped ("off", "Error: off"), and the
+    // message he gets must not depend on which shape it took.
+    if (/\boff\b/.test(why) && !/stale/.test(why)) return 'الوصول مقفول في إعدادات أندرويد. من إعدادات الموبايل ← إعدادات الوصول، شغّل «عتريس»، وبعدها اكتب الطلب تاني.';
+    if (/stale/.test(why)) return '«عتريس» مفعّل في إعدادات الوصول، بس أندرويد لسه ما ربطهوش بعد آخر تحديث. افتح إعدادات الوصول، اقفل «عتريس» وشغّله تاني، وأنا هشتغل على طول.';
+    if (/no AI/i.test(why)) return 'الخطوة دي محتاجة مفتاح ذكاء اصطناعي واحد شغال، ومفيش مفتاح متاح دلوقتي. الأوامر زي «افتح يوتيوب» مبتاخدش مفتاح؛ اللي محتاج تفكير محتاج. حط مفتاح مجاني من الإعدادات ← الذكاء الاصطناعي والمفاتيح.';
     return `مش قادر أشتغل جوه التطبيقات دلوقتي (السبب: ${why || 'مش معروف'}). لو التحكم شغال في إعدادات الوصول، ابعتلي الجملة دي.`;
   } finally {
     signal.removeEventListener('abort', halt);
