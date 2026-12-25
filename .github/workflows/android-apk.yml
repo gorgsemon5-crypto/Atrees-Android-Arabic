@@ -23,6 +23,28 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # A rename that misses a string is invisible until the app closes on a phone.
+      # The Kotlin package, the Gradle namespace and the package the Rust side hands
+      # to Tauri must be the same name; this fails the build when they are not.
+      - name: The Android package names must agree
+        shell: bash
+        run: |
+          set -euo pipefail
+          NS=$(grep -oP 'namespace\s*=\s*"\K[^"]+' android/src-tauri/gen/android/app/build.gradle.kts | head -1)
+          RUST=$(grep -oP 'ANDROID_PACKAGE: &str = "\K[^"]+' android/src-tauri/src/lib.rs | head -1)
+          KOTLIN=$(ls -d android/src-tauri/gen/android/app/src/main/java/com/*/* | head -1 | sed 's#.*/java/##; s#/#.#g')
+          echo "gradle namespace: $NS"
+          echo "rust plugin package: $RUST"
+          echo "kotlin package dir: $KOTLIN"
+          if [ "$NS" != "$RUST" ] || [ "$NS" != "$KOTLIN" ]; then
+            echo "::error::Android package names disagree; the app will close on launch"
+            exit 1
+          fi
+          if grep -rn 'com\.ultron\.phone' android/src-tauri/src android/src-tauri/gen/android/app/src/main/java android/src-tauri/gen/android/app/src/main/AndroidManifest.xml; then
+            echo "::error::the old package name is still referenced"
+            exit 1
+          fi
+
       - name: Start the build log
         run: |
           echo "== atrees apk build $(date -u) on $(git rev-parse --short HEAD)" > /tmp/apk-build.log

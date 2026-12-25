@@ -5,11 +5,18 @@
 use tauri::plugin::{Builder, TauriPlugin};
 use tauri::Runtime;
 
+/// The Android package the Kotlin plugins live in. Tauri looks them up by this
+/// name at startup, so it has to match the Gradle namespace exactly: when the app
+/// was renamed to Atrees the Kotlin moved to com.atrees.phone and these strings
+/// did not, which is why the app closed the instant it opened.
+#[cfg(target_os = "android")]
+const ANDROID_PACKAGE: &str = "com.atrees.phone";
+
 fn voice<R: Runtime>() -> TauriPlugin<R> {
     Builder::new("ultronvoice")
         .setup(|_app, _api| {
             #[cfg(target_os = "android")]
-            _api.register_android_plugin("com.ultron.phone", "VoicePlugin")?;
+            _api.register_android_plugin(ANDROID_PACKAGE, "VoicePlugin")?;
             Ok(())
         })
         .build()
@@ -20,7 +27,7 @@ fn brain<R: Runtime>() -> TauriPlugin<R> {
     Builder::new("ultronbrain")
         .setup(|_app, _api| {
             #[cfg(target_os = "android")]
-            _api.register_android_plugin("com.ultron.phone", "BrainPlugin")?;
+            _api.register_android_plugin(ANDROID_PACKAGE, "BrainPlugin")?;
             Ok(())
         })
         .build()
@@ -31,7 +38,7 @@ fn pilot<R: Runtime>() -> TauriPlugin<R> {
     Builder::new("ultronpilot")
         .setup(|_app, _api| {
             #[cfg(target_os = "android")]
-            _api.register_android_plugin("com.ultron.phone", "PilotPlugin")?;
+            _api.register_android_plugin(ANDROID_PACKAGE, "PilotPlugin")?;
             Ok(())
         })
         .build()
@@ -42,7 +49,7 @@ fn command<R: Runtime>() -> TauriPlugin<R> {
     Builder::new("ultroncommand")
         .setup(|_app, _api| {
             #[cfg(target_os = "android")]
-            _api.register_android_plugin("com.ultron.phone", "CommandPlugin")?;
+            _api.register_android_plugin(ANDROID_PACKAGE, "CommandPlugin")?;
             Ok(())
         })
         .build()
@@ -53,7 +60,7 @@ fn update<R: Runtime>() -> TauriPlugin<R> {
     Builder::new("ultronupdate")
         .setup(|_app, _api| {
             #[cfg(target_os = "android")]
-            _api.register_android_plugin("com.ultron.phone", "UpdatePlugin")?;
+            _api.register_android_plugin(ANDROID_PACKAGE, "UpdatePlugin")?;
             Ok(())
         })
         .build()
