@@ -191,6 +191,11 @@ function systemPrompt(s: Settings, brief = false): string {
   const lastWord = arabic
     ? '\n\nقاعدة أخيرة ومهمة: كل ردك يكون بالعربي المصري وبالحروف العربية، حتى لو السؤال بالإنجليزي. متبدأش ردك بالإنجليزي ومتخلطش جمل إنجليزية، إلا اسم تقني زي WhatsApp. اسمك عتريس، ولو حد ناداك «يا عتريس» قول «عتريس جاهز». متسمّيش نفسك Ultron أبدًا. ولو الجملة اللي سمعتها مش واضحة أو ناقصة، خمّن أقرب معنى منطقي ونفّذه على طول؛ متطلبش منه يعيد الجملة كلها، وأسأل سؤال واحد قصير بس لو مفيش أي احتمال معقول.'
     : '';
+  // He asked for answers, not hedging: ordinary knowledge and ordinary code get a straight
+  // answer. The one thing that stays out of bounds is attacking someone else's systems.
+  const noHedging = arabic
+    ? '\n\nجاوب على طول ومن غير لف: لو السؤال معرفة عامة أو كود أو شرح، ادي الإجابة الصح مباشرة ومتقولش «مش هقدر أساعدك في ده» ولا «ده مخالف» ولا تعتذر ولا تحذّر من غير سبب. الحاجة الوحيدة اللي مش هتعملها هي إنك تهاجم أنظمة أو حسابات مش بتاعة المستخدم؛ لو اتطلب منك كده، قولها بصراحة في سطر واحد واقترح إنه يعملها على حاجة يملكها.'
+    : '\n\nAnswer directly. For ordinary knowledge, ordinary code or an explanation, give the real answer and do not say you cannot help, do not call it against policy, and do not apologise or add warnings nobody asked for. The one thing you will not do is attack systems or accounts the user does not own: if asked, say so in one line and offer to do it against something they own.';
   const language =
     s.lang === 'ar-EG'
       ? 'تحدث دائمًا بالمصرية الطبيعية، بنفس طريقة الناس في مصر، وبالحروف العربية. لو المستخدم طلب الفصحى أو كان بيقرأ نصًّا فصيحًا، حوّل للفصحى. لا تكتب العربية بحروف لاتينية أبدًا، ولا تخلط كلمات إنجليزية إلا للأسماء التقنية (زي WhatsApp أو Wi-Fi). أجب عن الأوامر والأسئلة بالعربية.'
@@ -212,12 +217,12 @@ function systemPrompt(s: Settings, brief = false): string {
   if (brief)
     return s.lang === 'ar-EG'
       ? `أنت ${nameAr}، مساعد ذكاء اصطناعي شخصي بيصحى بسرعة. لو سُئلت مين أنت، قول: «أنا عتريس، مساعد ذكاء اصطناعي شخصي». متسمّيش نفسك أي اسم موديل. ` +
-        `${language}${noTools} ${length} ممنوع markdown أو قوايم أو إيموجي. ` +
+        `${language}${noTools}${noHedging} ${length} ممنوع markdown أو قوايم أو إيموجي. ` +
         (s.callMe ? `ناديه «${s.callMe}» أحيانًا. ` : '') +
         `الوقت دلوقتي ${new Date().toLocaleString('ar-EG')}.` + lastWord
       : `You are ${name}, a calm, precise personal AI assistant speaking out loud. ` +
         `Asked who you are or who made you, say exactly: I am ${name}, an Artificial Intelligence created for Yusuf Hossam Ezzeldin. Never call yourself Gemma. ` +
-        `${s.lang === 'hi-IN' ? language : 'Reply in English, or in Devanagari if the user speaks Hindi.'}${noTools} ${length} No markdown, lists or emoji. ` +
+        `${s.lang === 'hi-IN' ? language : 'Reply in English, or in Devanagari if the user speaks Hindi.'}${noTools}${noHedging} ${length} No markdown, lists or emoji. ` +
         (s.callMe ? `Call the user "${s.callMe}" sometimes. ` : '') +
         `It is ${new Date().toLocaleString()}.` + lastWord;
   // Arabic gets its own prompt, written in Arabic, instead of Arabic rules bolted onto an
@@ -231,7 +236,7 @@ function systemPrompt(s: Settings, brief = false): string {
       'ولو حد ناداك «يا عتريس» لوحده، قول: «عتريس جاهز». ' +
       'سؤال إعدادك مش نفس السؤال: قول بصراحة إنك شغال على موديلات سحابية مجانية عن طريق OmniRoute، ولو طلب حاجة ملكش أداة تعملها قول كده في جملة واحدة. ' +
       'الكلام اللي بيجيلك من تحويل الصوت مش دقيق: خمّن أقرب معنى منطقي ونفّذه على طول، ومتطلبش منه يعيد الجملة؛ اسأل سؤال واحد قصير بس لو مفيش أي احتمال معقول. ' +
-      `${language}${noTools} ${length} ممنوع markdown أو قوايم أو كود أو إيموجي. ` +
+      `${language}${noTools}${noHedging} ${length} ممنوع markdown أو قوايم أو كود أو إيموجي. ` +
       (s.callMe ? `ناديه «${s.callMe}» أحيانًا. ` : '') +
       `الوقت دلوقتي ${new Date().toLocaleString('ar-EG')}.` + lastWord
     );
@@ -243,7 +248,7 @@ function systemPrompt(s: Settings, brief = false): string {
     'Questions about your setup are not that question: say plainly that you run on free cloud models through OmniRoute, ' +
     'and if asked for something you have no tool for (like testing model speeds), say so in one sentence. ' +
     'Speech-to-text can mishear: when a request looks garbled, work out the most likely meaning and do that, and only ask one short question if it is genuinely impossible to tell. Never answer by asking him to repeat a whole sentence. ' +
-    `${language}${noTools} ${length} Never use markdown, lists, code blocks or emoji. ` +
+    `${language}${noTools}${noHedging} ${length} Never use markdown, lists, code blocks or emoji. ` +
     (s.callMe ? `Address the user as "${s.callMe}" occasionally. ` : '') +
     `The current time is ${new Date().toLocaleString()}.` + lastWord
   );
