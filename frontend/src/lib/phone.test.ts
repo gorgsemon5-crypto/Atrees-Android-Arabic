@@ -54,9 +54,15 @@ describe('lookCommand', () => {
     ['human ID mode', 'humanoid'],
     ['turn on android mode', 'humanoid'],
     ['ह्यूमनॉइड मोड', 'humanoid'],
+    // Egyptian Arabic, the way the settings hint tells people to say it
+    ['يا عتريس، وضع الإنسان الآلي', 'humanoid'],
+    ['وضع الانسان الالي', 'humanoid'],
+    ['خليك بالشكل البشري', 'humanoid'],
+    ['يا عتريس، وضع الكورة', 'orb'],
+    ['ارجع للكورة العصبية', 'orb'],
   ])('%s -> %s', (said, want) => expect(lookCommand(said)).toBe(want));
 
-  it.each(['are you a humanoid', 'what is the orb', 'search for humanoid robots', 'open the camera', 'are you human', 'close it', 'turn off the lights', 'dark mode', 'turn on silent mode', 'airplane mode', 'all of it', 'or something else', 'go back to all songs', 'turn on battery saver mode', 'और बताओ', 'open Android settings'])(
+  it.each(['are you a humanoid', 'what is the orb', 'search for humanoid robots', 'open the camera', 'are you human', 'close it', 'turn off the lights', 'dark mode', 'turn on silent mode', 'airplane mode', 'all of it', 'or something else', 'go back to all songs', 'turn on battery saver mode', 'और बताओ', 'open Android settings', 'إيه ده اللي على الكورة؟', 'إزاي أغيّر الشكل البشري ده'])(
     'leaves other requests alone: %s',
     (said) => expect(lookCommand(said)).toBeNull(),
   );

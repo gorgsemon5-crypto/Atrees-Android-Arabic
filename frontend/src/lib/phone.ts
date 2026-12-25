@@ -216,6 +216,10 @@ export function cameraCommand(said: string, now: Cam): Cam | 'on' | 'off' | null
 export function lookCommand(said: string): 'orb' | 'humanoid' | null {
   const s = said
     .toLowerCase()
+    // Egyptian Arabic: «وضع الإنسان الآلي» / «الشكل البشري» vs «وضع الكورة» / «الكورة العصبية».
+    .replace(/الإنسان\s+الآلي|الانسان\s+الالي|إنسان\s+آلي|انسان\s+الي|الشكل\s+البشري|الوضع\s+البشري|هيومانويد|هيومنويد/g, ' humanoid ')
+    .replace(/وضع\s+الكور(ة|ه)|الكور(ة|ه)\s+العصبية|الكور(ة|ه)/g, ' orb ')
+    .replace(/يا\s+عتريس|عتريس|أتريس|اتريس/g, ' ')
     .replace(/ऑर्ब|ओर्ब|और्ब|(ऑब|ओब|और|ऑफ)(?= मोड)/g, 'orb')
     .replace(/ह्यू?मै?नॉ?[^ ]*ड|होलोग्राम|इंसान(?= मोड)/g, 'humanoid')
     .replace(/मोड/g, 'mode')
@@ -229,6 +233,8 @@ export function lookCommand(said: string): 'orb' | 'humanoid' | null {
     .replace(/^\s*((ultron|please|hey|ok|okay) )*((can|could|will|would) you )?/, '');
   // A short request that names the look. Questions and jobs about it go to the AI.
   if (s.length > 70 || !/\b(humanoid|orb)\b/.test(s)) return null;
+  // An Arabic question about the look ("إيه ده على الكورة؟") is a question, not an order.
+  if (/\b(إيه|ايه|ليه|إزاي|ازاي|فين|امتى|إمتى|هل|مين|كام|يعني)\b/u.test(said) && said.trim().split(/\s+/).length > 2) return null;
   if (/\b(what|why|how|who|when|is|are|does|do|did|explain|tell|about|search|find|play|message|send|call|write|draw|picture|photo|video|buy|remind|remember|news|google|youtube|open the camera)\b/.test(s)) return null;
   return /\borb\b(?!.*humanoid)|\b(off|close|stop|exit|quit|leave|disable|hide|remove)\b/.test(s) ? 'orb' : 'humanoid';
 }

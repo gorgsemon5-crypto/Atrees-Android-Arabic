@@ -260,9 +260,11 @@ export function PhoneSettings(p: Props) {
                 ))}
               </Card>
             </fieldset>
-            <p className="jv-hint">Atrees opens with this one. Say “humanoid mode” or “orb mode”, or tap the figure at the top, to change it for now.</p>
+            <p className="jv-hint">{ar
+              ? 'أتريس بيفتح بالشكل ده. قول «وضع الإنسان الآلي» أو «وضع الكورة»، أو دوس على الشكل اللي فوق، عشان تغيّره دلوقتي.'
+              : 'Atrees opens with this one. Say “humanoid mode” or “orb mode”, or tap the figure at the top, to change it for now.'}</p>
             <fieldset>
-              <legend>Colour <output>{s.accent === 'ultron' ? 'Atrees red' : p.accents[s.accent].label}</output></legend>
+              <legend>{ar ? 'اللون' : 'Colour'} <output>{s.accent === 'ultron' ? (ar ? 'أحمر أتريس' : 'Atrees red') : p.accents[s.accent].label}</output></legend>
               <div className="jv-swatches">
                 {(Object.keys(p.accents) as Settings['accent'][]).map((k) => (
                   <button key={k} className={s.accent === k ? 'on' : ''} style={{ '--sw': p.accents[k].c } as CSSProperties} onClick={() => update({ accent: k })} aria-label={p.accents[k].label} aria-pressed={s.accent === k} />
