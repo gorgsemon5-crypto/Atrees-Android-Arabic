@@ -604,10 +604,10 @@ function SiteCheck({ arabic }: { arabic: boolean }) {
       {report && (
         <Card>
           {!report.ok ? (
-            <Row name={L('It did not open', 'مارضيش يفتح')} now={L('Check the address, or that the site is up', 'راجع العنوان، أو إن الموقع شغال')} />
+            <Fact name={L('It did not open', 'مارضيش يفتح')} now={L('Check the address, or that the site is up', 'راجع العنوان، أو إن الموقع شغال')} />
           ) : (
             (report.findings ?? []).map((f) => (
-              <Row key={f.kind} name={f.ok ? L('Fine', 'مظبوط') : L('Needs work', 'محتاج شغل')} now={f.text} />
+              <Fact key={f.kind} name={f.ok ? L('Fine', 'مظبوط') : L('Needs work', 'محتاج شغل')} now={f.text} />
             ))
           )}
         </Card>
@@ -617,5 +617,14 @@ function SiteCheck({ arabic }: { arabic: boolean }) {
         'بس العنوان اللي بتكتبه هو اللي بيتقرا، وصفحاته هو بس. مفيش حاجة بتتخزن ومفيش مفتاح مطلوب.',
       )}</p>
     </>
+  );
+}
+
+/** A row that reports, and is not a button: nothing happens when he taps it. */
+function Fact({ name, now }: { name: string; now: string }) {
+  return (
+    <div className="ps-row">
+      <span><b>{name}</b><small>{now}</small></span>
+    </div>
   );
 }
