@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { Search, Cpu, X, Download, Loader2, Trash2, Check, Cloud, Key, Eye, EyeOff } from 'lucide-react';
 import { useAppStore } from '../lib/store';
+import { pcIsArabic } from '../lib/pcLanguage';
 import {
   pullModel,
   deleteModel,
@@ -85,6 +86,7 @@ const CLOUD_PROVIDERS: CloudProvider[] = [
 type Tab = 'installed' | 'catalogue' | 'cloud';
 
 export function CommandPalette() {
+  const L = (en: string, arabic: string) => (pcIsArabic() ? arabic : en);
   const [query, setQuery] = useState('');
   const [selectedIdx, setSelectedIdx] = useState(0);
   const [tab, setTab] = useState<Tab>('installed');
@@ -192,7 +194,7 @@ export function CommandPalette() {
       await refreshModels();
       setSelectedModel(modelId);
     } catch (e: any) {
-      setPullError(e.message || 'Download failed');
+      setPullError(e.message || (pcIsArabic() ? 'التنزيل فشل' : 'Download failed'));
       useAppStore.getState().addLogEntry({
         timestamp: Date.now(), level: 'error', category: 'model',
         message: `Download failed for ${modelId}: ${e.message}`,
@@ -270,9 +272,9 @@ export function CommandPalette() {
   };
 
   const TAB_LABELS: Record<Tab, string> = {
-    installed: `Installed Models (${models.length})`,
-    catalogue: 'Download',
-    cloud: 'Cloud Models',
+    installed: L(`Installed Models (${models.length})`, `الموديلات المثبتة (${models.length})`),
+    catalogue: L('Download', 'تنزيل'),
+    cloud: L('Cloud Models', 'موديلات سحابية'),
   };
 
   return (
@@ -322,7 +324,9 @@ export function CommandPalette() {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               onKeyDown={handleKeyDown}
-              placeholder={tab === 'installed' ? 'Search installed models...' : 'Search models to download...'}
+              placeholder={tab === 'installed'
+                ? L('Search installed models...', 'دوّر في الموديلات المثبتة...')
+                : L('Search models to download...', 'دوّر في الموديلات اللي تتنزّل...')}
               className="flex-1 bg-transparent outline-none text-sm"
               style={{ color: 'var(--color-text)' }}
             />
@@ -359,7 +363,7 @@ export function CommandPalette() {
             filtered.length === 0 ? (
               <div className="px-4 py-6 text-center text-sm" style={{ color: 'var(--color-text-tertiary)' }}>
                 {models.length === 0
-                  ? 'No models available — switch to "Download" to get started'
+                  ? L('No models available — switch to "Download" to get started', 'مفيش موديلات. حوّل على «تنزيل» عشان تبدأ')
                   : 'No matching models'}
               </div>
             ) : (
@@ -401,7 +405,7 @@ export function CommandPalette() {
                         disabled={isDeleting}
                         className="p-1 rounded transition-colors cursor-pointer"
                         style={{ color: 'var(--color-text-tertiary)', opacity: 0 }}
-                        title="Delete model"
+                        title={L('Delete model', 'امسح الموديل')}
                         onMouseEnter={(e) => { e.currentTarget.style.opacity = '1'; e.currentTarget.style.color = 'var(--color-error)'; }}
                         onMouseLeave={(e) => { e.currentTarget.style.opacity = '0'; e.currentTarget.style.color = 'var(--color-text-tertiary)'; }}
                       >
@@ -436,7 +440,7 @@ export function CommandPalette() {
                     >
                       {isPulling ? <><Loader2 size={12} className="animate-spin" /> Downloading...</> :
                        justInstalled ? <><Check size={12} /> Installed</> :
-                       <><Download size={12} /> Download</>}
+                       <><Download size={12} /> {L('Download', 'تنزيل')}</>}
                     </button>
                   </div>
                 );
@@ -448,7 +452,7 @@ export function CommandPalette() {
                     type="text" value={customModel}
                     onChange={(e) => setCustomModel(e.target.value)}
                     onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); handleCustomPull(); } }}
-                    placeholder="e.g. codellama:7b"
+                    placeholder={L('e.g. codellama:7b', 'مثال: codellama:7b')}
                     className="flex-1 text-sm px-3 py-1.5 rounded-lg outline-none"
                     style={{ background: 'var(--color-bg-secondary)', color: 'var(--color-text)', border: '1px solid var(--color-border)' }}
                   />
@@ -457,7 +461,7 @@ export function CommandPalette() {
                     className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer"
                     style={{ background: 'var(--color-accent)', color: 'var(--color-on-accent)', opacity: (!customModel.trim() || pulling) ? 0.5 : 1 }}
                   >
-                    <Download size={12} /> Pull
+                    <Download size={12} /> {L('Pull', 'اسحب')}
                   </button>
                 </div>
               </div>
@@ -499,7 +503,7 @@ export function CommandPalette() {
                           value={key}
                           onChange={(e) => setApiKeys((prev) => ({ ...prev, [provider.envKey]: e.target.value }))}
                           onBlur={() => handleKeyBlur(provider)}
-                          placeholder={hasSavedKey ? 'Saved in secure storage' : provider.envKey}
+                          placeholder={hasSavedKey ? L('Saved in secure storage', 'محفوظ في مكان آمن') : provider.envKey}
                           disabled={!desktopKeyStorage || isSaving}
                           className="flex-1 text-xs px-2 py-1.5 bg-transparent outline-none font-mono"
                           style={{ color: 'var(--color-text)' }}
@@ -571,13 +575,13 @@ export function CommandPalette() {
           {tab === 'installed' ? (
             <>
               <span><kbd className="font-mono">↑↓</kbd> Navigate</span>
-              <span><kbd className="font-mono">Enter</kbd> Select</span>
+              <span><kbd className="font-mono">Enter</kbd> {L('Select', 'اختار')}</span>
               <span><kbd className="font-mono">Esc</kbd> Close</span>
             </>
           ) : tab === 'catalogue' ? (
-            <span>Models are downloaded from the Ollama registry</span>
+            <span>{L('Models are downloaded from the Ollama registry', 'الموديلات بتتنزّل من مستودع Ollama')}</span>
           ) : (
-            <span>API keys are stored locally and never sent to Ultron servers</span>
+            <span>{L('API keys are stored locally and never sent to Ultron servers', 'مفاتيح الـ API بتتحفظ على جهازك ومبتتبعتش لسيرفرات حد')}</span>
           )}
         </div>
       </div>
