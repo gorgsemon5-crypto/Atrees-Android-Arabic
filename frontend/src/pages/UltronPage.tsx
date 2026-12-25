@@ -22,7 +22,7 @@ import { weatherAnswer } from '../lib/weather';
 import { prayerAnswer, prayerLine } from '../lib/prayer';
 import { PhoneSettings, pageBefore, WhatsNew, type SettingsPage } from '../components/PhoneSettings';
 import { hideOrb, orbLevel, orbPhase, orbStatus, showOrb } from '../lib/orb';
-import { markAnswered, markFirstScreen, markHeard } from '../lib/perf';
+import { markAnswered, markFirstChar, markFirstScreen, markHeard, markTurnEnd } from '../lib/perf';
 import { ASKING_AGAIN_AR, ASKING_AGAIN_EN, looksLikeRefusal } from '../lib/refusal';
 import { UpdateSheet, useUpdate } from '../components/PhoneUpdate';
 import { LinkQr, PhoneScan } from '../components/PhoneLink';
@@ -1276,7 +1276,8 @@ export function UltronPage() {
 
       let image = (visionRef.current && visionFrame.grab()) || null; // what the camera sees now
       // A phone's camera takes a moment to start: wait for it rather than answer without looking.
-      for (let i = 0; i < 50 && !image && onPhone() && visionRef.current; i++) {
+      // 600 ms of the turn, not ten seconds: a slow camera must never be the reason he waits.
+      for (let i = 0; i < 3 && !image && onPhone() && visionRef.current; i++) {
         await new Promise((r) => setTimeout(r, 200));
         if (runId !== runIdRef.current) return;
         image = visionFrame.grab();
@@ -1331,6 +1332,8 @@ export function UltronPage() {
       // more when the answer is finished, so nothing is lost and nothing is drawn for nothing.
       let shownAt = 0;
       let queued: string | null = null;
+      let firstDeltaAt = 0;
+      let spokeEarly = false;
       const flushShown = () => {
         if (queued === null) return;
         const text = queued;
@@ -1355,6 +1358,20 @@ export function UltronPage() {
           setLog((l) => [...l.slice(0, -1), { role: 'ultron', text: shown }]);
         } else {
           queued = shown;
+        }
+        markFirstChar();
+        // A slow first sentence is what makes him wait for a voice: if nothing has ended a
+        // sentence within 700 ms, the words so far are spoken instead of holding them back.
+        if (!firstDeltaAt) {
+          firstDeltaAt = now;
+          window.setTimeout(() => {
+            if (spokeEarly || runId !== runIdRef.current) return;
+            const head = pending.trim();
+            if (head.length < 8) return;
+            spokeEarly = true;
+            pending = '';
+            speak(head);
+          }, 700);
         }
         let m: RegExpMatchArray | null;
         while ((m = pending.match(/^([\s\S]*?[.!?…।])(\s+)/))) {
@@ -1463,6 +1480,7 @@ export function UltronPage() {
         }
       }
       flushShown();
+      markTurnEnd();
       if (full && !finished)
         setLog((l) => [...l, { role: 'system', text: s.lang === 'ar-EG'
           ? 'الاتصال قطع والرد ناقص.'

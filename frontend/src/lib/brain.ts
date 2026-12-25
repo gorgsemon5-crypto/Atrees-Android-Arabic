@@ -219,7 +219,7 @@ export function gemmaArgs(messages: Msg[], image: string | null) {
   };
 }
 
-const PATIENCE = 20_000; // a cloud that says nothing for this long hands over to the next
+const PATIENCE = 6_000; // a cloud that says nothing for this long hands over to the next
 
 export async function* answer(route: Route, messages: Msg[], image: string | null, signal: AbortSignal): AsyncGenerator<string> {
   if (!('url' in route)) return yield* native('gemma', gemmaArgs(messages, image), signal);

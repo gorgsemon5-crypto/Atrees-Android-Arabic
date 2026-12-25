@@ -35,6 +35,7 @@ const TITLES: Record<SettingsPage, string> = {
   about: 'About and help',
   help: 'What you can say',
   notes: 'What’s new',
+  perf: 'Your phone in numbers',
 };
 const TITLES_AR: Record<SettingsPage, string> = {
   menu: 'الإعدادات',
@@ -51,6 +52,7 @@ const TITLES_AR: Record<SettingsPage, string> = {
   about: 'عن التطبيق والمساعدة',
   help: 'تقدر تقول إيه',
   notes: 'الجديد في النسخة',
+  perf: 'موبايلك بالأرقام',
 };
 const LANGS: Record<Settings['lang'], string> = {
   'en-IN': 'English (India)',

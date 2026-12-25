@@ -10,6 +10,9 @@ const started = typeof performance !== 'undefined' ? performance.now() : 0;
 
 let firstScreen: number | null = null;
 let spokenAt: number | null = null;
+let turnStart: number | null = null;
+let firstCharMs: number | null = null;
+let turnMs: number | null = null;
 let answerAfter = 0;
 let answerMs: number | null = null;
 
@@ -26,6 +29,21 @@ export function markFirstScreen(): void {
 /** He finished talking: the clock for "how long until it starts answering" starts here. */
 export function markHeard(): void {
   spokenAt = performance.now();
+  turnStart = spokenAt;
+  firstCharMs = null;
+}
+
+/** The first character of the answer is on screen. */
+export function markFirstChar(): void {
+  if (turnStart === null || firstCharMs !== null) return;
+  firstCharMs = performance.now() - turnStart;
+}
+
+/** The whole turn is over: the last sound has played. */
+export function markTurnEnd(): void {
+  if (turnStart === null) return;
+  turnMs = performance.now() - turnStart;
+  turnStart = null;
 }
 
 /** The first sound of the answer. */
@@ -65,13 +83,15 @@ const pct = (list: number[], p: number) => {
   return sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * p))];
 };
 
-export type Perf = { startMs: number; screenMs: number | null; answerMs: number | null; frameMs: number; slowFrames: number };
+export type Perf = { startMs: number; screenMs: number | null; answerMs: number | null; firstCharMs: number | null; turnMs: number | null; frameMs: number; slowFrames: number };
 
 export function perf(): Perf {
   return {
     startMs: Math.round(started),
     screenMs: firstScreen === null ? null : Math.round(firstScreen),
     answerMs: answerMs === null ? null : Math.round(answerMs),
+    firstCharMs: firstCharMs === null ? null : Math.round(firstCharMs),
+    turnMs: turnMs === null ? null : Math.round(turnMs),
     frameMs: Math.round(pct(frames, 0.5) * 10) / 10,
     slowFrames: frames.filter((d) => d > 33).length,
   };
@@ -89,7 +109,9 @@ export function perfRows(arabic = true): [string, string][] {
   const fps = p.frameMs ? Math.round(1000 / p.frameMs) : 0;
   return [
     [arabic ? 'الفتح' : 'Opening', p.screenMs === null ? (arabic ? 'لسه' : 'not yet') : seconds(p.screenMs)],
-    [arabic ? 'الرد بعد ما تسكت' : 'Answer after you stop', p.answerMs === null ? (arabic ? 'لسه' : 'not yet') : seconds(p.answerMs)],
+    [arabic ? 'أول حرف بعد ما تسكت' : 'First letter after you stop', p.firstCharMs === null ? (arabic ? 'لسه' : 'not yet') : seconds(p.firstCharMs)],
+    [arabic ? 'أول صوت' : 'First sound', p.answerMs === null ? (arabic ? 'لسه' : 'not yet') : seconds(p.answerMs)],
+    [arabic ? 'الرد كله' : 'The whole reply', p.turnMs === null ? (arabic ? 'لسه' : 'not yet') : seconds(p.turnMs)],
     [arabic ? 'الفريمات' : 'Frames', fps ? n(`${fps}`) + (arabic ? ' في الثانية' : ' per second') : (arabic ? 'لسه' : 'not yet')],
     [arabic ? 'فريمات بطيئة' : 'Slow frames', n(`${p.slowFrames}`) + (arabic ? ` من ${n(`${frames.length}`)} فريم` : ` of ${frames.length}`)],
   ];
