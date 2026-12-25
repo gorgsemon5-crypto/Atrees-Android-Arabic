@@ -2164,8 +2164,8 @@ export function UltronPage() {
             ))}
           </div>
         )}
-        <label className="sr-only" htmlFor="jv-input">Message Ultron</label>
-        <input id="jv-input" value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Type a command…" autoComplete="off" />
+        <label className="sr-only" htmlFor="jv-input">{pcIsArabic() ? 'اكتب رسالة' : 'Message Ultron'}</label>
+        <input id="jv-input" value={draft} onChange={(e) => setDraft(e.target.value)} placeholder={pcIsArabic() ? 'اكتب أمر…' : 'Type a command…'} autoComplete="off" />
         <button type="submit" className="jv-icon" aria-label="Send" disabled={!draft.trim()}>
           <Send size={18} />
         </button>
@@ -2296,7 +2296,7 @@ export function UltronPage() {
         <div className="jv-scrim" onClick={() => setShowSettings(false)}>
           <aside className="jv-drawer" role="dialog" aria-label="Ultron settings" onClick={(e) => e.stopPropagation()}>
             <div className="jv-drawer-head">
-              <h2>Settings</h2>
+              <h2>{pcIsArabic() ? 'الإعدادات' : 'Settings'}</h2>
               <button className="jv-icon" onClick={() => setShowSettings(false)} aria-label="Close settings">
                 <X size={18} />
               </button>
@@ -2304,16 +2304,16 @@ export function UltronPage() {
 
             {adhd !== null && (
               <fieldset>
-                <legend>Accessibility</legend>
+                <legend>{pcIsArabic() ? 'الوصولية' : 'Accessibility'}</legend>
                 <label className="jv-check">
                   <input type="checkbox" checked={adhd} onChange={(e) => toggleAdhd(e.target.checked)} />
-                  ADHD mode (short answers, the next step first, one step at a time)
+                  {pcIsArabic() ? 'وضع التركيز (ردود قصيرة، الخطوة الجاية الأول، خطوة واحدة في المرة)' : 'ADHD mode (short answers, the next step first, one step at a time)'}
                 </label>
               </fieldset>
             )}
 
             <fieldset>
-              <legend>Theme</legend>
+              <legend>{pcIsArabic() ? 'الشكل' : 'Theme'}</legend>
               <div className="jv-swatches">
                 {(Object.keys(ACCENTS) as Accent[]).map((k) => (
                   <button
@@ -2329,18 +2329,18 @@ export function UltronPage() {
             </fieldset>
 
             <label>
-              Look
+              {pcIsArabic() ? 'المنظر' : 'Look'}
               <select value={look} onChange={(e) => setLook(e.target.value as Look)}>
-                <option value="orb">Orb</option>
-                <option value="humanoid">Humanoid (Sentinel hologram, full screen)</option>
+                <option value="orb">{pcIsArabic() ? 'كرة' : 'Orb'}</option>
+                <option value="humanoid">{pcIsArabic() ? 'إنسان آلي (هولوغرام ملء الشاشة)' : 'Humanoid (Sentinel hologram, full screen)'}</option>
               </select>
             </label>
 
             <label>
-              Core
+              {pcIsArabic() ? 'النواة' : 'Core'}
               <select value={settings.orb} onChange={(e) => update({ orb: e.target.value as Settings['orb'] })}>
-                <option value="neural">Neural orb (red dust cloud, reacts to every state)</option>
-                <option value="classic">Classic web (lighter, no WebGL)</option>
+                <option value="neural">{pcIsArabic() ? 'كرة عصبية (سحابة حمرا بتتحرك مع كل حالة)' : 'Neural orb (red dust cloud, reacts to every state)'}</option>
+                <option value="classic">{pcIsArabic() ? 'ويب كلاسيكي (أخف، من غير WebGL)' : 'Classic web (lighter, no WebGL)'}</option>
               </select>
             </label>
 
