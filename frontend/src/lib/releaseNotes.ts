@@ -11,6 +11,17 @@ export type Notes = {
 
 export const NOTES: Notes[] = [
   {
+    version: '1.0.37',
+    items: [
+      ['A long, rambling sentence still lands', 'The way you actually talk - «يعني أنا كنت بقول لو سمحت افتح النت وشغل الكشاف» - used to fall apart, because the whole sentence had to be one order. Now each part of it is understood on its own, and every order inside it is done, in the order you said them. The filler at the front («يعني»، «طيب»، «بص»، «كنت بقول») is ignored rather than tripping it up.'],
+      ['And a sentence that is only a sentence stays with the AI', 'It only treats a part of what you said as an order when that part opens with a verb, so «قلت له إن الجو حر» is answered as a thought, not turned into a switch.'],
+    ],
+    itemsAr: [
+      ['الجملة الطويلة بقت توصل', 'طريقتك في الكلام - «يعني أنا كنت بقول لو سمحت افتح النت وشغل الكشاف» - كانت بتتلخبط، لأن الجملة كلها لازم تكون أمر واحد. دلوقتي كل جزء فيها بيتفهم لوحده، وكل أمر جواها بيتنفذ بالترتيب اللي قلته. والحشو اللي في الأول («يعني»، «طيب»، «بص»، «كنت بقول») بيتشال بدل ما يوقفها.'],
+      ['والجملة اللي هي جملة بس بتفضل للذكاء الاصطناعي', 'بيعامل الجزء على إنه أمر بس لما يبدأ بفعل، فـ«قلت له إن الجو حر» بيترد عليها ككلام، مش بيتحول لمفتاح.'],
+    ],
+  },
+  {
     version: '1.0.36',
     items: [
       ['«خد سكرين شوت» works', 'The control service takes the picture and it lands in your pictures, in a folder called Atrees, so it is in the gallery where a screenshot belongs.'],

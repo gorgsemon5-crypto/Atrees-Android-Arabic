@@ -29,7 +29,7 @@ import { LinkQr, PhoneScan } from '../components/PhoneLink';
 import { PhoneSetup, type SetupStep } from '../components/PhoneSetup';
 import { answer, cloudNames, forgetPcKeys, gemmaState, lastCrash, pcKeys, routes as phoneRoutes, warmGemma, why } from '../lib/brain';
 import { hydrateVault } from '../lib/vault';
-import { localizeCommandReply, parseCommand, runCommand } from '../lib/commands';
+import { localizeCommandReply, parseCommands, runCommand } from '../lib/commands';
 import { ASSISTANT_NAME, ASSISTANT_NAME_AR, WAKE_WORD_SOURCE } from '../lib/assistantIdentity';
 import { fly, pilotState } from '../lib/pilot';
 import { facts, HANDS_NOTE, memoryCommand, memoryNote } from '../lib/skills';
@@ -1207,9 +1207,15 @@ export function UltronPage() {
       }
       const newLook = onPhone() ? lookCommand(text) : null;
       if (newLook) setLook(newLook);
-      const command = onPhone() && !newLook ? parseCommand(text, isSynced()) : null;
-      const commandReply = command ? await runCommand(command) : null;
-      const did = (newLook && lookSaid(newLook, s.lang === 'ar-EG' || isArabic(text))) || (onPhone() && !isSynced() && memoryCommand(text)) || (commandReply && localizeCommandReply(commandReply, isArabic(text) ? 'ar-EG' : s.lang));
+      // One breath can hold two or three orders: each clause is done, and every reply is said.
+      const commands = onPhone() && !newLook ? parseCommands(text, isSynced()) : [];
+      const replies: string[] = [];
+      for (const command of commands) {
+        const reply = await runCommand(command);
+        if (reply) replies.push(localizeCommandReply(reply, isArabic(text) ? 'ar-EG' : s.lang));
+      }
+      const commandReply = replies.join(' ') || null;
+      const did = (newLook && lookSaid(newLook, s.lang === 'ar-EG' || isArabic(text))) || (onPhone() && !isSynced() && memoryCommand(text)) || commandReply;
       if (runId !== runIdRef.current) return;
       if (did) {
         say({ role: 'ultron', text: did });

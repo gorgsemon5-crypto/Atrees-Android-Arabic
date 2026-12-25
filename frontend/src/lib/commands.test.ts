@@ -2,7 +2,7 @@ import { expect, it, vi } from 'vitest';
 
 vi.mock('@tauri-apps/api/core', () => ({ invoke: async (_: string, c: { text?: string }) => (c.text === 'door' ? {} : { said: 'Opening Clock.' }) }));
 
-import { nextClock, parseCommand, runCommand } from './commands';
+import { nextClock, parseCommand, parseCommands, runCommand } from './commands';
 
 const NOW = new Date(2026, 2, 1, 15, 0); // 1 March 2026, 3 pm
 const said = (s: string, linked = false) => parseCommand(s, linked, NOW);
@@ -79,6 +79,18 @@ it.each([
   ['اضبط منبه الساعة 7 صباحا', { action: 'alarm', hour: 7, minute: 0, text: '' }],
   ['اضبط مؤقت 5 دقائق', { action: 'timer', number: 300 }],
 ])('%s', (text, want) => expect(said(text)).toEqual(want));
+
+// The way he actually talks: fillers, politeness, and two or three orders in one breath.
+it.each([
+  ['يعني أنا كنت بقول لو سمحت افتح النت وشغل الكشاف', [{ action: 'settings', text: 'wifi' }, { action: 'torch', number: 1 }]],
+  ['طيب بص يا عتريس، خد سكرين شوت', [{ action: 'shot' }]],
+  ['اقفل التطبيق يوتيوب وكمان فكرني بعد ساعة', [{ action: 'closeapp', text: 'يوتيوب' }, { action: 'remindin', number: 3600, text: 'تذكير' }]],
+])('%s lands on every order in it', (text, want) => expect(parseCommands(text, false, NOW)).toEqual(want));
+
+// A sentence that only sounds like orders stays a sentence for the AI.
+it.each(['قلت له إن الجو حر', 'مش عارف أعمل إيه النهارده خالص', 'هو أنا ليه بنسى كل حاجة'])('leaves "%s" to the AI', (text) =>
+  expect(parseCommands(text, false, NOW)).toEqual([]),
+);
 
 it.each([
   'open whatsapp and message Ravi, then call him back in the evening', 'turn on the lights', 'call me boss', 'call it a day', 'set an alarm', 'remind me about the meeting', 'remind me to be kind',

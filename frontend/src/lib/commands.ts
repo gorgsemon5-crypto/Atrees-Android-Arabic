@@ -132,7 +132,7 @@ function normalizeArabicBody(input: string): string {
   // markers are noise around the command, not part of it, and they repeat.
   for (let i = 0; i < 4; i++) {
     const before = s;
-    s = s.replace(/^(?:كده|كدا|بص|بصلي|بصلى|يعني|طيب|بقى|بقا|خلاص|يلا|يالا|على فكرة|لو سمحت|معلش|انت|انتي)\s+/u, '').trim();
+    s = s.replace(/^(?:كده|كدا|بص|بصلي|بصلى|يعني|طيب|بقى|بقا|خلاص|يلا|يالا|على فكرة|لو سمحت|معلش|انت|انتي|أنا|انا|كنت|بقول|بقولك|أقول|اقول|عايز|عاوز|عايزة)\s+/u, '').trim();
     if (s === before) break;
   }
   // Egyptians glue the pronoun onto the verb and open with politeness: «افتحلي الواي فاي»،
@@ -312,6 +312,39 @@ export function parseCommand(said: string, linked = false, now = new Date()): Co
   }
   return null;
 }
+
+/** The verbs a clause has to open with to count as a command of its own inside a long sentence. */
+const STARTS_A_COMMAND =
+  /^(?:افتح|اقفل|قفل|غلق|سكّر|سكر|شغل|شغّل|شعل|ولع|طفي|اطفي|روح|ادخل|وريني|شوريني|فرجيني|هات|جيب|ابعت|بعت|كلم|اتصل|رن|فكرني|ذكرني|اضبط|ظبط|خد|خود|اعمل|صور|احسب|قول|نفذ|شوف|بص|قيس|stop|open|close|quit|kill|turn|play|pause|call|dial|remind|set|take|start|launch|send|show|find|search|mute|unmute|lock|unlock|screenshot|type|scroll|press)\b/iu;
+
+/**
+ * A long, run-on sentence, the way he actually talks: fillers, politeness and two or three
+ * ideas in one breath. The whole sentence is tried first; when that is not a single command,
+ * each clause is tried on its own and every clause that really is one is returned in order.
+ * A clause only counts when it opens with a verb, so "قلت له إن الجو حر" stays a sentence for
+ * the AI instead of becoming a switch.
+ */
+export function parseCommands(said: string, linked = false, now = new Date()): Command[] {
+  const whole = parseCommand(said, linked, now);
+  if (whole) return [whole];
+  const clauses = said
+    .split(/\s*(?:،|,|;|\s+و(?=\p{L})|\s+وبعدين\s+|\s+وكمان\s+|\s+وبعد\s+كده\s+|\s+بعد\s+كده\s+|\s+ثم\s+|\s+and\s+then\s+|\s+and\s+)\s*/iu)
+    .map((c) => c.trim())
+    .filter((c) => c.length > 1);
+  if (clauses.length < 2) return [];
+  const found: Command[] = [];
+  for (const clause of clauses) {
+    // The politeness and the fillers are stripped the same way for a clause as for a sentence.
+    const cleaned = normalizeArabicCommand(clause).trim().replace(FILLER, '').trim();
+    if (!STARTS_A_COMMANDS_TEST(cleaned)) continue;
+    const command = parseCommand(clause, linked, now);
+    if (command) found.push(command);
+    if (found.length >= 3) break;
+  }
+  return found;
+}
+
+const STARTS_A_COMMANDS_TEST = (text: string) => STARTS_A_COMMAND.test(text);
 
 /** Does it. What Ultron says, or null when the phone can't (no such app): then the AI gets the sentence. */
 export const runCommand = (c: Command): Promise<string | null> =>
