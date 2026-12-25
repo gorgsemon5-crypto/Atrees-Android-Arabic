@@ -1,6 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Android 11 and newer hide the installed apps from an app that does not ask for
+         them, so "open YouTube" answered "not installed" on a phone that had it. This
+         permission is normal level: no prompt, and no store policy applies to a build
+         that is installed from its own releases. -->
+    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
     <!-- Ultron's ears (VoicePlugin.kt): asked for the first time you tap the core. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
 

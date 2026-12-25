@@ -153,14 +153,38 @@ class CommandPlugin(private val activity: Activity) : Plugin(activity) {
     /** Only an app whose name is that, or starts with it: "open the door" is not for us. */
     private fun open(name: String): String? {
         val pm = activity.packageManager
-        val want = name.trim().lowercase()
+        val want = fold(name)
         if (want.length < 2) return null
+        // QUERY_ALL_PACKAGES in the manifest is what makes this the whole phone: without
+        // it Android returns a short, silently filtered list and installed apps look missing.
         val apps = pm.queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), 0)
             .map { it.loadLabel(pm).toString() to it.activityInfo.packageName }
-        val (label, id) = apps.firstOrNull { it.first.lowercase() == want } ?: apps.filter { it.first.lowercase().startsWith("$want ") }.minByOrNull { it.first.length } ?: return null
+            .distinctBy { it.second }
+        val exact = apps.firstOrNull { fold(it.first) == want }
+        // «واتساب» for WhatsApp, «يوتيوب» for YouTube: the label is in Arabic on an Arabic
+        // phone, so a name he says in English has to meet it halfway.
+        val spoken = exact ?: apps.firstOrNull { fold(it.first).replace(" ", "") == want.replace(" ", "") }
+        val (label, id) = spoken
+            ?: apps.filter { fold(it.first).startsWith("$want ") }.minByOrNull { it.first.length }
+            ?: apps.firstOrNull { it.second.substringAfterLast('.').replace("_", "").contains(want) }
+            ?: return null
         go(pm.getLaunchIntentForPackage(id) ?: return null)
-        return "Opening $label."
+        return if (arabicUi()) "بفتح $label." else "Opening $label."
     }
+
+    /** Letters that Arabic speech and Arabic labels disagree about: أ إ آ → ا، ى → ي، ة → ه، and the
+     *  "ال" people put in front of a name, and the tatweel and diacritics nobody types. */
+    private fun fold(raw: String): String = raw.trim().lowercase()
+        .replace("\u0640", "")
+        .replace(Regex("[\u064B-\u065F]"), "")
+        .replace(Regex("[أإآٱ]"), "ا")
+        .replace("ى", "ي").replace("ة", "ه").replace("ؤ", "و").replace("ئ", "ي")
+        .replace(Regex("^ال"), "")
+        .replace(Regex("\\s+"), " ")
+        .trim()
+
+    private fun arabicUi(): Boolean =
+        activity.resources.configuration.locales.get(0).language.startsWith("ar")
 
     private fun key(code: Int) {
         audio.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, code))
