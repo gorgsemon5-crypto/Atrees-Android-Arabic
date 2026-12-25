@@ -1404,7 +1404,7 @@ export function UltronPage() {
           }
           if (better.trim() && !looksLikeRefusal(better)) {
             full = better;
-            setLog((l) => [...l.slice(0, -1), { role: 'assistant' as const, text: better }]);
+            setLog((l) => [...l.slice(0, -1), { role: 'ultron' as const, text: better }]);
             speak(better);
           }
         } catch {
