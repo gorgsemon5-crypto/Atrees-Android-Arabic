@@ -256,7 +256,8 @@ const CSS = `
 .jv-look-humanoid .ph::after{content:"";position:absolute;inset:auto 0 0;height:52%;z-index:-1;background:linear-gradient(transparent,rgba(5,1,2,.92) 62%);pointer-events:none}
 .ph-say{flex:0 1 auto;min-height:0;display:flex;flex-direction:column;align-items:center;padding:4px 26px 18px;margin-bottom:auto;text-align:center}
 .jv-look-humanoid .ph-say{margin-bottom:0}
-.ph-line{margin:2px 0 0;font-size:13px;letter-spacing:0;color:color-mix(in srgb,var(--muted) 88%,transparent);text-align:center}
+.ph-line{margin:2px 0 0;padding:0 18px;font-size:13px;line-height:1.4;letter-spacing:0;color:color-mix(in srgb,var(--muted) 88%,transparent);text-align:center;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ph-state{margin:0 0 10px;font-size:14px;color:var(--muted)}
 .jv-listening .ph-state,.jv-speaking .ph-state{color:color-mix(in srgb,var(--acc) 45%,#fff)}
 .ph-head{margin:0;max-width:34ch;min-height:0;overflow-y:auto;overflow-wrap:anywhere;text-wrap:balance;font-weight:300;letter-spacing:-.02em;color:var(--text);scrollbar-width:none;animation:ph-up .5s var(--spring)}
