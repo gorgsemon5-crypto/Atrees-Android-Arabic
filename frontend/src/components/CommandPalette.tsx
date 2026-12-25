@@ -446,7 +446,7 @@ export function CommandPalette() {
                 );
               })}
               <div className="px-4 py-3 mt-1" style={{ borderTop: '1px solid var(--color-border)' }}>
-                <div className="text-[11px] mb-2" style={{ color: 'var(--color-text-tertiary)' }}>Or enter any Ollama model name:</div>
+                <div className="text-[11px] mb-2" style={{ color: 'var(--color-text-tertiary)' }}>{L('Or enter any Ollama model name:', 'أو اكتب اسم أي موديل Ollama:')}</div>
                 <div className="flex gap-2">
                   <input
                     type="text" value={customModel}
