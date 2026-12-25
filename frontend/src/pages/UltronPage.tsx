@@ -2486,7 +2486,7 @@ export function UltronPage() {
               </p>
             </fieldset>
             <fieldset>
-              <legend>Phone</legend>
+              <legend>{pcIsArabic() ? 'الموبايل' : 'Phone'}</legend>
               <button
                 className="jv-reset"
                 onClick={() =>
@@ -2495,39 +2495,43 @@ export function UltronPage() {
                     .then((d) => setPairing({ key: d.key, address: d.address }))
                 }
               >
-                Pair my phone
+                {pcIsArabic() ? 'اربط الموبايل بتاعي' : 'Pair my phone'}
               </button>
               {pairing && (
                 <p className="jv-hint jv-pair">
-                  {pairing.address && <><LinkQr address={pairing.address} pairKey={pairing.key} /><br />On the phone: Ultron, Settings, Your PC, Linked to my PC, Scan the QR code. The phone also gets your AI keys (nothing else), so keep this code to yourself.<br /></>}
-                  PC address: {pairing.address ?? 'install Tailscale, sign in, then press Pair again'}
+                  {pairing.address && <><LinkQr address={pairing.address} pairKey={pairing.key} /><br />{pcIsArabic()
+                    ? 'على الموبايل: أتريس، الإعدادات، الكمبيوتر بتاعك، مربوط بالكمبيوتر، امسح الكود. الموبايل بياخد مفاتيح الذكاء الاصطناعي بتاعتك (ومش أي حاجة تانية)، فخلي الكود ده لنفسك.'
+                    : 'On the phone: Ultron, Settings, Your PC, Linked to my PC, Scan the QR code. The phone also gets your AI keys (nothing else), so keep this code to yourself.'}<br /></>}
+                  {pcIsArabic() ? 'عنوان الكمبيوتر:' : 'PC address:'} {pairing.address ?? (pcIsArabic() ? 'ثبّت Tailscale، سجّل الدخول، وبعدين دوس اربط تاني' : 'install Tailscale, sign in, then press Pair again')}
                   <br />
-                  Pairing key: <code>{pairing.key}</code>
+                  {pcIsArabic() ? 'مفتاح الربط:' : 'Pairing key:'} <code>{pairing.key}</code>
                   <br />
-                  Once, in a terminal on this PC: <code>tailscale serve --bg 8001</code>
+                  {pcIsArabic() ? 'مرة واحدة، في الترمنال على الكمبيوتر ده:' : 'Once, in a terminal on this PC:'} <code>tailscale serve --bg 8001</code>
                 </p>
               )}
               <button
                 className="jv-reset"
                 onClick={() => void fetch('/v1/ultron/phone', { method: 'DELETE', headers: authHeaders() }).then(() => setPairing(null))}
               >
-                Unpair all phones
+                {pcIsArabic() ? 'افصل كل الموبايلات' : 'Unpair all phones'}
               </button>
               <p className="jv-hint">
-                Unpairing blocks phones from this PC, but AI keys already copied stay on the phone. If a phone is lost, replace your AI keys.
+                {pcIsArabic()
+                  ? 'الفصل بيمنع الموبايلات من الكمبيوتر ده، بس مفاتيح الذكاء الاصطناعي اللي اتنسخت قبل كده بتفضل على الموبايل. لو موبايل ضاع، غيّر مفاتيحك.'
+                  : 'Unpairing blocks phones from this PC, but AI keys already copied stay on the phone. If a phone is lost, replace your AI keys.'}
               </p>
             </fieldset>
             <fieldset>
-              <legend>Supporter</legend>
+              <legend>{pcIsArabic() ? 'الدعم' : 'Supporter'}</legend>
               {supporter ? (
                 <p className="jv-hint">
-                  ♥ Thank you, {supporter.who}. New features reach you first
+                  ♥ {pcIsArabic() ? 'شكرًا يا' : 'Thank you,'} {supporter.who}. {pcIsArabic() ? 'المزايا الجديدة بتوصلك الأول' : 'New features reach you first'}
                   {supporter.exp < '2090' ? `, until ${supporter.exp}` : ''}.
                 </p>
               ) : (
                 <>
                   <label>
-                    Supporter key
+                    {pcIsArabic() ? 'كود الدعم' : 'Supporter key'}
                     <input
                       value={supKey}
                       onChange={(e) => (setSupKey(e.target.value), setSupError(''))}
@@ -2536,23 +2540,25 @@ export function UltronPage() {
                     />
                   </label>
                   <button className="jv-reset" disabled={!supKey.trim()} onClick={() => void addKey(supKey)}>
-                    Add key
+                    {pcIsArabic() ? 'ضيف الكود' : 'Add key'}
                   </button>
                   <p className="jv-hint">
                     {supError ||
-                      'Supporters get new features about six weeks before everyone else. Everything else stays free.'}
+                      (pcIsArabic()
+                        ? 'الداعمين بيوصلهم المزايا الجديدة بحوالي ست أسابيع قبل أي حد. وكل حاجة تانية بتفضل ببلاش.'
+                        : 'Supporters get new features about six weeks before everyone else. Everything else stays free.')}
                   </p>
                 </>
               )}
             </fieldset>
             <button className="jv-reset" onClick={() => (setShowSettings(false), setTour(0))}>
-              Replay the setup tour
+              {pcIsArabic() ? 'شغّل جولة الإعداد من الأول' : 'Replay the setup tour'}
             </button>
             <button className="jv-reset" onClick={() => update(DEFAULTS)}>
-              Reset to defaults
+              {pcIsArabic() ? 'رجّع الإعدادات الأصلية' : 'Reset to defaults'}
             </button>
             <button className="jv-reset" onClick={() => (setShowSettings(false), setSupport(true))}>
-              Support Ultron ♥
+              {pcIsArabic() ? 'ادعم أتريس ♥' : 'Support Ultron ♥'}
             </button>
           </aside>
         </div>
