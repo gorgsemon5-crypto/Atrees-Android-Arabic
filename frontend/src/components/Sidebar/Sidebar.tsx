@@ -21,8 +21,11 @@ import {
 } from 'lucide-react';
 import { ConversationList } from './ConversationList';
 import { useAppStore } from '../../lib/store';
+import { pcIsArabic } from '../../lib/pcLanguage';
 
 export function Sidebar() {
+  const ar = pcIsArabic();
+  const L = (en: string, arabic: string) => (ar ? arabic : en);
   const navigate = useNavigate();
   const location = useLocation();
   const [searchQuery, setSearchQuery] = useState('');
@@ -54,14 +57,14 @@ export function Sidebar() {
   };
 
   const navItems = [
-    { path: '/', icon: MessageSquare, label: 'Chat' },
-    { path: '/ultron', icon: AudioLines, label: 'Voice Mode' },
-    { path: '/dashboard', icon: BarChart3, label: 'Dashboard' },
-    { path: '/data-sources', icon: Database, label: 'Data Sources' },
-    { path: '/agents', icon: Bot, label: 'Agents' },
-    { path: '/logs', icon: ScrollText, label: 'Logs' },
-    { path: '/settings', icon: Settings, label: 'Settings' },
-    { path: '/get-started', icon: Rocket, label: 'Get Started' },
+    { path: '/', icon: MessageSquare, label: L('Chat', 'المحادثة') },
+    { path: '/ultron', icon: AudioLines, label: L('Voice Mode', 'وضع الصوت') },
+    { path: '/dashboard', icon: BarChart3, label: L('Dashboard', 'اللوحة') },
+    { path: '/data-sources', icon: Database, label: L('Data Sources', 'مصادر البيانات') },
+    { path: '/agents', icon: Bot, label: L('Agents', 'الوكلاء') },
+    { path: '/logs', icon: ScrollText, label: L('Logs', 'السجلّات') },
+    { path: '/settings', icon: Settings, label: L('Settings', 'الإعدادات') },
+    { path: '/get-started', icon: Rocket, label: L('Get Started', 'ابدأ من هنا') },
   ];
 
   return (
@@ -89,7 +92,8 @@ export function Sidebar() {
           background: 'var(--color-sidebar)',
           backdropFilter: 'blur(20px)',
           WebkitBackdropFilter: 'blur(20px)',
-          borderRight: sidebarOpen ? '1px solid var(--color-border)' : 'none',
+          // Inline end, not right: in Arabic the sidebar sits on the other side.
+          borderInlineEnd: sidebarOpen ? '1px solid var(--color-border)' : 'none',
         }}
       >
         <div className="flex flex-col h-full w-[260px]">
@@ -111,7 +115,7 @@ export function Sidebar() {
                 style={{ color: 'var(--color-text-secondary)' }}
                 onMouseEnter={(e) => (e.currentTarget.style.background = 'var(--color-bg-tertiary)')}
                 onMouseLeave={(e) => (e.currentTarget.style.background = 'transparent')}
-                title={`Theme: ${settings.theme} (click for ${nextTheme})`}
+                title={ar ? `الثيم: ${settings.theme}` : `Theme: ${settings.theme} (click for ${nextTheme})`}
               >
                 <ThemeIcon size={16} />
               </button>
@@ -121,7 +125,7 @@ export function Sidebar() {
                 style={{ color: 'var(--color-text-secondary)' }}
                 onMouseEnter={(e) => (e.currentTarget.style.background = 'var(--color-bg-tertiary)')}
                 onMouseLeave={(e) => (e.currentTarget.style.background = 'transparent')}
-                title="New chat"
+                title={L('New chat', 'محادثة جديدة')}
               >
                 <Plus size={18} />
               </button>
@@ -151,12 +155,12 @@ export function Sidebar() {
                 style={{ color: deepResearch ? 'var(--color-accent)' : 'var(--color-text)' }}
               >
                 {deepResearch
-                  ? 'Deep Research'
-                  : selectedModel || serverInfo?.model || 'Select model'}
+                  ? L('Deep Research', 'بحث عميق')
+                  : selectedModel || serverInfo?.model || L('Select model', 'اختار موديل')}
               </span>
               {modelLoading && (
                 <span className="text-[10px] block text-left" style={{ color: 'var(--color-accent)' }}>
-                  Loading model...
+                  {L('Loading model...', 'بيحمّل الموديل...')}
                 </span>
               )}
             </div>
@@ -179,7 +183,7 @@ export function Sidebar() {
               <Search size={14} style={{ color: 'var(--color-text-tertiary)' }} />
               <input
                 type="text"
-                placeholder="Search chats..."
+                placeholder={L('Search chats...', 'دوّر في المحادثات...')}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="flex-1 bg-transparent outline-none text-sm"

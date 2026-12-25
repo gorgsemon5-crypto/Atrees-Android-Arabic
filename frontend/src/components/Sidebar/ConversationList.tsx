@@ -1,24 +1,27 @@
 import { Trash2 } from 'lucide-react';
 import { useNavigate } from 'react-router';
 import { useAppStore } from '../../lib/store';
+import { pcIsArabic } from '../../lib/pcLanguage';
 
 interface Props {
   searchQuery: string;
 }
 
-function formatRelativeTime(timestamp: number): string {
+function formatRelativeTime(timestamp: number, ar = false): string {
   const diff = Date.now() - timestamp;
   const minutes = Math.floor(diff / 60000);
-  if (minutes < 1) return 'Just now';
-  if (minutes < 60) return `${minutes}m ago`;
+  if (minutes < 1) return ar ? 'دلوقتي' : 'Just now';
+  if (minutes < 60) return ar ? `من ${minutes} دقيقة` : `${minutes}m ago`;
   const hours = Math.floor(minutes / 60);
-  if (hours < 24) return `${hours}h ago`;
+  if (hours < 24) return ar ? `من ${hours} ساعة` : `${hours}h ago`;
   const days = Math.floor(hours / 24);
-  if (days < 7) return `${days}d ago`;
-  return new Date(timestamp).toLocaleDateString();
+  if (days < 7) return ar ? `من ${days} يوم` : `${days}d ago`;
+  return new Date(timestamp).toLocaleDateString(ar ? 'ar-EG' : undefined);
 }
 
 export function ConversationList({ searchQuery }: Props) {
+  const ar = pcIsArabic();
+  const L = (en: string, arabic: string) => (ar ? arabic : en);
   const navigate = useNavigate();
   const conversations = useAppStore((s) => s.conversations);
   const activeId = useAppStore((s) => s.activeId);
@@ -37,7 +40,7 @@ export function ConversationList({ searchQuery }: Props) {
   if (filtered.length === 0) {
     return (
       <div className="px-3 py-8 text-center text-xs" style={{ color: 'var(--color-text-tertiary)' }}>
-        {searchQuery ? 'No matching chats' : 'No conversations yet'}
+        {searchQuery ? L('No matching chats', 'مفيش محادثات مطابقة') : L('No conversations yet', 'مفيش محادثات لسه')}
       </div>
     );
   }
@@ -78,7 +81,7 @@ export function ConversationList({ searchQuery }: Props) {
                 {conv.title}
               </div>
               <div className="text-[11px] mt-0.5" style={{ color: 'var(--color-text-tertiary)' }}>
-                {formatRelativeTime(conv.updatedAt)}
+                {formatRelativeTime(conv.updatedAt, ar)}
               </div>
             </button>
             <button
@@ -95,8 +98,8 @@ export function ConversationList({ searchQuery }: Props) {
               onMouseLeave={(e) => (e.currentTarget.style.color = 'var(--color-text-tertiary)')}
               title={
                 isStreaming
-                  ? 'Stop generating before deleting this conversation'
-                  : 'Delete conversation'
+                  ? L('Stop generating before deleting this conversation', 'اقفل التوليد الأول قبل ما تمسح المحادثة')
+                  : L('Delete conversation', 'امسح المحادثة')
               }
             >
               <Trash2 size={14} />
