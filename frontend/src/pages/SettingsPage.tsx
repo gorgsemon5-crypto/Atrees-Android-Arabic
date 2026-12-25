@@ -850,8 +850,8 @@ export function SettingsPage() {
           </Section>
 
           {/* Speech */}
-          <Section title="Speech">
-            <SettingRow label="Speech-to-Text" description="Enable microphone input for voice dictation">
+          <Section title={L('Speech', 'الصوت')}>
+            <SettingRow label={L('Speech-to-Text', 'تحويل الكلام لنص')} description={L('Enable microphone input for voice dictation', 'شغّل المايك عشان تملي بالكلام')}>
               <button
                 onClick={() => { updateSettings({ speechEnabled: !settings.speechEnabled }); showSaved(); }}
                 className="relative w-11 h-6 rounded-full transition-colors cursor-pointer"
@@ -868,7 +868,7 @@ export function SettingsPage() {
                 />
               </button>
             </SettingRow>
-            <SettingRow label="Text-to-Speech" description="Show a read-aloud button on assistant replies">
+            <SettingRow label={L('Text-to-Speech', 'تحويل النص لكلام')} description={L('Show a read-aloud button on assistant replies', 'بيظهر زرار يقرأ ردود المساعد بصوت عالي')}>
               <button
                 onClick={() => { updateSettings({ voiceOutputEnabled: !settings.voiceOutputEnabled }); showSaved(); }}
                 className="relative w-11 h-6 rounded-full transition-colors cursor-pointer"
@@ -885,7 +885,7 @@ export function SettingsPage() {
                 />
               </button>
             </SettingRow>
-            <SettingRow label="Speak replies automatically" description="Read every assistant reply aloud as soon as it finishes">
+            <SettingRow label={L('Speak replies automatically', 'اقرأ الردود لوحدها')} description={L('Read every assistant reply aloud as soon as it finishes', 'بيقرأ كل رد بصوت عالي أول ما يخلص')}>
               <button
                 onClick={() => { updateSettings({ voiceAutoplay: !settings.voiceAutoplay }); showSaved(); }}
                 disabled={!settings.voiceOutputEnabled}
@@ -905,7 +905,7 @@ export function SettingsPage() {
                 />
               </button>
             </SettingRow>
-            <SettingRow label="Voice" description="Backend and voice used for spoken replies">
+            <SettingRow label={L('Voice', 'الصوت المستخدم')} description={L('Backend and voice used for spoken replies', 'المحرك والصوت اللي بيتقرأ بيه')}>
               <div className="flex items-center gap-2">
                 <span
                   className="w-2 h-2 rounded-full"
@@ -914,13 +914,13 @@ export function SettingsPage() {
                   }}
                 />
                 <span className="text-xs" style={{ color: 'var(--color-text-secondary)' }}>
-                  {ttsBackend === null ? 'Checking...'
+                  {ttsBackend === null ? L('Checking...', 'بنفحص...')
                     : ttsBackend.available ? `${ttsBackend.backend}${ttsBackend.voice_id ? ` / ${ttsBackend.voice_id}` : ''}`
-                    : 'Not configured'}
+                    : L('Not configured', 'مش متظبط')}
                 </span>
               </div>
             </SettingRow>
-            <SettingRow label="Backend status" description="Requires Whisper, Deepgram, or another speech backend">
+            <SettingRow label={L('Backend status', 'حالة محرك الصوت')} description={L('Requires Whisper, Deepgram, or another speech backend', 'محتاج Whisper أو Deepgram أو محرك صوت تاني')}>
               <div className="flex items-center gap-2">
                 <span
                   className="w-2 h-2 rounded-full"
@@ -931,23 +931,24 @@ export function SettingsPage() {
                   }}
                 />
                 <span className="text-xs" style={{ color: 'var(--color-text-secondary)' }}>
-                  {speechBackendAvailable === null ? 'Checking...'
-                    : speechBackendAvailable ? 'Available'
-                    : 'Not configured'}
+                  {speechBackendAvailable === null ? L('Checking...', 'بنفحص...')
+                    : speechBackendAvailable ? L('Available', 'متاح')
+                    : L('Not configured', 'مش متظبط')}
                 </span>
               </div>
             </SettingRow>
             {!speechBackendAvailable && speechBackendAvailable !== null && (
               <div className="text-xs mt-2 px-1" style={{ color: 'var(--color-text-tertiary)' }}>
-                Set up a speech backend to use voice input.
-                See the <a href="https://codeWithNitish01.github.io/OpenUltron/user-guide/tools/" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--color-accent)' }}>documentation</a> for details.
+                {L('Set up a speech backend to use voice input. See the', 'ظبّط محرك صوت عشان تستخدم الإدخال بالكلام. شوف')}{' '}
+                <a href="https://github.com/gorgsemon5-crypto/Atrees-Android-Arabic#readme" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--color-accent)' }}>{L('documentation', 'التوثيق')}</a>{' '}
+                {L('for details.', 'للتفاصيل.')}
               </div>
             )}
           </Section>
 
           {/* Data */}
-          <Section title="Data">
-            <SettingRow label="Conversations" description={`${conversations.length} stored locally`}>
+          <Section title={L('Data', 'البيانات')}>
+            <SettingRow label={L('Conversations', 'المحادثات')} description={`${conversations.length} ${L('stored locally', 'محفوظة على الجهاز')}`}>
               <div className="flex gap-2">
                 <button
                   onClick={handleExport}
@@ -956,7 +957,7 @@ export function SettingsPage() {
                   onMouseEnter={(e) => (e.currentTarget.style.background = 'var(--color-bg-tertiary)')}
                   onMouseLeave={(e) => (e.currentTarget.style.background = 'var(--color-bg-secondary)')}
                 >
-                  <Download size={12} /> Export
+                  <Download size={12} /> {L('Export', 'تصدير')}
                 </button>
                 <button
                   onClick={handleImport}
@@ -965,11 +966,11 @@ export function SettingsPage() {
                   onMouseEnter={(e) => (e.currentTarget.style.background = 'var(--color-bg-tertiary)')}
                   onMouseLeave={(e) => (e.currentTarget.style.background = 'var(--color-bg-secondary)')}
                 >
-                  <Upload size={12} /> Import
+                  <Upload size={12} /> {L('Import', 'استيراد')}
                 </button>
               </div>
             </SettingRow>
-            <SettingRow label="Clear all data" description="Permanently delete all conversations">
+            <SettingRow label={L('Clear all data', 'امسح كل البيانات')} description={L('Permanently delete all conversations', 'بيحذف كل المحادثات نهائيًا')}>
               <button
                 onClick={handleClear}
                 className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer"
@@ -981,14 +982,14 @@ export function SettingsPage() {
                 onMouseEnter={(e) => { if (!confirmClear) e.currentTarget.style.background = 'rgba(220,38,38,0.1)'; }}
                 onMouseLeave={(e) => { if (!confirmClear) e.currentTarget.style.background = 'transparent'; }}
               >
-                <Trash2 size={12} /> {confirmClear ? 'Click again to confirm' : 'Clear'}
+                <Trash2 size={12} /> {confirmClear ? L('Click again to confirm', 'دوس تاني للتأكيد') : L('Clear', 'امسح')}
               </button>
             </SettingRow>
           </Section>
 
           {/* Updates */}
-          <Section title="Updates">
-            <SettingRow label="Auto-update" description="Check for new desktop builds automatically every 30 minutes">
+          <Section title={L('Updates', 'التحديثات')}>
+            <SettingRow label={L('Auto-update', 'تحديث تلقائي')} description={L('Check for new desktop builds automatically every 30 minutes', 'بيتأكد من نسخة جديدة للكمبيوتر كل ٣٠ دقيقة لوحده')}>
               <button
                 onClick={() => handleAutoUpdateToggle(!autoUpdateEnabled)}
                 className="relative inline-flex h-5 w-9 items-center rounded-full transition-colors"
@@ -1003,7 +1004,7 @@ export function SettingsPage() {
                 />
               </button>
             </SettingRow>
-            <SettingRow label="Check for updates" description="Manually check for a new version right now">
+            <SettingRow label={L('Check for updates', 'اتأكد من التحديثات')} description={L('Manually check for a new version right now', 'اتأكد بنفسك من نسخة جديدة دلوقتي')}>
               <button
                 onClick={handleCheckNow}
                 className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors"
@@ -1011,22 +1012,29 @@ export function SettingsPage() {
                 disabled={updateCheckState === 'checking'}
               >
                 <RefreshCw size={12} className={updateCheckState === 'checking' ? 'animate-spin' : ''} />
-                {updateCheckState === 'checking' && 'Checking...'}
-                {updateCheckState === 'available' && 'Update available — see banner above'}
-                {updateCheckState === 'latest' && 'Already up to date'}
-                {updateCheckState === 'idle' && 'Check now'}
+                {updateCheckState === 'checking' && L('Checking...', 'بنفحص...')}
+                {updateCheckState === 'available' && L('Update available — see banner above', 'فيه تحديث، شوف الشريط اللي فوق')}
+                {updateCheckState === 'latest' && L('Already up to date', 'عندك أحدث نسخة')}
+                {updateCheckState === 'idle' && L('Check now', 'اتأكد دلوقتي')}
               </button>
             </SettingRow>
           </Section>
 
           {/* About */}
-          <Section title="About">
+          <Section title={L('About', 'عن التطبيق')}>
             <div className="text-sm" style={{ color: 'var(--color-text-secondary)' }}>
               <p className="mb-2">
-                <span className="font-semibold" style={{ color: 'var(--color-text)' }}>Ultron</span> — Programming abstractions for on-device AI.
+                <span className="font-semibold" style={{ color: 'var(--color-text)' }}>{L('Atrees', 'عتريس')}</span>
+                {' — '}
+                {L('the Arabic edition, made for phones, built and translated by Youssef Hossam Ezzeldin.', 'النسخة العربية للموبايل، تعريب وتطوير يوسف حسام عزالدين.')}
+              </p>
+              <p className="mb-2">
+                <span className="font-semibold" style={{ color: 'var(--color-text)' }}>Ultron</span>
+                {' — '}
+                {L('programming abstractions for on-device AI.', 'أساس برمجي لتشغيل الذكاء الاصطناعي على الجهاز.')}
               </p>
               <p className="text-xs" style={{ color: 'var(--color-text-tertiary)' }}>
-                Part of Intelligence Per Watt, a research initiative at Stanford SAIL.
+                {L('Part of Intelligence Per Watt, a research initiative at Stanford SAIL.', 'جزء من Intelligence Per Watt، مبادرة بحثية في Stanford SAIL.')}
               </p>
               <div className="flex gap-3 mt-3 text-xs">
                 <a
@@ -1035,7 +1043,7 @@ export function SettingsPage() {
                   rel="noopener noreferrer"
                   style={{ color: 'var(--color-accent)' }}
                 >
-                  Project site
+                  {L('Project site', 'موقع المشروع')}
                 </a>
                 <a
                   href="https://codeWithNitish01.github.io/OpenUltron/"
@@ -1043,7 +1051,7 @@ export function SettingsPage() {
                   rel="noopener noreferrer"
                   style={{ color: 'var(--color-accent)' }}
                 >
-                  Documentation
+                  {L('Documentation', 'التوثيق')}
                 </a>
               </div>
             </div>
