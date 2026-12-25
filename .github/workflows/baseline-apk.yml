@@ -54,8 +54,8 @@ jobs:
           set -o pipefail
           {
             set -e
-            cd upstream/frontend && npm ci --no-audit --no-fund && npm run build
-            cd ../android && npm ci --no-audit --no-fund
+            cd upstream/frontend && npm install --no-audit --no-fund --engine-strict=false && npm run build
+            cd ../android && npm install --no-audit --no-fund --engine-strict=false
             ../frontend/node_modules/.bin/tauri android init --ci || true
             ../frontend/node_modules/.bin/tauri android build --apk --debug --target aarch64 --split-per-abi
           } 2>&1 | tee -a /tmp/baseline.log
