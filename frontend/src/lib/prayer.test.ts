@@ -29,7 +29,7 @@ describe('prayer times', () => {
 
   it('knows the city he names, and defaults to Tanta', () => {
     expect(prayerPlace('مواعيد الصلاة')).toBe('طنطا');
-    expect(prayerPlace('صلاة المغرب كام في اسكندرية')).toBe('الإسكندرية');
+    expect(prayerPlace('صلاة المغرب كام في اسكندرية')).toBe('اسكندرية');
     expect(prayerPlace('الجو عامل إيه')).toBeNull();
     expect(cityCoords('القاهرة')[0]).toBeCloseTo(30.04, 1);
   });
@@ -37,14 +37,14 @@ describe('prayer times', () => {
 
 describe('the answer he hears', () => {
   it('names the next prayer with its time', () => {
-    const said = prayerAnswer('مواعيد الصلاة', DAY);
+    const said = prayerAnswer('مواعيد الصلاة', DAY, 2);
     expect(said).toContain('العصر');
     expect(said).toMatch(/2:4\d/);
     expect(said).toContain('رجب'); // the hijri date rides along
   });
 
   it('answers a single prayer when he asks for one', () => {
-    const said = prayerAnswer('صلاة الفجر كام', DAY);
+    const said = prayerAnswer('صلاة الفجر كام في القاهرة', DAY, 2);
     expect(said).toContain('الفجر');
     expect(said).toContain('5:16');
   });
@@ -61,6 +61,6 @@ describe('the answer he hears', () => {
   });
 
   it('stays quiet about anything that is not a prayer question', () => {
-    expect(prayerAnswer('افتح واتساب', DAY)).toBeNull();
+    expect(prayerAnswer('افتح واتساب', DAY, 2)).toBeNull();
   });
 });

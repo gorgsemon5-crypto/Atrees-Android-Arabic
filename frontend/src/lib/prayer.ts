@@ -139,12 +139,11 @@ export function hijri(date: Date): string | null {
 }
 
 /** «صلاة المغرب كام؟» / «مواعيد الصلاة» answered in one Egyptian sentence. */
-export function prayerAnswer(said: string, now = new Date()): string | null {
+export function prayerAnswer(said: string, now = new Date(), tzOffsetHours = -now.getTimezoneOffset() / 60): string | null {
   const city = prayerPlace(said);
   if (!city) return null;
   const [lat, lon] = cityCoords(city);
-  const tz = -now.getTimezoneOffset() / 60;
-  const t = timesFor(now, lat, lon, tz);
+  const t = timesFor(now, lat, lon, tzOffsetHours);
   const nowHours = now.getHours() + now.getMinutes() / 60;
   const asked = NAMES.find(([key]) => new RegExp(NAMES.find(([k]) => k === key)![1]).test(said));
   const next = NAMES.map(([key, name]) => ({ key, name, at: t[key] })).find((x) => x.at > nowHours);
@@ -161,10 +160,9 @@ export function prayerAnswer(said: string, now = new Date()): string | null {
 }
 
 /** One short line for the phone's own screen: the next prayer, and today's hijri date. */
-export function prayerLine(now = new Date(), city = HOME_CITY): string {
+export function prayerLine(now = new Date(), city = HOME_CITY, tzOffsetHours = -now.getTimezoneOffset() / 60): string {
   const [lat, lon] = cityCoords(city);
-  const tz = -now.getTimezoneOffset() / 60;
-  const t = timesFor(now, lat, lon, tz);
+  const t = timesFor(now, lat, lon, tzOffsetHours);
   const nowHours = now.getHours() + now.getMinutes() / 60;
   const next = NAMES.map(([key, name]) => ({ name, at: t[key] })).find((x) => x.at > nowHours);
   const hijriDate = hijri(now);
