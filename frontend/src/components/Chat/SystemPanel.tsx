@@ -12,6 +12,7 @@ import {
   Trophy,
 } from 'lucide-react';
 import { useAppStore } from '../../lib/store';
+import { pcIsArabic } from '../../lib/pcLanguage';
 import { getBase, authHeaders } from '../../lib/api';
 
 interface EnergyData {
@@ -96,7 +97,7 @@ export function SystemPanel() {
           onClick={toggleSystemPanel}
           className="p-1 rounded-md transition-colors cursor-pointer"
           style={{ color: 'var(--color-text-tertiary)' }}
-          title="Close panel"
+          title={pcIsArabic() ? 'اقفل اللوحة' : 'Close panel'}
         >
           <X size={14} />
         </button>
@@ -157,7 +158,7 @@ export function SystemPanel() {
           >
             <HardDrive size={14} style={{ color: 'var(--color-accent)' }} />
             <div className="flex-1 min-w-0">
-              <div className="text-xs font-medium truncate" style={{ color: 'var(--color-text)' }}>Local</div>
+              <div className="text-xs font-medium truncate" style={{ color: 'var(--color-text)' }}>{pcIsArabic() ? 'على الجهاز' : 'Local'}</div>
             </div>
             <div className="text-sm font-semibold" style={{ color: 'var(--color-success)' }}>
               ${(savings?.local_cost ?? 0).toFixed(4)}
@@ -242,7 +243,9 @@ export function SystemPanel() {
                 color: optInEnabled ? 'var(--color-accent)' : 'var(--color-text-secondary)',
               }}
             >
-              {optInEnabled ? 'Sharing Savings' : 'Share Your Savings'}
+              {optInEnabled
+                ? (pcIsArabic() ? 'بتشارك التوفير' : 'Sharing Savings')
+                : (pcIsArabic() ? 'شارك التوفير بتاعك' : 'Share Your Savings')}
             </span>
             <span
               className="text-[9px] px-1.5 py-0.5 rounded-full"
