@@ -8,6 +8,15 @@ export const pilotState = (): Promise<'old' | 'off' | 'stale' | 'ready'> =>
   invoke<{ state: 'old' | 'off' | 'stale' | 'ready' }>('plugin:ultronpilot|state').then((r) => r.state, () => 'old');
 export const allowPilot = () => invoke('plugin:ultronpilot|allow').catch(() => undefined);
 
+/** Whether a phone request asks Atrees to operate an app rather than explain something. */
+export function shouldUsePilot(request: string): boolean {
+  const text = request.trim().toLocaleLowerCase();
+  if (!text) return false;
+  // Questions asking for instructions are conversation, not permission to manipulate the UI.
+  if (/^(?:how (?:do|can|should) i|how to|what is the way to)\b/u.test(text) || /^(?:ازاي|إزاي|كيف|ما طريقة|اشرح لي|علمني)(?:\s|$)/u.test(text)) return false;
+  return /\b(?:open|launch|click|tap|press|scroll|type|send|post|reply|follow|like|install|uninstall|delete|remove|change|switch|turn on|turn off|set|book|order|buy|play|pause|search in|find in|go to)\b|(?:افتح|افتحلي|تفتح|شغّل|شغل|اضغط|دوس|مرر|اسحب|اكتب|ابعت|ابعث|أرسل|ارسل|انشر|رد على|اعمل لايك|تابع|ثبت|ثبّت|احذف|امسح|اقفل|أقفل|فعّل|فعل|غيّر|غير|حوّل|حول|اضبط|ظبط|احجز|اطلب|اشتري|شغّل|شغل|ابحث داخل|دوّر في)/iu.test(text);
+}
+
 /** The clouds that may drive, in your order. Gemma is too slow for it, so it never does. */
 export const pilotRoutes = (link: PhoneLink, pc = pcKeys()) =>
   routes(link, pc, [], null, false, { temperature: 0, max_tokens: 400 }, true).flatMap((r) =>

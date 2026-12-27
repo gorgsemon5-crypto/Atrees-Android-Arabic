@@ -11,7 +11,7 @@ vi.mock('@tauri-apps/api/core', () => ({
 }));
 
 import { loadLink } from './phone';
-import { fly, pilotRoutes } from './pilot';
+import { fly, pilotRoutes, shouldUsePilot } from './pilot';
 
 const NV = `nvapi-${'a'.repeat(40)}`;
 const link = { ...loadLink(), nvidia: NV, gemmaFirst: true };
@@ -36,4 +36,12 @@ it('says what is missing, in Arabic', async () => {
   // phone decides what to say about the rest.
   expect(await fly('x', { ...link, nvidia: '' }, new AbortController().signal)).toBe('Alarm set.');
   expect(native.calls[0][0]).toBe('plugin:ultronpilot|fly');
+});
+
+it('routes app actions to Pilot but keeps how-to questions in chat', () => {
+  expect(shouldUsePilot('open WhatsApp and send a message')).toBe(true);
+  expect(shouldUsePilot('How do I open WhatsApp?')).toBe(false);
+  expect(shouldUsePilot('افتح واتساب وابعت رسالة')).toBe(true);
+  expect(shouldUsePilot('ازاي افتح واتساب؟')).toBe(false);
+  expect(shouldUsePilot('ما الطقس اليوم؟')).toBe(false);
 });

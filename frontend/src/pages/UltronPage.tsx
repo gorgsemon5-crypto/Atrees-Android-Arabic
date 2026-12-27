@@ -31,7 +31,7 @@ import { answer, cloudNames, forgetPcKeys, gemmaState, lastCrash, pcKeys, routes
 import { hydrateVault } from '../lib/vault';
 import { localizeCommandReply, parseCommands, runCommand } from '../lib/commands';
 import { ASSISTANT_NAME, ASSISTANT_NAME_AR, WAKE_WORD_SOURCE } from '../lib/assistantIdentity';
-import { fly, pilotState } from '../lib/pilot';
+import { fly, pilotState, shouldUsePilot } from '../lib/pilot';
 import { facts, HANDS_NOTE, memoryCommand, memoryNote } from '../lib/skills';
 import { STOP_WORDS } from '../lib/stopWords';
 import { PhoneVision } from '../components/PhoneVision';
@@ -1248,7 +1248,18 @@ export function UltronPage() {
         abortRef.current = null;
         return resume();
       }
-      if (onPhone() && flyingRef.current) {
+      const pilotAction = onPhone() && shouldUsePilot(text);
+      if (onPhone() && (flyingRef.current || pilotAction)) {
+        if (pilotAction && !flyingRef.current) {
+          const state = await pilotState();
+          if (runId !== runIdRef.current) return;
+          if (state !== 'ready') {
+            setPilotCard(state);
+            abortRef.current = null;
+            return go('idle');
+          }
+          setFlying(true);
+        }
         const said = await fly(text, loadLink(), abort.signal);
         if (runId !== runIdRef.current) return;
         say({ role: 'ultron', text: said });
