@@ -450,8 +450,23 @@ class VoicePlugin(private val activity: Activity) : Plugin(activity) {
                 say(id, args) // the phone's own voice instead of silence
                 true
             }
-            p.prepare()
-            p.start()
+            // prepare() reads the file on the thread that calls it, and that is the UI thread here:
+            // a slow read froze the page in the middle of a sentence. Prepare off it and start when
+            // the file is ready; a file that cannot be prepared arrives at onError above, so the
+            // fallback to the phone's own voice is the same as before.
+            p.setOnPreparedListener { mp ->
+                if (player !== mp || !speaking.containsKey(id)) {
+                    runCatching { mp.release() }
+                    if (player === mp) player = null
+                    return@setOnPreparedListener
+                }
+                runCatching { mp.start() }.onFailure {
+                    runCatching { mp.release() }
+                    if (player === mp) player = null
+                    say(id, args)
+                }
+            }
+            p.prepareAsync()
             true
         } catch (e: Throwable) {
             runCatching { player?.release() }
