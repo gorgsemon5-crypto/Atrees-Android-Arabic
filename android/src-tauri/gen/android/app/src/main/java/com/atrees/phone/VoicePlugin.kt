@@ -210,7 +210,8 @@ class VoicePlugin(private val activity: Activity) : Plugin(activity) {
             override fun onPartialResults(partialResults: Bundle?) {}
             override fun onEvent(eventType: Int, params: Bundle?) {}
         })
-        r.startListening(Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+        try {
+            r.startListening(Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
             putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
             putExtra(RecognizerIntent.EXTRA_LANGUAGE, lang)
             // Some services pick the spoken language from the preference list, not EXTRA_LANGUAGE:
@@ -234,7 +235,23 @@ class VoicePlugin(private val activity: Activity) : Plugin(activity) {
                 "الكشاف", "البلوتوث", "الواي فاي", "السطوع", "الصوت", "المنبه", "التذكير",
                 "فكرني", "صحيني", "طنطا", "الجو", "افتح", "اقفل", "شغل", "وقف"
             ))
-        })
+            })
+        } catch (_: IllegalStateException) {
+            // Some Android speech services throw instead of reporting ERROR_RECOGNIZER_BUSY.
+            // Replace the broken session and retry; otherwise the JS promise can hang forever.
+            if (pending !== invoke || recognizer !== r) return
+            runCatching { r.cancel() }
+            runCatching { r.destroy() }
+            recognizer = null
+            if (++disconnects <= 3) {
+                Handler(Looper.getMainLooper()).postDelayed({ begin(invoke, lang, fellBack, offline) }, 350L * disconnects)
+            } else {
+                disconnects = 0
+                fail(invoke, SpeechRecognizer.ERROR_RECOGNIZER_BUSY)
+            }
+        } catch (_: RuntimeException) {
+            if (pending === invoke) fail(invoke, SpeechRecognizer.ERROR_CLIENT)
+        }
     }
 
     /** The voice you chose in Settings. Where the phone has none, its usual one, lowered or raised. */
