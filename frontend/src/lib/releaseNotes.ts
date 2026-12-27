@@ -11,6 +11,17 @@ export type Notes = {
 
 export const NOTES: Notes[] = [
   {
+    version: '1.0.46',
+    items: [
+      ['The microphone stops spinning when it cannot open', 'When the phone\u2019s recognizer keeps failing, Atrees waits longer between tries and then stops, telling you to tap the core instead of reopening the mic every 300 ms forever.'],
+      ['The voice no longer freezes the screen', 'The neural sentence is prepared in the background, so the page stays smooth while it starts.'],
+    ],
+    itemsAr: [
+      ['المايك مبقى يلف على الفاضي', 'لو المايك مش قادر يفتح، بيستنى أطول كل مرة وبعدين بيوقف ويقولك دوس على الدايرة تاني، بدل ما يفضل يعيد المحاولة كل ٣٠٠ مللي.'],
+      ['الصوت مبقى يعلّق الشاشة', 'الجملة العصبية بقت بتتجهز في الخلفية، فالصفحة تفضل سلسة وهي بتبدأ.'],
+    ],
+  },
+  {
     version: '1.0.45',
     items: [
       ['Hands-free really listens on Android now', 'The microphone opens by itself on the phone and waits for \u00ab\u0639\u062a\u0631\u064a\u0633\u00bb instead of needing a tap first.'],
