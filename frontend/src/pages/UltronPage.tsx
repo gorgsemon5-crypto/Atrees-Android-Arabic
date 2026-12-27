@@ -1923,7 +1923,9 @@ export function UltronPage() {
     }
   }, [startMic]);
   const toggleHandsFree = (next: boolean) => {
-    update({ autoListen: next });
+    // On Android, hands-free without the wake word would answer every nearby sentence.
+    // Treat the visible toggle as one integrated setting: listen continuously and wait for Atrees.
+    update(onPhone() ? { autoListen: next, wakeWord: next } : { autoListen: next });
     if (!next) {
       autoListenAttemptedRef.current = false;
       if (streamRef.current || phoneEarsRef.current) stopMic();
