@@ -694,6 +694,8 @@ export function UltronPage() {
   const ctxRef = useRef<AudioContext | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const phoneEarsRef = useRef(false); // Android: mic on (the phone's own recognizer)
+  const phoneListenPendingRef = useRef(false); // Android SpeechRecognizer is single-flight
+  const phoneListenSessionRef = useRef(0); // discard callbacks from a stopped/restarted mic session
   const resumeRef = useRef<() => void>(() => {});
   const micAnalyserRef = useRef<AnalyserNode | null>(null);
   const pcmRef = useRef<Ring | null>(null); // the last 20 s of mic audio, for the voice check
@@ -1056,10 +1058,24 @@ export function UltronPage() {
       // Android: the phone's recognizer, one sentence at a time, while the mic is on.
       if (!phoneEarsRef.current) return go('idle');
       go('listening');
+      if (phoneListenPendingRef.current) return;
+      phoneListenPendingRef.current = true;
+      const session = phoneListenSessionRef.current;
       void listenOnce(settingsRef.current.lang).then(
         (said) => {
+          phoneListenPendingRef.current = false;
+          if (session !== phoneListenSessionRef.current) {
+            if (phoneEarsRef.current) window.setTimeout(() => {
+              if (phaseRef.current === 'listening') resumeRef.current();
+            }, 300);
+            return;
+          }
           if (!phoneEarsRef.current || phaseRef.current !== 'listening') return;
-          if (!said) return resumeRef.current();
+          // A recognizer may return silence repeatedly. A short pause prevents a busy
+          // service from being reopened in a tight loop and lets audio focus settle.
+          if (!said) return window.setTimeout(() => {
+            if (phoneEarsRef.current && phaseRef.current === 'listening') resumeRef.current();
+          }, 300);
           // The phone's recognizer gives no audio to check: refused while a yes is pending (#81).
           void checkNoAudio().then((v) => {
             if (v.owner) return heardRef.current(said);
@@ -1068,6 +1084,13 @@ export function UltronPage() {
           });
         },
         (e) => {
+          phoneListenPendingRef.current = false;
+          if (session !== phoneListenSessionRef.current) {
+            if (phoneEarsRef.current) window.setTimeout(() => {
+              if (phaseRef.current === 'listening') resumeRef.current();
+            }, 300);
+            return;
+          }
           phoneEarsRef.current = false;
           go('idle');
           const why = String((e as Error)?.message ?? e);
@@ -1759,6 +1782,11 @@ export function UltronPage() {
   }, [orbBeat, resume, say]);
 
   const stopMic = useCallback(() => {
+    phoneListenSessionRef.current++;
+    if (phoneEarsRef.current) {
+      phoneEarsRef.current = false;
+      stopNative();
+    }
     void stopRecorder();
     streamRef.current?.getTracks().forEach((t) => t.stop());
     streamRef.current = null;
@@ -1785,6 +1813,7 @@ export function UltronPage() {
       resume();
     } else if (onPhone()) {
       phoneEarsRef.current = !phoneEarsRef.current;
+      phoneListenSessionRef.current++;
       if (!phoneEarsRef.current) stopNative();
       resume();
     } else if (streamRef.current) stopMic();

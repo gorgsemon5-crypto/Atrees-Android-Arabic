@@ -164,9 +164,23 @@ class VoicePlugin(private val activity: Activity) : Plugin(activity) {
                 // A dropped recognizer may send more errors after its first: those are not about the new one.
                 if (pending !== invoke || recognizer !== r) return
                 when (error) {
-                    // silence, nothing matched, or cut off by stop: just listen again
+                    // Silence and no match are normal ends of a turn. The JS side adds a short
+                    // pause before reopening the mic so OEM recognizers can release audio focus.
                     SpeechRecognizer.ERROR_NO_MATCH, SpeechRecognizer.ERROR_SPEECH_TIMEOUT,
-                    SpeechRecognizer.ERROR_CLIENT, SpeechRecognizer.ERROR_RECOGNIZER_BUSY -> answer(invoke, "")
+                    SpeechRecognizer.ERROR_CLIENT -> answer(invoke, "")
+                    // A busy service must not be treated as silence: doing so immediately opens
+                    // another recognizer and can spin forever while the microphone is unavailable.
+                    SpeechRecognizer.ERROR_RECOGNIZER_BUSY -> {
+                        runCatching { r.cancel() }
+                        runCatching { r.destroy() }
+                        recognizer = null
+                        if (++disconnects <= 3) {
+                            Handler(Looper.getMainLooper()).postDelayed({ begin(invoke, lang, fellBack, offline) }, 500L * disconnects)
+                        } else {
+                            disconnects = 0
+                            fail(invoke, error)
+                        }
+                    }
                     // The recognition service went away (seen on an Honor and a Pixel 11, also while
                     // nobody speaks): start over with a fresh one, a few times, slower each time: a new
                     // connection made while the old one still closes is dropped with it.
