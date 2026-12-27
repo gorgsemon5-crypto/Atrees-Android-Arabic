@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router';
 import { ChevronDown, Crosshair, Eye, History, LayoutGrid, Mic, MicOff, Send, Settings2, Square, X } from 'lucide-react';
 import { authHeaders, synthesizeSpeech, transcribeAudio } from '../lib/api';
 import { cameraCommand, checkLink, fetchHistory, hub, isSynced, listenOnce, loadLink, logTurn, lookSaid, askedLook, lookCommand, onPhone, saveLink, shownLook, speakNative, stopNative, voiceReport, type Cam, type PhoneLink } from '../lib/phone';
+import { INSTANT_EMPTIES_BEFORE_STOP, emptyTurnDelay, instantEmpty } from '../lib/micRetry';
 import { drawSphere, fire, makeMesh } from '../lib/neuralSphere';
 import { isArabic, isHindi, replyIn } from '../lib/language';
 import { pcIsArabic } from '../lib/pcLanguage';
@@ -696,6 +697,9 @@ export function UltronPage() {
   const phoneEarsRef = useRef(false); // Android: mic on (the phone's own recognizer)
   const phoneListenPendingRef = useRef(false); // Android SpeechRecognizer is single-flight
   const phoneListenSessionRef = useRef(0); // discard callbacks from a stopped/restarted mic session
+  const phoneEmptyRef = useRef(0); // silent turns in a row: the next reopen waits longer each time
+  const phoneInstantEmptyRef = useRef(0); // those that came back instantly: the mic is refusing
+  const phoneRetryTimerRef = useRef<number | null>(null); // the pending reopen, so a stop cancels it
   const resumeRef = useRef<() => void>(() => {});
   const micAnalyserRef = useRef<AnalyserNode | null>(null);
   const pcmRef = useRef<Ring | null>(null); // the last 20 s of mic audio, for the voice check
@@ -1061,21 +1065,47 @@ export function UltronPage() {
       if (phoneListenPendingRef.current) return;
       phoneListenPendingRef.current = true;
       const session = phoneListenSessionRef.current;
+      const reopen = (ms: number) => {
+        if (phoneRetryTimerRef.current !== null) window.clearTimeout(phoneRetryTimerRef.current);
+        phoneRetryTimerRef.current = window.setTimeout(() => {
+          phoneRetryTimerRef.current = null;
+          if (phoneEarsRef.current && phaseRef.current === 'listening') resumeRef.current();
+        }, ms);
+      };
+      const startedAt = Date.now();
       void listenOnce(settingsRef.current.lang).then(
         (said) => {
           phoneListenPendingRef.current = false;
           if (session !== phoneListenSessionRef.current) {
-            if (phoneEarsRef.current) window.setTimeout(() => {
-              if (phaseRef.current === 'listening') resumeRef.current();
-            }, 300);
+            if (phoneEarsRef.current) reopen(emptyTurnDelay(1));
             return;
           }
           if (!phoneEarsRef.current || phaseRef.current !== 'listening') return;
-          // A recognizer may return silence repeatedly. A short pause prevents a busy
-          // service from being reopened in a tight loop and lets audio focus settle.
-          if (!said) return window.setTimeout(() => {
-            if (phoneEarsRef.current && phaseRef.current === 'listening') resumeRef.current();
-          }, 300);
+          if (!said) {
+            // A silent turn is normal and the mic opens again, but later each time: a busy
+            // service needs the pause to let go of audio focus. An empty turn that comes back
+            // in a blink is not silence, it is the recognizer refusing (ERROR_CLIENT, or a
+            // microphone another app holds) - reopening that in a tight loop kept the phase on
+            // 'listening' forever, so after a few of them in a row the loop stops until there is
+            // a new reason to listen: he taps the core, or a turn starts.
+            const empties = ++phoneEmptyRef.current;
+            phoneInstantEmptyRef.current = instantEmpty(Date.now() - startedAt) ? phoneInstantEmptyRef.current + 1 : 0;
+            if (phoneInstantEmptyRef.current >= INSTANT_EMPTIES_BEFORE_STOP) {
+              phoneEmptyRef.current = 0;
+              phoneInstantEmptyRef.current = 0;
+              phoneEarsRef.current = false;
+              stopNative();
+              go('idle');
+              const ar = settingsRef.current.lang === 'ar-EG';
+              setLog((l) => [...l, { role: 'system', text: ar
+                ? 'المايك مش عارف يفتح (يمكن تطبيق تاني شغال عليه). دوس على الدايرة لما يبقى فاضي.'
+                : 'The microphone will not open (another app may be holding it). Tap the core to try again.' }]);
+              return;
+            }
+            return reopen(emptyTurnDelay(empties));
+          }
+          phoneEmptyRef.current = 0;
+          phoneInstantEmptyRef.current = 0;
           // The phone's recognizer gives no audio to check: refused while a yes is pending (#81).
           void checkNoAudio().then((v) => {
             if (v.owner) return heardRef.current(said);
@@ -1086,9 +1116,7 @@ export function UltronPage() {
         (e) => {
           phoneListenPendingRef.current = false;
           if (session !== phoneListenSessionRef.current) {
-            if (phoneEarsRef.current) window.setTimeout(() => {
-              if (phaseRef.current === 'listening') resumeRef.current();
-            }, 300);
+            if (phoneEarsRef.current) reopen(emptyTurnDelay(1));
             return;
           }
           phoneEarsRef.current = false;
@@ -1794,6 +1822,10 @@ export function UltronPage() {
 
   const stopMic = useCallback(() => {
     phoneListenSessionRef.current++;
+    if (phoneRetryTimerRef.current !== null) window.clearTimeout(phoneRetryTimerRef.current);
+    phoneRetryTimerRef.current = null;
+    phoneEmptyRef.current = 0;
+    phoneInstantEmptyRef.current = 0;
     if (phoneEarsRef.current) {
       phoneEarsRef.current = false;
       stopNative();
@@ -1825,6 +1857,9 @@ export function UltronPage() {
     } else if (onPhone()) {
       phoneEarsRef.current = !phoneEarsRef.current;
       phoneListenSessionRef.current++;
+      // A tap is a new reason to listen, even after the loop stopped itself.
+      phoneEmptyRef.current = 0;
+      phoneInstantEmptyRef.current = 0;
       if (!phoneEarsRef.current) stopNative();
       resume();
     } else if (streamRef.current) stopMic();
@@ -1917,6 +1952,8 @@ export function UltronPage() {
     if (onPhone()) {
       phoneEarsRef.current = true;
       phoneListenSessionRef.current++;
+      phoneEmptyRef.current = 0;
+      phoneInstantEmptyRef.current = 0;
       resumeRef.current(); // Android WebView has no Web Speech API; use SpeechRecognizer.
     } else {
       void startMic();
