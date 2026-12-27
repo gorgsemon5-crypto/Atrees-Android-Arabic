@@ -325,7 +325,7 @@ class VoicePlugin(private val activity: Activity) : Plugin(activity) {
             choose(t, Locale.forLanguageTag(args.lang), args.male)
             t.setSpeechRate(args.rate.coerceIn(0.5f, 2f))
             sentences[id] = args to using
-            if (t.speak(args.text, TextToSpeech.QUEUE_ADD, null, id) != TextToSpeech.SUCCESS) failed(id)
+            if (t.speak(args.text, TextToSpeech.QUEUE_FLUSH, null, id) != TextToSpeech.SUCCESS) failed(id)
         }
     }
 
@@ -371,7 +371,7 @@ class VoicePlugin(private val activity: Activity) : Plugin(activity) {
                 activity.runOnUiThread {
                     if (!speaking.containsKey(id)) return@runOnUiThread
                     if (files.isNotEmpty()) {
-                        play(id, files, 0, args)
+                        if (!play(id, files, 0, args)) say(id, args)
                         return@runOnUiThread
                     }
                     say(id, args)
@@ -433,12 +433,16 @@ class VoicePlugin(private val activity: Activity) : Plugin(activity) {
             player?.release()
             val p = android.media.MediaPlayer()
             player = p
+            p.setAudioAttributes(android.media.AudioAttributes.Builder()
+                .setUsage(android.media.AudioAttributes.USAGE_ASSISTANT)
+                .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SPEECH)
+                .build())
             p.setDataSource(files[index].absolutePath)
             p.setVolume(1f, 1f)
             p.setOnCompletionListener {
                 it.release()
                 if (player === it) player = null
-                play(id, files, index + 1, args)
+                if (!play(id, files, index + 1, args)) say(id, args)
             }
             p.setOnErrorListener { mp, _, _ ->
                 runCatching { mp.release() }
