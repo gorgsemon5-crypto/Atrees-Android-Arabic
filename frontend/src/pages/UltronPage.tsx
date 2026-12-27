@@ -1913,6 +1913,15 @@ export function UltronPage() {
   // Hands-free mode: auto-start listening once per session (and after the tour closes),
   // without overriding an explicit manual mute/stop later in the same session.
   const autoListenAttemptedRef = useRef(false);
+  const startHandsFreeMic = useCallback(() => {
+    if (onPhone()) {
+      phoneEarsRef.current = true;
+      phoneListenSessionRef.current++;
+      resumeRef.current(); // Android WebView has no Web Speech API; use SpeechRecognizer.
+    } else {
+      void startMic();
+    }
+  }, [startMic]);
   const toggleHandsFree = (next: boolean) => {
     update({ autoListen: next });
     if (!next) {
@@ -1930,7 +1939,7 @@ export function UltronPage() {
       })
     ) {
       autoListenAttemptedRef.current = true;
-      void startMic();
+      startHandsFreeMic();
     }
   };
   useEffect(() => {
@@ -1948,9 +1957,9 @@ export function UltronPage() {
       })
     ) {
       autoListenAttemptedRef.current = true;
-      void startMic();
+      startHandsFreeMic();
     }
-  }, [settings.autoListen, tour, startMic]);
+  }, [settings.autoListen, tour, startHandsFreeMic]);
 
   useEffect(() => {
     const id = setInterval(() => setNow(new Date()), 1000);
@@ -2319,16 +2328,16 @@ export function UltronPage() {
           </button>
 
           <div className="jv-mode-pills">
-            {!onPhone() && (
-              <button
-                className={`jv-vis-pill ${settings.autoListen ? 'jv-on' : ''}`}
-                onClick={() => toggleHandsFree(!settings.autoListen)}
-                aria-pressed={!!settings.autoListen}
-                title="Hands-free mode: start listening automatically without pressing Space."
-              >
-                <Mic size={16} aria-hidden /> {settings.autoListen ? 'Hands-free on' : 'Hands-free'}
-              </button>
-            )}
+            <button
+              className={`jv-vis-pill ${settings.autoListen ? 'jv-on' : ''}`}
+              onClick={() => toggleHandsFree(!settings.autoListen)}
+              aria-pressed={!!settings.autoListen}
+              title={onPhone() ? 'يبدأ الاستماع ما دامت صفحة عتريس مفتوحة. لا يعمل بعد إغلاق التطبيق.' : 'Hands-free mode: start listening automatically without pressing Space.'}
+            >
+              <Mic size={16} aria-hidden /> {onPhone() && settings.lang === 'ar-EG'
+                ? settings.autoListen ? 'استماع حر يعمل' : 'استماع حر'
+                : settings.autoListen ? 'Hands-free on' : 'Hands-free'}
+            </button>
             <button className={`jv-vis-pill ${vision ? 'jv-on' : ''}`} onClick={() => setVision((v) => !v)} aria-pressed={vision}>
               <Eye size={16} aria-hidden /> {vision ? 'Exit vision' : 'Vision mode'}
             </button>

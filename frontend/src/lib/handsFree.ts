@@ -14,12 +14,13 @@ export type AutoStartMicInput = {
 export function shouldAutoStartMic({
   autoListen,
   tourOpen,
-  onPhone,
   alreadyAttempted,
   micActive,
 }: AutoStartMicInput): boolean {
   if (!autoListen) return false;
-  if (tourOpen || onPhone || alreadyAttempted || micActive) return false;
+  // Android uses its native SpeechRecognizer (the Web Speech API is absent in WebView).
+  // The caller owns the platform-specific start path, so phone view is not a reason to skip it.
+  if (tourOpen || alreadyAttempted || micActive) return false;
   return true;
 }
 

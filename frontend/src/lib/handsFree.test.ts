@@ -23,8 +23,8 @@ describe('shouldAutoStartMic', () => {
     expect(shouldAutoStartMic({ ...ready, tourOpen: true })).toBe(false);
   });
 
-  it('does not auto-start on mobile phone view', () => {
-    expect(shouldAutoStartMic({ ...ready, onPhone: true })).toBe(false);
+  it('allows the platform-specific native mic path on mobile phone view', () => {
+    expect(shouldAutoStartMic({ ...ready, onPhone: true })).toBe(true);
   });
 
   it('does not re-start after the user already stopped it this session', () => {
